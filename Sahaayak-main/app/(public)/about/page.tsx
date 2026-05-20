@@ -4,9 +4,9 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Target, ShieldCheck, HeartHandshake, Globe, Zap, Users, Sparkles, 
-  XCircle, CheckCircle2, ShieldAlert, Cpu, BarChart3, Database, AlertCircle,
-  ArrowRight, Activity, TrendingUp, Layers, Lock, ChevronRight, Droplets, Wind, AlertTriangle
+  ShieldCheck, Globe, Zap, Users, Sparkles, 
+  XCircle, CheckCircle2, ShieldAlert, Cpu, 
+  ArrowRight, Layers, Droplets, Wind, AlertTriangle
 } from 'lucide-react';
 
 const coreValues = [
@@ -14,22 +14,22 @@ const coreValues = [
     icon: ShieldCheck,
     title: "Verification First",
     desc: "Every civic report and NGO CSV upload is validated through AI spatial-audit checks to guarantee legitimacy and optimize resource allocation.",
-    color: "text-blue-600",
-    bg: "bg-blue-50 border border-blue-100"
+    color: "text-emerald-600",
+    bg: "bg-emerald-50/50 border border-emerald-100"
   },
   {
     icon: Globe,
     title: "Language Inclusivity",
     desc: "Native voice reporting in regional languages translates and processes citizen needs instantly, eliminating administrative barriers.",
-    color: "text-emerald-600",
-    bg: "bg-emerald-50 border border-emerald-100"
+    color: "text-blue-600",
+    bg: "bg-blue-50/50 border border-blue-100"
   },
   {
     icon: Zap,
     title: "Autonomous Dispatch",
     desc: "Advanced routing maps issues to specialized municipal departments and matches field crew skills dynamically within seconds.",
     color: "text-[var(--saffron)]",
-    bg: "bg-[var(--saffron-light)] border border-[var(--saffron-border)]"
+    bg: "bg-orange-50/50 border border-orange-100"
   }
 ];
 
@@ -38,7 +38,7 @@ const simulatorScenarios = [
     title: "Minto Bridge Monsoon Waterlogging",
     department: "Public Works Department (PWD)",
     icon: Droplets,
-    badgeColor: "bg-blue-500/10 text-blue-600 border-blue-200",
+    badgeColor: "bg-blue-50 text-blue-700 border-blue-100",
     legacy: {
       totalTime: "2.5 Weeks",
       steps: [
@@ -64,7 +64,7 @@ const simulatorScenarios = [
     title: "Anand Vihar Severe AQI Spike",
     department: "Delhi Pollution Control Committee",
     icon: Wind,
-    badgeColor: "bg-amber-500/10 text-amber-600 border-amber-200",
+    badgeColor: "bg-amber-50 text-amber-700 border-amber-100",
     legacy: {
       totalTime: "1.5 Weeks",
       steps: [
@@ -90,7 +90,7 @@ const simulatorScenarios = [
     title: "Yamuna River Frothing Crisis",
     department: "Delhi Jal Board (Water Supply)",
     icon: AlertTriangle,
-    badgeColor: "bg-red-500/10 text-red-650 border-red-200",
+    badgeColor: "bg-red-50 text-red-700 border-red-100",
     legacy: {
       totalTime: "3.0 Weeks",
       steps: [
@@ -118,15 +118,14 @@ export default function AboutPage() {
   const [selectedScenario, setSelectedScenario] = useState(0);
 
   return (
-    <div className="bg-slate-50 min-h-screen text-slate-800 transition-colors duration-300">
+    <div className="bg-gradient-to-tr from-orange-50/10 via-white to-emerald-50/10 min-h-screen text-slate-800 transition-colors duration-300">
       
       {/* Hero Section */}
-      <section className="relative pt-32 pb-24 overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-800 border-b border-slate-150">
+      <section className="relative pt-32 pb-24 overflow-hidden border-b border-slate-100">
         {/* Sleek Gradient Ambient Backdrops */}
         <div className="absolute inset-0">
           <div className="absolute top-0 right-0 w-[550px] h-[550px] bg-[var(--saffron)] opacity-5 blur-[130px] rounded-full" />
           <div className="absolute bottom-0 left-0 w-[550px] h-[550px] bg-emerald-600 opacity-5 blur-[130px] rounded-full" />
-          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-[0.02]" />
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
@@ -141,11 +140,11 @@ export default function AboutPage() {
             </span>
             <h1 className="text-4xl md:text-7xl font-bold font-mukta leading-[1.1] tracking-tight text-slate-900">
               Why Sahaayak? <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--saffron)] via-orange-550 to-emerald-600 animate-gradient">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--saffron)] via-orange-500 to-emerald-600 animate-gradient">
                 Bridging Municipal Command & Grassroots Impact.
               </span>
             </h1>
-            <p className="text-lg md:text-xl text-slate-500 max-w-3xl mx-auto font-medium leading-relaxed">
+            <p className="text-lg md:text-xl text-slate-550 max-w-3xl mx-auto font-medium leading-relaxed mt-4">
               Traditional public systems are built for filing paperwork. Sahaayak is engineered to coordinate action, uniting municipal government power and NGO agility on a single geodetic command deck.
             </p>
           </motion.div>
@@ -153,7 +152,7 @@ export default function AboutPage() {
       </section>
 
       {/* Why Sahaayak In-Depth Section */}
-      <section className="py-24 bg-white border-b border-slate-200 transition-colors duration-300 relative">
+      <section className="py-24 bg-white border-b border-slate-100 transition-colors duration-300 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-3xl mx-auto mb-20 space-y-3">
@@ -189,21 +188,21 @@ export default function AboutPage() {
               {/* In-depth Bottlenecks */}
               <div className="space-y-4 pt-2">
                 
-                <div className="flex gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="flex gap-4 p-5 rounded-2xl bg-slate-50/50 border border-slate-100">
                   <div className="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center text-red-650 shrink-0">
-                    <ShieldAlert size={20} />
+                    <AlertTriangle size={20} />
                   </div>
                   <div className="space-y-1">
                     <h4 className="text-sm font-black text-slate-800 uppercase tracking-wide">
-                      1. Bureaucratic Pipeline Paralysis (Legacy government)
+                      1. Bureaucratic Pipeline Paralysis
                     </h4>
-                    <p className="text-[12px] text-slate-500 leading-relaxed font-medium">
+                    <p className="text-[12px] text-slate-550 leading-relaxed font-medium">
                       Traditional municipal channels act as passive grievance collectors. A complaint is sorted manually through various clerical levels. Because there is no live remote sensing or unified routing, simple blockages escalate into major infrastructure delays while waiting in paper queues.
                     </p>
                   </div>
                 </div>
 
-                <div className="flex gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="flex gap-4 p-5 rounded-2xl bg-slate-50/50 border border-slate-100">
                   <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-650 shrink-0">
                     <Users size={20} />
                   </div>
@@ -211,13 +210,13 @@ export default function AboutPage() {
                     <h4 className="text-sm font-black text-slate-800 uppercase tracking-wide">
                       2. The NGO & Volunteer Coordination Gap
                     </h4>
-                    <p className="text-[12px] text-slate-500 leading-relaxed font-medium">
+                    <p className="text-[12px] text-slate-550 leading-relaxed font-medium">
                       Grassroots groups distribute relief using disparate WhatsApp chats and outdated spreadsheets. This geographic blindness causes volunteer duplications in central, high-profile neighborhoods, leaving marginalized slums and outer wards completely neglected.
                     </p>
                   </div>
                 </div>
 
-                <div className="flex gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="flex gap-4 p-5 rounded-2xl bg-slate-50/50 border border-slate-100">
                   <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0">
                     <Layers size={20} />
                   </div>
@@ -225,7 +224,7 @@ export default function AboutPage() {
                     <h4 className="text-sm font-black text-slate-800 uppercase tracking-wide">
                       3. The Sovereign Multi-Tenant Solution
                     </h4>
-                    <p className="text-[12px] text-slate-500 leading-relaxed font-medium">
+                    <p className="text-[12px] text-slate-550 leading-relaxed font-medium">
                       Sahaayak resolves this fragmentation by establishing a secure command hierarchy. Municipal authorities hold supreme oversight, validation audits, and automated department dispatch commands, while registered NGOs operate synchronously to claim tasks, geocode coordinates, and upload reports.
                     </p>
                   </div>
@@ -246,7 +245,7 @@ export default function AboutPage() {
               initial={{ opacity: 0, scale: 0.96 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
-              className="bg-slate-50 border border-slate-200 text-slate-800 p-8 md:p-10 rounded-[2.5rem] shadow-sm relative overflow-hidden"
+              className="bg-gradient-to-br from-slate-50 to-white border border-slate-100 text-slate-800 p-8 md:p-10 rounded-[2.5rem] shadow-sm relative overflow-hidden"
             >
               <div className="absolute top-0 right-0 p-8 opacity-[0.03] rotate-12 scale-150 pointer-events-none text-slate-900">
                 <Cpu size={150} />
@@ -260,26 +259,26 @@ export default function AboutPage() {
 
                 <div className="space-y-6">
                   <div className="flex gap-4 items-start">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--saffron)] to-orange-500 flex items-center justify-center font-black text-sm shrink-0 shadow-sm text-white">1</div>
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--saffron)] to-orange-550 flex items-center justify-center font-black text-sm shrink-0 shadow-sm text-white">1</div>
                     <div className="space-y-1">
                       <h4 className="text-sm font-black text-slate-900">Geospatial Satellite Sweep</h4>
-                      <p className="text-slate-500 text-[11.5px] leading-relaxed">AI automatically analyzes multi-spectral remote sensing imagery (Google Earth Engine) to flag waterlogging, illegal waste dumping, and toxic emissions before citizens file a single report.</p>
+                      <p className="text-slate-550 text-[11.5px] leading-relaxed">AI automatically analyzes multi-spectral remote sensing imagery (Google Earth Engine) to flag waterlogging, illegal waste dumping, and toxic emissions before citizens file a single report.</p>
                     </div>
                   </div>
 
                   <div className="flex gap-4 items-start">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-650 flex items-center justify-center font-black text-sm shrink-0 shadow-sm text-white">2</div>
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-sm shrink-0 shadow-sm text-white">2</div>
                     <div className="space-y-1">
                       <h4 className="text-sm font-black text-slate-900">Skills-Based Crew Routing</h4>
-                      <p className="text-slate-500 text-[11.5px] leading-relaxed">The AI dispatch registry maps active primary and secondary municipal crew teams based on specialized skill matrices (Asphalt Leads, Bio-Waste Technicians, Drainage Crews), avoiding blind matching delays.</p>
+                      <p className="text-slate-550 text-[11.5px] leading-relaxed">The AI dispatch registry maps active primary and secondary municipal crew teams based on specialized skill matrices (Asphalt Leads, Bio-Waste Technicians, Drainage Crews), avoiding blind matching delays.</p>
                     </div>
                   </div>
 
                   <div className="flex gap-4 items-start">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-emerald-500 flex items-center justify-center font-black text-sm shrink-0 shadow-sm text-white">3</div>
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-emerald-550 flex items-center justify-center font-black text-sm shrink-0 shadow-sm text-white">3</div>
                     <div className="space-y-1">
                       <h4 className="text-sm font-black text-slate-900">Sovereign Audit Ledger</h4>
-                      <p className="text-slate-500 text-[11.5px] leading-relaxed">Every NGO status change, volunteer verification, or bulk CSV upload is processed through AI geodetic validation, preventing fraudulent requests and establishing absolute database integrity.</p>
+                      <p className="text-slate-550 text-[11.5px] leading-relaxed">Every NGO status change, volunteer verification, or bulk CSV upload is processed through AI geodetic validation, preventing fraudulent requests and establishing absolute database integrity.</p>
                     </div>
                   </div>
                 </div>
@@ -290,11 +289,8 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* NEW: Interactive Live Municipal Crisis Simulator */}
-      <section className="py-24 bg-gradient-to-b from-slate-50 to-white text-slate-800 relative overflow-hidden border-b border-slate-200">
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-[0.02]" />
-        
-        {/* Glow Spheres */}
+      {/* Interactive Live Municipal Crisis Simulator */}
+      <section className="py-24 bg-gradient-to-b from-white to-slate-50 text-slate-800 relative overflow-hidden border-b border-slate-100">
         <div className="absolute top-1/4 right-0 w-[400px] h-[400px] bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-1/4 left-0 w-[400px] h-[400px] bg-[var(--saffron)]/5 rounded-full blur-3xl pointer-events-none" />
 
@@ -321,23 +317,23 @@ export default function AboutPage() {
                 <button
                   key={idx}
                   onClick={() => setSelectedScenario(idx)}
-                  className={`p-5 rounded-2xl border text-left transition-all duration-300 flex items-center gap-4 ${
+                  className={`p-5 rounded-2xl border text-left transition-all duration-300 flex items-center gap-4 cursor-pointer ${
                     isActive 
                       ? 'bg-white border-emerald-500 ring-2 ring-emerald-500/10 shadow-lg scale-[1.02]' 
-                      : 'bg-slate-50 border-slate-200 hover:bg-white hover:border-slate-300'
+                      : 'bg-white/80 border-slate-150 hover:bg-white hover:border-slate-350'
                   }`}
                 >
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center border shrink-0 ${
                     isActive 
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-600' 
-                      : 'bg-white border-slate-150 text-slate-400'
+                      : 'bg-slate-50 border-slate-150 text-slate-400'
                   }`}>
                     <IconComp size={22} className={isActive ? 'animate-bounce' : ''} />
                   </div>
                   <div>
                     <span className="text-[9px] font-mono text-slate-400 block uppercase font-bold">Scenario 0{idx + 1}</span>
                     <h4 className="text-xs font-black text-slate-800 uppercase tracking-wide leading-tight mt-0.5">{sc.title}</h4>
-                    <span className="text-[10px] text-slate-550 block mt-1">{sc.department}</span>
+                    <span className="text-[10px] text-slate-500 block mt-1">{sc.department}</span>
                   </div>
                 </button>
               );
@@ -356,7 +352,7 @@ export default function AboutPage() {
             >
               
               {/* Legacy Timeline Column */}
-              <div className="bg-white/80 border border-red-200 rounded-3xl p-6 md:p-8 flex flex-col justify-between space-y-6 relative overflow-hidden shadow-md">
+              <div className="bg-white border border-red-100 rounded-3xl p-6 md:p-8 flex flex-col justify-between space-y-6 relative overflow-hidden shadow-sm">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-red-500/5 rounded-full blur-xl pointer-events-none" />
                 
                 <div className="space-y-4">
@@ -379,15 +375,15 @@ export default function AboutPage() {
                         </div>
                         <div className="space-y-0.5">
                           <p className="text-xs font-black text-slate-800 uppercase tracking-wide">{st.title}</p>
-                          <p className="text-[11px] text-slate-500 leading-relaxed">{st.desc}</p>
+                          <p className="text-[11px] text-slate-550 leading-relaxed">{st.desc}</p>
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <div className="bg-red-50 border border-red-100 p-4 rounded-2xl flex items-center gap-3">
-                  <AlertCircle size={16} className="text-red-500 shrink-0" />
+                <div className="bg-red-50/50 border border-red-100/80 p-4 rounded-2xl flex items-center gap-3">
+                  <AlertTriangle size={16} className="text-red-500 shrink-0" />
                   <p className="text-[11px] text-red-800 leading-relaxed font-semibold">
                     Result: Duplicate citizen requests flood the registry, departments trade jurisdictions, and volunteer relief groups operate in the dark, leading to delayed municipal resolutions.
                   </p>
@@ -396,7 +392,7 @@ export default function AboutPage() {
               </div>
 
               {/* Sahaayak Sovereign Timeline Column */}
-              <div className="bg-white/80 border border-emerald-200 rounded-3xl p-6 md:p-8 flex flex-col justify-between space-y-6 relative overflow-hidden shadow-md ring-1 ring-emerald-100">
+              <div className="bg-white border border-emerald-250 rounded-3xl p-6 md:p-8 flex flex-col justify-between space-y-6 relative overflow-hidden shadow-md ring-1 ring-emerald-50">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full blur-xl pointer-events-none" />
                 
                 <div className="space-y-4">
@@ -419,14 +415,14 @@ export default function AboutPage() {
                         </div>
                         <div className="space-y-0.5">
                           <p className="text-xs font-black text-slate-800 uppercase tracking-wide">{st.title}</p>
-                          <p className="text-[11px] text-slate-500 leading-relaxed">{st.desc}</p>
+                          <p className="text-[11px] text-slate-550 leading-relaxed">{st.desc}</p>
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <div className="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl flex items-center gap-3">
+                <div className="bg-emerald-50/50 border border-emerald-100 p-4 rounded-2xl flex items-center gap-3">
                   <Sparkles size={16} className="text-emerald-500 shrink-0 animate-pulse" />
                   <p className="text-[11px] text-emerald-850 leading-relaxed font-semibold">
                     Result: AI automates verification and routing instantly, matching skill assets to the issue coordinate while NGOs operate in sync, minimizing resolution delays.
@@ -442,7 +438,7 @@ export default function AboutPage() {
       </section>
 
       {/* Comparison Grid Section */}
-      <section className="py-24 bg-slate-100 border-y border-slate-200 transition-colors duration-300 relative overflow-hidden">
+      <section className="py-24 bg-white border-b border-slate-100 transition-colors duration-300 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-[350px] h-[350px] bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-[350px] h-[350px] bg-[var(--saffron)]/5 rounded-full blur-3xl pointer-events-none" />
 
@@ -463,7 +459,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
             
             {/* Column A: Traditional Grievance Portals */}
-            <div className="bg-white border border-slate-200 rounded-3xl p-6 flex flex-col justify-between space-y-8 shadow-sm transition-colors duration-300">
+            <div className="bg-white border border-slate-150 rounded-3xl p-6 flex flex-col justify-between space-y-8 shadow-sm transition-colors duration-300">
               <div className="space-y-4">
                 <span className="text-[8px] font-mono text-red-500 bg-red-50 border border-red-100 px-2 py-0.5 rounded-full font-black uppercase tracking-wider">
                   Legacy Paradigm
@@ -508,14 +504,14 @@ export default function AboutPage() {
                 </div>
               </div>
 
-              <div className="bg-red-50/50 border border-red-100 p-3.5 rounded-2xl text-center">
+              <div className="bg-red-50/40 border border-red-100 p-3.5 rounded-2xl text-center">
                 <span className="text-[9px] font-mono text-red-500 font-black uppercase tracking-wider block">RESPONSE VELOCITY</span>
-                <span className="text-xs font-bold text-slate-600 block mt-1">2 - 4 Weeks (Average)</span>
+                <span className="text-xs font-bold text-slate-650 block mt-1">2 - 4 Weeks (Average)</span>
               </div>
             </div>
 
             {/* Column B: Sahaayak Core Platform (Highlight card) */}
-            <div className="bg-gradient-to-b from-white to-emerald-50/20 border border-emerald-300 rounded-[2rem] p-6 flex flex-col justify-between space-y-8 shadow-md relative overflow-hidden ring-2 ring-emerald-500/10">
+            <div className="bg-white border border-emerald-250 rounded-[2rem] p-6 flex flex-col justify-between space-y-8 shadow-md relative overflow-hidden ring-2 ring-emerald-50/50">
               <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full blur-xl pointer-events-none" />
               
               <div className="space-y-4 text-slate-800">
@@ -534,7 +530,7 @@ export default function AboutPage() {
                   <div className="flex gap-2 text-left">
                     <CheckCircle2 size={15} className="text-emerald-500 shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-[11px] font-extrabold text-slate-800">Proactive Remote Sensing</p>
+                      <p className="text-[11px] font-extrabold text-slate-850">Proactive Remote Sensing</p>
                       <p className="text-[10px] text-slate-500">Scans satellite regions and weather parameters automatically to flag anomalies before complaints are filed.</p>
                     </div>
                   </div>
@@ -542,7 +538,7 @@ export default function AboutPage() {
                   <div className="flex gap-2 text-left">
                     <CheckCircle2 size={15} className="text-emerald-500 shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-[11px] font-extrabold text-slate-800">Autonomous AI Routing</p>
+                      <p className="text-[11px] font-extrabold text-slate-850">Autonomous AI Routing</p>
                       <p className="text-[10px] text-slate-500">Directly maps incident departments and dispatches skilled crew workers from real registries in seconds.</p>
                     </div>
                   </div>
@@ -550,7 +546,7 @@ export default function AboutPage() {
                   <div className="flex gap-2 text-left">
                     <CheckCircle2 size={15} className="text-emerald-500 shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-[11px] font-extrabold text-slate-800">Sovereign Collaboration</p>
+                      <p className="text-[11px] font-extrabold text-slate-850">Sovereign Collaboration</p>
                       <p className="text-[10px] text-slate-500">Unites NGOs and Municipal departments in a shared geodetic map dashboard, with government override control.</p>
                     </div>
                   </div>
@@ -558,7 +554,7 @@ export default function AboutPage() {
                   <div className="flex gap-2 text-left">
                     <CheckCircle2 size={15} className="text-emerald-500 shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-[11px] font-extrabold text-slate-800">Public Audit Ledger</p>
+                      <p className="text-[11px] font-extrabold text-slate-850">Public Audit Ledger</p>
                       <p className="text-[10px] text-slate-500">Ensures transparent dispatch, volunteer accountability, and status auditing logged securely.</p>
                     </div>
                   </div>
@@ -572,7 +568,7 @@ export default function AboutPage() {
             </div>
 
             {/* Column C: Functional Comparison Grid */}
-            <div className="bg-white border border-slate-200 rounded-3xl p-6 flex flex-col justify-between space-y-6 shadow-sm transition-colors duration-300">
+            <div className="bg-white border border-slate-150 rounded-3xl p-6 flex flex-col justify-between space-y-6 shadow-sm transition-colors duration-300">
               <div className="space-y-4">
                 <span className="text-[8px] font-mono text-slate-500 bg-slate-50 border border-slate-150 px-2 py-0.5 rounded-full font-black uppercase tracking-wider">
                   Platform Metrics
@@ -623,10 +619,10 @@ export default function AboutPage() {
       </section>
 
       {/* Philosophy / Values Section */}
-      <section className="py-24 bg-white border-b border-slate-200 transition-colors duration-300">
+      <section className="py-24 bg-white border-b border-slate-100 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-16 space-y-2">
           <h2 className="text-4xl font-bold font-mukta text-slate-900">Our Core Philosophy</h2>
-          <p className="text-slate-500 max-w-2xl mx-auto text-sm leading-relaxed">
+          <p className="text-slate-500 max-w-2xl mx-auto text-sm leading-relaxed font-medium">
             Technology is simply the vehicle. Our core mission is to elevate the human spirit of civic service with the rigor and precision of next-generation database engineering.
           </p>
         </div>
@@ -637,14 +633,14 @@ export default function AboutPage() {
               <motion.div
                 key={i}
                 whileHover={{ y: -6 }}
-                className="bg-slate-50 p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 text-left flex flex-col justify-between"
+                className="bg-white p-8 rounded-3xl border border-slate-150 shadow-sm hover:shadow-xl transition-all duration-300 text-left flex flex-col justify-between"
               >
                 <div className="space-y-4">
                   <div className={`w-12 h-12 rounded-2xl ${value.bg} ${value.color} flex items-center justify-center mb-6 shadow-inner`}>
                     <value.icon size={24} />
                   </div>
                   <h3 className="text-lg font-extrabold font-mukta text-slate-800">{value.title}</h3>
-                  <p className="text-slate-500 text-xs leading-relaxed font-medium">{value.desc}</p>
+                  <p className="text-slate-500 text-xs leading-relaxed font-semibold">{value.desc}</p>
                 </div>
               </motion.div>
             ))}
@@ -653,10 +649,10 @@ export default function AboutPage() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-24 bg-gradient-to-br from-slate-100 via-slate-50 to-teal-50/20 text-slate-800 border-t border-slate-200 relative overflow-hidden">
+      <section className="py-24 bg-gradient-to-br from-orange-50/40 via-white to-emerald-50/30 text-slate-800 border-t border-slate-100 relative overflow-hidden">
         <div className="max-w-4xl mx-auto px-4 text-center relative z-10 space-y-8">
           <h2 className="text-4xl md:text-5xl font-bold font-mukta leading-tight text-slate-900">Ready to join the network?</h2>
-          <p className="text-base text-slate-550 max-w-2xl mx-auto font-medium leading-relaxed">
+          <p className="text-base text-slate-500 max-w-2xl mx-auto font-semibold leading-relaxed">
             Be part of a smarter, more resilient, and coordinate-perfect future. Register your NGO or sign up as a certified partner.
           </p>
           <div className="flex justify-center">
