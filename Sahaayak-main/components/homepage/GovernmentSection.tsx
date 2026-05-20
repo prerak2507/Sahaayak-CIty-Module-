@@ -7,11 +7,11 @@ import { Building2, CloudRain, ShieldAlert, ArrowRight } from 'lucide-react';
 export function GovernmentSection() {
   const cards = [
     {
-      title: 'RMC Commissioner Dashboard',
+      title: 'Municipal Commissioner Dashboard',
       description: 'See all wards in one view. Real-time issue counts, SLA compliance, and ward performance ranking — normalised by population for fair comparison.',
       icon: <Building2 size={24} className="text-[#0F766E]" />,
       link: '/government',
-      badge: 'RMC Hub Operational'
+      badge: 'Sahaayak Command Hub'
     },
     {
       title: 'Flood Intelligence',
@@ -38,13 +38,13 @@ export function GovernmentSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <span className="text-[10px] font-black text-[#0F766E] uppercase tracking-[0.25em] bg-teal-50 px-3 py-1 rounded-full border border-teal-100/80">
-            RMC Control Suite
+            Sahaayak Control Suite
           </span>
           <h2 className="text-3xl md:text-5xl font-black font-mukta text-[var(--ink)] mt-4">
-            Built for RMC Commissioner. <span className="text-[#0F766E]">Powered by AI.</span>
+            Built for Municipal Commissioner. <span className="text-[#0F766E]">Powered by AI.</span>
           </h2>
           <p className="text-base text-[var(--ink-muted)] mt-4 leading-relaxed font-medium">
-            CivicPulse gives the Rajkot Municipal Commissioner (RMC) and ward officers the ultimate smart city command deck.
+            Sahaayak gives the Municipal Commissioner and ward officers the ultimate smart city command deck.
           </p>
         </div>
 
@@ -55,7 +55,7 @@ export function GovernmentSection() {
               className="group bg-white border border-[var(--border)] hover:border-teal-500/30 rounded-[2rem] p-8 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between relative overflow-hidden"
             >
               <div className="absolute top-0 right-0 p-4">
-                <span className="text-[8px] font-black uppercase tracking-widest bg-slate-50 text-slate-400 px-2 py-0.5 rounded border border-slate-100">
+                <span className="text-[8px] font-black uppercase tracking-widest bg-slate-50 text-slate-450 px-2 py-0.5 rounded border border-slate-100">
                   {card.badge}
                 </span>
               </div>
@@ -89,7 +89,7 @@ export function GovernmentSection() {
             href="/government"
             className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#0F766E] hover:bg-[#0d645e] text-white rounded-xl font-mukta font-extrabold text-sm tracking-wide shadow-lg hover:shadow-teal-500/10 hover:scale-105 active:scale-95 transition-all"
           >
-            Explore RMC Commissioner Dashboard <ArrowRight size={14} />
+            Explore Municipal Commissioner Dashboard <ArrowRight size={14} />
           </Link>
         </div>
       </div>
