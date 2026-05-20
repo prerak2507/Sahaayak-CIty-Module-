@@ -59,16 +59,10 @@ export function Navbar() {
                 Dashboard
               </Link>
             ) : (
-              <>
-                <Link href="/login" className="btn-ghost text-sm no-underline whitespace-nowrap">
-                  <LogIn size={16} />
-                  Login
-                </Link>
-                <Link href="/join" className="btn-primary text-sm no-underline whitespace-nowrap">
-                  <UserPlus size={16} />
-                  Join Now
-                </Link>
-              </>
+              <Link href="/login" className="btn-ghost text-sm no-underline whitespace-nowrap">
+                <LogIn size={16} />
+                Login
+              </Link>
             )}
           </div>
 
@@ -109,14 +103,9 @@ export function Navbar() {
                   Dashboard
                 </Link>
               ) : (
-                <>
-                  <Link href="/login" className="btn-ghost text-sm text-center no-underline" onClick={() => setMobileOpen(false)}>
-                    Login
-                  </Link>
-                  <Link href="/join" className="btn-primary text-sm text-center no-underline" onClick={() => setMobileOpen(false)}>
-                    Join Now
-                  </Link>
-                </>
+                <Link href="/login" className="btn-ghost text-sm text-center no-underline" onClick={() => setMobileOpen(false)}>
+                  Login
+                </Link>
               )}
             </div>
           </div>

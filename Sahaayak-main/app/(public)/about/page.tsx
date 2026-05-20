@@ -659,11 +659,8 @@ export default function AboutPage() {
           <p className="text-base text-slate-400 max-w-2xl mx-auto font-medium leading-relaxed">
             Be part of a smarter, more resilient, and coordinate-perfect future. Register your NGO or sign up as a certified volunteer.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/join?role=volunteer" className="btn-primary px-8 py-3.5 text-sm font-mukta font-extrabold shadow-2xl hover:scale-105 transition-all text-white">
-              Join as Volunteer
-            </Link>
-            <Link href="/join?role=ngo" className="px-8 py-3.5 text-sm font-mukta font-extrabold rounded-xl border border-slate-800 bg-slate-900 hover:bg-slate-850 hover:border-slate-700 transition-all text-slate-200 hover:scale-105">
+          <div className="flex justify-center">
+            <Link href="/join?role=ngo" className="btn-primary px-8 py-3.5 text-sm font-mukta font-extrabold shadow-2xl hover:scale-105 transition-all text-white">
               Register NGO
             </Link>
           </div>
