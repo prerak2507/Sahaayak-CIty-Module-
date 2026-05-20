@@ -41,6 +41,7 @@ const ROLE_NAV: Record<string, NavItem[]> = {
     { href: '/ngo/analytics', label: 'Analytics', icon: BarChart3 },
     { href: '/ngo/impact-report', label: 'Impact Report', icon: FileText },
     { href: '/ngo/data-intake', label: 'Data Intake', icon: Database },
+    { href: '/satellite', label: 'Satellite AI Feeds', icon: Eye },
     { href: '/ngo/settings', label: 'Settings', icon: Settings },
   ],
   ngo_coordinator: [
@@ -53,6 +54,7 @@ const ROLE_NAV: Record<string, NavItem[]> = {
     { href: '/ngo/analytics', label: 'Analytics', icon: BarChart3 },
     { href: '/ngo/impact-report', label: 'Impact Report', icon: FileText },
     { href: '/ngo/data-intake', label: 'Data Intake', icon: Database },
+    { href: '/satellite', label: 'Satellite AI Feeds', icon: Eye },
     { href: '/ngo/settings', label: 'Settings', icon: Settings },
   ],
   ngo_reporter: [
@@ -80,6 +82,7 @@ const ROLE_NAV: Record<string, NavItem[]> = {
     { href: '/govt/alerts', label: 'Critical Alerts', icon: AlertTriangle },
     { href: '/govt/ngos', label: 'NGOs', icon: Building2 },
     { href: '/govt/scheme-gaps', label: 'Scheme Gaps', icon: Activity },
+    { href: '/satellite', label: 'Satellite AI Feeds', icon: Eye },
     { href: '/govt/data-intake', label: 'Data Intake', icon: Database },
     { href: '/govt/reports', label: 'Reports', icon: FileText },
     { href: '/govt/settings', label: 'Settings', icon: Settings },
@@ -89,12 +92,14 @@ const ROLE_NAV: Record<string, NavItem[]> = {
     { href: '/govt/cockpit', label: 'RMC Control Deck', icon: Columns3 },
     { href: '/govt/map', label: 'District Map', icon: MapPin },
     { href: '/govt/alerts', label: 'Critical Alerts', icon: AlertTriangle },
+    { href: '/satellite', label: 'Satellite AI Feeds', icon: Eye },
     { href: '/govt/notifications', label: 'System Notifications', icon: Bell },
     { href: '/govt/settings', label: 'Settings', icon: Settings },
   ],
   govt_employee: [
     { href: '/govt/dashboard', label: 'Crew Dispatch Hub', icon: LayoutDashboard },
     { href: '/govt/map', label: 'District Map', icon: MapPin },
+    { href: '/satellite', label: 'Satellite AI Feeds', icon: Eye },
     { href: '/govt/notifications', label: 'My Alerts', icon: Bell },
     { href: '/govt/settings', label: 'Settings', icon: Settings },
   ],

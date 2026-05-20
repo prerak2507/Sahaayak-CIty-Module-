@@ -3,10 +3,13 @@
 import React, { useState } from 'react';
 import { 
   ShieldAlert, Sparkles, Filter, Navigation, ArrowRight, CheckCircle2,
-  AlertTriangle, Radio, RefreshCw, Layers, CheckCircle
+  AlertTriangle, Radio, RefreshCw, Layers, CheckCircle, Lock, UserCheck
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import dynamic from 'next/dynamic';
+import { useAuthStore } from '@/stores/authStore';
+import { db } from '@/lib/firebase/config';
+import { collection, addDoc } from 'firebase/firestore';
 
 const SatelliteMap = dynamic(() => import('@/components/satellite/SatelliteMap'), { 
   ssr: false, 
@@ -30,7 +33,52 @@ interface Anomaly {
   description: string;
 }
 
+// 🏢 AI Geospatial Autonomous Routing Profiles mapping category to departments & specialist database workers
+const AI_ROUTING_PROFILES: Record<string, {
+  deptId: string;
+  deptName: string;
+  workerName: string;
+  workerTitle: string;
+  workerAvatar: string;
+  reason: string;
+}> = {
+  'Waste Management': {
+    deptId: 'health_sanitation',
+    deptName: 'Health & Sanitation (Garbage)',
+    workerName: 'Ramesh Koli',
+    workerTitle: 'Ward 7 Sanitation Inspector',
+    workerAvatar: 'https://i.pravatar.cc/150?u=emp-san-1',
+    reason: 'Autonomous Geospatial AI detected high density organic/inorganic waste pileup. Dispatched Sanitation Division anti-smog sweeper vehicles and waste collector truck.'
+  },
+  'Road Surface': {
+    deptId: 'pwd',
+    deptName: 'PWD Road Engineering (Potholes)',
+    workerName: 'Jayesh Rathod',
+    workerTitle: 'Asphalt Maintenance Lead',
+    workerAvatar: 'https://i.pravatar.cc/150?u=emp-pwd-1',
+    reason: 'Autonomous Geospatial AI identified road surface cracking. Dispatched PWD asphalt maintenance specialist to conduct underpass repairs and seal fissures.'
+  },
+  'Encroachment': {
+    deptId: 'encroachment',
+    deptName: 'Encroachment Eviction',
+    workerName: 'Ketan Chawda',
+    workerTitle: 'Field Demolition Officer',
+    workerAvatar: 'https://i.pravatar.cc/150?u=emp-enc-1',
+    reason: 'Autonomous Geospatial AI flagged temporary/commercial structures encroaching public sidewalk. Dispatched enforcement officer for boundary audit.'
+  },
+  'Waterlogging / Drainage': {
+    deptId: 'drainage',
+    deptName: 'Sanitation & Drainage',
+    workerName: 'Sohan Prasad',
+    workerTitle: 'Sewer Jetting Operator',
+    workerAvatar: 'https://i.pravatar.cc/150?u=emp-drain-1',
+    reason: 'Autonomous Geospatial AI mapped critical stormwater pooling. Dispatched drainage sewer jetting specialist to extract blockage and pump excess water.'
+  }
+};
+
 export default function SatelliteIntelligence() {
+  const { isAuthenticated } = useAuthStore();
+  
   const [anomalies, setAnomalies] = useState<Anomaly[]>([
     { id: 'sat-1', title: 'Illegal Waste Dumping, Naroda', category: 'Waste Management', confidence: 94, lat: 23.0805, lng: 72.6482, description: 'Large volume of construction debris and raw plastic piling observed near the Naroda GIDC secondary boundary wall.' },
     { id: 'sat-2', title: 'Severe Road Breakdown, Prahladnagar', category: 'Road Surface', confidence: 89, lat: 23.0338, lng: 72.5123, description: 'Severe lateral cracking and asphalt crumbling detected on Judges Bungalow Road — suggests structural drainage backup.' },
@@ -40,14 +88,112 @@ export default function SatelliteIntelligence() {
   ]);
 
   const [selectedAnomaly, setSelectedAnomaly] = useState<Anomaly | null>(anomalies[0]);
-  const [selectedDept, setSelectedDept] = useState('health_sanitation');
   const [ticketStatus, setTicketStatus] = useState<Record<string, boolean>>({});
+  const [isDispatching, setIsDispatching] = useState(false);
 
-  const handleConvertTicket = () => {
+  const handleConvertTicket = async () => {
     if (!selectedAnomaly) return;
-    setTicketStatus(prev => ({ ...prev, [selectedAnomaly.id]: true }));
-    toast.success(`Success: Satellite anomaly successfully converted to verified Civic Issue! Dispatched to municipal department.`, { icon: '🛰️' });
+    setIsDispatching(true);
+    
+    const profile = AI_ROUTING_PROFILES[selectedAnomaly.category] || AI_ROUTING_PROFILES['Waste Management'];
+    const toastId = toast.loading("AI commencing geodetic dispatch sequence...", { icon: '🛰️' });
+    
+    try {
+      // 1. Seed need document into Firestore
+      const newIncident = {
+        title: selectedAnomaly.title,
+        description: selectedAnomaly.description,
+        category: "government",
+        assigned_department: profile.deptId,
+        secondary_department: null,
+        urgency_score: selectedAnomaly.confidence >= 90 ? 9 : 8,
+        latitude: Number(selectedAnomaly.lat),
+        longitude: Number(selectedAnomaly.lng),
+        landmark: selectedAnomaly.title.split(', ')[1] || "Ahmedabad Zone",
+        routing_reason: `Autonomous Satellite AI dispatch: ${profile.reason}`,
+        status: "dispatched",
+        created_at: new Date().toISOString(),
+        
+        // Assigned Specialist details
+        assigned_worker_name: profile.workerName,
+        assigned_worker_title: profile.workerTitle,
+        assigned_worker_avatar: profile.workerAvatar
+      };
+
+      await addDoc(collection(db, 'needs'), newIncident);
+
+      // 2. Seed notification targeting Commissioner Kavita Patel (demo-govt-001)
+      const newNotification = {
+        userId: "demo-govt-001",
+        title: "📡 Proactive Satellite AI Dispatch Alert",
+        message: `Geospatial AI auto-detected "${selectedAnomaly.title}" (Confidence: ${selectedAnomaly.confidence}%). Department "${profile.deptName}" has been autonomously mobilized with specialist ${profile.workerName}.`,
+        type: "urgent",
+        read: false,
+        created_at: new Date().toISOString(),
+        latitude: selectedAnomaly.lat,
+        longitude: selectedAnomaly.lng
+      };
+
+      await addDoc(collection(db, 'notifications'), newNotification);
+
+      setTicketStatus(prev => ({ ...prev, [selectedAnomaly.id]: true }));
+      toast.success(`AI Dispatched: ${profile.workerName} deployed to ${newIncident.landmark}!`, { id: toastId, icon: '👷' });
+    } catch (err: any) {
+      console.error(err);
+      toast.error(`Auto-dispatch failed: ${err.message}`, { id: toastId });
+    } finally {
+      setIsDispatching(false);
+    }
   };
+
+  // 🔒 Render gorgeous glassmorphic lockout page for public / unauthenticated users
+  if (!isAuthenticated) {
+    return (
+      <div className="bg-slate-950 min-h-screen text-slate-100 font-sans flex items-center justify-center p-6 relative overflow-hidden pt-24">
+        {/* Glowing Matrix Background Lines */}
+        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-sky-500/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="bg-slate-900/60 border border-slate-800 rounded-[2.5rem] p-10 max-w-lg text-center backdrop-blur-md shadow-2xl relative space-y-6">
+          <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-sky-500 to-indigo-500" />
+          
+          <div className="mx-auto w-16 h-16 rounded-3xl bg-slate-950 flex items-center justify-center border border-slate-800 shadow-inner">
+            <Lock className="text-sky-400" size={32} />
+          </div>
+
+          <div className="space-y-2">
+            <span className="text-[9px] font-black text-sky-400 uppercase tracking-[0.25em] bg-sky-950/80 px-3 py-1 rounded-full border border-sky-900/80">
+              Restricted Enterprise GIS Node
+            </span>
+            <h1 className="text-xl md:text-2xl font-black font-mukta text-white mt-2">
+              Security Access Authorization Required
+            </h1>
+            <p className="text-xs text-slate-400 leading-relaxed font-semibold">
+              Proactive multi-spectral satellite remote sensing, AI anomaly intelligence sweeps, and autonomous crew routing registries are restricted to authenticated RMC municipal and NGO command personnel.
+            </p>
+          </div>
+
+          <div className="border-t border-slate-850 pt-6 space-y-4">
+            <p className="text-[10px] text-slate-500 font-mono">
+              IP: SECURE-LOOPBACK // PORT: 443 // COMPLIANCE: RMC-GIS-2026
+            </p>
+            
+            <button
+              onClick={() => window.location.href = '/login'}
+              className="w-full py-3.5 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-sky-500/10 active:scale-95 flex items-center justify-center gap-2"
+            >
+              <UserCheck size={14} />
+              Login to Authorize Telemetry
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const activeProfile = selectedAnomaly 
+    ? (AI_ROUTING_PROFILES[selectedAnomaly.category] || AI_ROUTING_PROFILES['Waste Management'])
+    : null;
 
   return (
     <div className="bg-slate-950 min-h-screen text-slate-100 font-sans pb-24 pt-20">
@@ -138,7 +284,7 @@ export default function SatelliteIntelligence() {
               AI Incident Telemetry
             </span>
 
-            {selectedAnomaly ? (
+            {selectedAnomaly && activeProfile ? (
               <div className="space-y-6 text-left flex-1 flex flex-col justify-between">
                 <div className="space-y-4">
                   <div className="bg-slate-950 p-4 rounded-2xl border border-slate-850 space-y-2">
@@ -152,9 +298,9 @@ export default function SatelliteIntelligence() {
 
                   <div className="space-y-1.5">
                     <span className="text-[9px] font-black text-slate-500 uppercase tracking-wider block">Geodetic Location</span>
-                    <p className="text-[11px] font-semibold text-slate-350 leading-relaxed bg-slate-950 p-3 rounded-xl border border-slate-850">
-                      Latitude: <span className="text-slate-200">{selectedAnomaly.lat.toFixed(4)}</span><br/>
-                      Longitude: <span className="text-slate-200">{selectedAnomaly.lng.toFixed(4)}</span>
+                    <p className="text-[11px] font-semibold text-slate-350 leading-relaxed bg-slate-950 p-3 rounded-xl border border-slate-850 font-mono">
+                      Lat: <span className="text-slate-200">{selectedAnomaly.lat.toFixed(4)}</span><br/>
+                      Lng: <span className="text-slate-200">{selectedAnomaly.lng.toFixed(4)}</span>
                     </p>
                   </div>
 
@@ -167,36 +313,58 @@ export default function SatelliteIntelligence() {
                 </div>
 
                 <div className="pt-4 border-t border-slate-800 space-y-4">
-                  <div className="space-y-2">
-                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">Assign Action Department</label>
-                    <select 
-                      value={selectedDept} 
-                      onChange={(e) => setSelectedDept(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 text-sky-400 font-bold text-xs rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer"
-                    >
-                      <option value="health_sanitation">Health & Sanitation (Garbage)</option>
-                      <option value="pwd">PWD Road Engineering (Potholes)</option>
-                      <option value="drainage">Sanitation & Drainage</option>
-                      <option value="encroachment">Encroachment Eviction</option>
-                    </select>
+                  <div className="bg-slate-950 p-4 rounded-2xl border border-slate-850 space-y-3">
+                    <span className="text-[8px] font-mono text-emerald-450 font-black uppercase tracking-wider flex items-center gap-1.5">
+                      <Sparkles size={11} className="text-emerald-400 animate-pulse" /> AI Autonomous Routing
+                    </span>
+                    
+                    <div className="flex items-center gap-3 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                      <div className="w-9 h-9 rounded-xl overflow-hidden border border-slate-750">
+                        <img src={activeProfile.workerAvatar} alt={activeProfile.workerName} className="w-full h-full object-cover" />
+                      </div>
+                      <div className="text-left space-y-0.5">
+                        <p className="text-[10px] font-black text-white">{activeProfile.workerName}</p>
+                        <p className="text-[7.5px] font-mono text-emerald-450 uppercase tracking-tight">{activeProfile.workerTitle}</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-wider">Routed Department</span>
+                      <p className="text-[10px] font-bold text-sky-400 bg-sky-950/20 px-2.5 py-1 rounded border border-sky-900/20 truncate">
+                        {activeProfile.deptName}
+                      </p>
+                    </div>
+
+                    <div className="space-y-1">
+                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-wider">AI Dispatch Explanation</span>
+                      <p className="text-[9px] text-slate-400 leading-relaxed bg-slate-900/20 p-2 rounded border border-slate-850">
+                        {activeProfile.reason}
+                      </p>
+                    </div>
                   </div>
 
                   <button 
                     onClick={handleConvertTicket}
-                    disabled={ticketStatus[selectedAnomaly.id]}
+                    disabled={ticketStatus[selectedAnomaly.id] || isDispatching}
                     className={`w-full py-3 text-xs font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-1.5 ${
                       ticketStatus[selectedAnomaly.id] 
                         ? 'bg-emerald-950 border border-emerald-800 text-emerald-400' 
-                        : 'bg-sky-750 hover:bg-sky-650 text-white'
+                        : 'bg-sky-750 hover:bg-sky-650 text-white active:scale-95 disabled:opacity-50'
                     }`}
                   >
-                    {ticketStatus[selectedAnomaly.id] ? (
+                    {isDispatching ? (
                       <>
-                        <CheckCircle size={14} /> Dispatched verified ticket
+                        <RefreshCw size={14} className="animate-spin text-sky-400" />
+                        AI Auto-Routing...
+                      </>
+                    ) : ticketStatus[selectedAnomaly.id] ? (
+                      <>
+                        <CheckCircle size={14} /> AI Dispatched & Verified
                       </>
                     ) : (
                       <>
-                        Convert to verified ticket
+                        <Radio size={14} className="animate-pulse" />
+                        Auto-Dispatch via Satellite AI
                       </>
                     )}
                   </button>

@@ -17,7 +17,7 @@ export function Navbar() {
     { href: '/ngos', label: 'NGOs', icon: Building2 },
     { href: '/report', label: 'Report a Need', icon: AlertCircle },
     { href: '/about', label: 'About', icon: Info },
-    { href: '/satellite', label: 'Satellite View', icon: Eye },
+    ...(isAuthenticated ? [{ href: '/satellite', label: 'Satellite View', icon: Eye }] : []),
   ];
 
   return (
