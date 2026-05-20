@@ -1,0 +1,14 @@
+{
+  "name": "sahaayak-root",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "Sahaayak-main"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w sahaayak",
+    "build": "npm run build -w sahaayak",
+    "start": "npm run start -w sahaayak",
+    "lint": "npm run lint -w sahaayak"
+  }
+}
