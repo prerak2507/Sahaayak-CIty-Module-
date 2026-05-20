@@ -46,8 +46,46 @@ export async function POST(request: Request) {
   executionLogs.push(`[${new Date().toISOString()}] [SYSTEM] Telemetry ping received by Delhi Command Center.`);
   
   try {
-    const { scenario } = await request.json();
+    const body = await request.json();
+    const { scenario, action } = body;
     
+    if (action === 'simulate_sos') {
+      const docRef = await addDoc(collection(db, 'needs'), {
+        title: "LIVE CRITICAL EMERGENCY SOS (Simulated)",
+        description: `SOS: Live physical violence/assault distress reported via simulated WhatsApp intercept. GPS Verified.`,
+        category: "fire_safety",
+        assignment_type: "government",
+        assigned_department: "fire_safety",
+        urgency_score: 10.0,
+        latitude: 28.6329,
+        longitude: 77.2238,
+        landmark: "Simulated SOS Location",
+        routing_reason: "CRITICAL SOS BYPASS - Direct emergency dispatch SMS routed to Police PCR Van 14.",
+        status: "active",
+        created_at: new Date().toISOString(),
+        city: "New Delhi",
+        is_sos: true,
+        phone_number: "9876543210"
+      });
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[EMERGENCY OVERRIDE] Active violence detected. Civic dispatch aborted.", type: "error", timestamp: new Date().toISOString() });
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[SMS SIMULATION] Dispatching exact GPS coordinates to New Delhi Police Control Room.", type: "dispatcher", timestamp: new Date().toISOString() });
+      return NextResponse.json({ success: true, documentId: docRef.id });
+    }
+
+    if (action === 'purge_all') {
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[SYSTEM] Wiping Firestore /active_issues... Resetting worker states... Complete.", type: "system", timestamp: new Date().toISOString() });
+      const q = query(collection(db, 'needs'));
+      const snapshot = await getDocs(q);
+      await Promise.all(snapshot.docs.map(docSnap => deleteDoc(doc(db, 'needs', docSnap.id))));
+      const logSnapshot = await getDocs(collection(db, 'telemetry_logs'));
+      await Promise.all(logSnapshot.docs.map(docSnap => deleteDoc(doc(db, 'telemetry_logs', docSnap.id))));
+      return NextResponse.json({ success: true });
+    }
+
+    if (action) {
+      return NextResponse.json({ success: true });
+    }
+
     if (!scenario || !['waterlogging', 'aqi', 'frothing'].includes(scenario)) {
       return NextResponse.json({ error: "Invalid or missing scenario trigger." }, { status: 400 });
     }

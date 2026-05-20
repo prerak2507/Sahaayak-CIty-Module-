@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, Check, MapPin, Mic, MicOff, SquareSquare, TriangleAlert, AlertCircle, Sparkles } from 'lucide-react';
@@ -51,12 +51,12 @@ export default function ReportPage() {
   
   const [formData, setFormData] = useState({
     category: '' as NeedCategory | '',
-    lat: 22.3039,
-    lng: 70.8022,
-    ward: 'Central Zone',
-    district: 'Rajkot',
-    city: 'Rajkot',
-    state: 'Gujarat',
+    lat: 28.6304,
+    lng: 77.2177,
+    ward: 'Connaught Place',
+    district: 'New Delhi',
+    city: 'New Delhi',
+    state: 'Delhi',
     title: '',
     description: '',
     severity: 5,
@@ -77,6 +77,119 @@ export default function ReportPage() {
     assigned_worker_role: null as string | null,
     assignment_explanation: null as string | null
   });
+
+  const [geofenceStatus, setGeofenceStatus] = useState<{
+    isValid: boolean;
+    isChecking: boolean;
+    resolvedAddress: string;
+    error: string | null;
+  }>({
+    isValid: true,
+    isChecking: false,
+    resolvedAddress: '',
+    error: null
+  });
+
+  const handleLocateMe = () => {
+    if (!navigator.geolocation) {
+      toast.error("Geolocation is not supported by your browser.");
+      return;
+    }
+
+    const toastId = toast.loading("Acquiring GPS coordinates...", { icon: '🛰️' });
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        setFormData(prev => ({
+          ...prev,
+          lat: latitude,
+          lng: longitude
+        }));
+        toast.success("Coordinates captured successfully!", { id: toastId, icon: '📍' });
+      },
+      (error) => {
+        console.error("GPS Acquisition failed:", error);
+        toast.error("Failed to acquire location. Please select it manually on the map.", { id: toastId });
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  useEffect(() => {
+    const handleSpoof = (e: Event) => {
+      const customEvent = e as CustomEvent<{ lat: number; lng: number }>;
+      if (customEvent.detail) {
+        const { lat, lng } = customEvent.detail;
+        setFormData(prev => ({
+          ...prev,
+          lat,
+          lng
+        }));
+      }
+    };
+    window.addEventListener('sahaayak:spoof-location', handleSpoof);
+    return () => window.removeEventListener('sahaayak:spoof-location', handleSpoof);
+  }, []);
+
+  useEffect(() => {
+    if (step !== 2) return;
+
+    let active = true;
+    const checkGeofence = async () => {
+      const { isUserInJurisdiction, fetchAddressFromCoords } = await import('@/lib/geofence');
+      const { doc, getDoc } = await import('firebase/firestore');
+      
+      let activeCity = 'delhi';
+      try {
+        const configSnap = await getDoc(doc(db, 'system_config', 'geofence_settings'));
+        if (configSnap.exists()) {
+          activeCity = configSnap.data()?.active_city || 'delhi';
+        }
+      } catch (err) {
+        console.warn("Could not fetch geofence settings, falling back to delhi:", err);
+      }
+      
+      const inBounds = isUserInJurisdiction(formData.lat, formData.lng, activeCity);
+      
+      if (!active) return;
+
+      if (!inBounds) {
+        setGeofenceStatus({
+          isValid: false,
+          isChecking: false,
+          resolvedAddress: '',
+          error: `Jurisdictional Error: Location is outside authorized ${activeCity === 'mumbai' ? 'Mumbai' : 'New Delhi'} boundaries.`
+        });
+        return;
+      }
+
+      setGeofenceStatus(prev => ({ ...prev, isChecking: true, error: null }));
+      try {
+        const address = await fetchAddressFromCoords(formData.lat, formData.lng);
+        if (!active) return;
+        setGeofenceStatus({
+          isValid: true,
+          isChecking: false,
+          resolvedAddress: address,
+          error: null
+        });
+        setFormData(prev => ({ ...prev, ward: address }));
+      } catch (err) {
+        if (!active) return;
+        setGeofenceStatus({
+          isValid: true,
+          isChecking: false,
+          resolvedAddress: `${formData.lat.toFixed(4)}° N, ${formData.lng.toFixed(4)}° E`,
+          error: null
+        });
+      }
+    };
+
+    checkGeofence();
+    return () => {
+      active = false;
+    };
+  }, [formData.lat, formData.lng, step]);
 
   const [aiAnalysis, setAiAnalysis] = useState<{valid: boolean, flags: string[], analyzing: boolean}>({
     valid: true,
@@ -171,6 +284,10 @@ export default function ReportPage() {
     }
     if (step === 1 && !formData.category) {
       handleAutoDetect();
+      return;
+    }
+    if (step === 2 && !geofenceStatus.isValid) {
+      toast.error("❌ Jurisdictional Error: Cannot proceed with location outside New Delhi boundaries.");
       return;
     }
     setStep(s => Math.min(3, s + 1));
@@ -309,6 +426,26 @@ export default function ReportPage() {
     if (!formData.title || !formData.description) {
       toast.error('Please provide details.');
       setStep(3);
+      return;
+    }
+
+    // Geodetic Boundary Check based on configured developer setting
+    const { isUserInJurisdiction } = await import('@/lib/geofence');
+    const { doc, getDoc } = await import('firebase/firestore');
+    let activeCity = 'delhi';
+    try {
+      const configSnap = await getDoc(doc(db, 'system_config', 'geofence_settings'));
+      if (configSnap.exists()) {
+        activeCity = configSnap.data()?.active_city || 'delhi';
+      }
+    } catch (err) {
+      console.warn("Could not fetch geofence config in submit, falling back to delhi:", err);
+    }
+
+    const inBounds = isUserInJurisdiction(formData.lat, formData.lng, activeCity);
+    if (!inBounds) {
+      toast.error(`❌ Municipal Boundary Check Failed: Location is outside active ${activeCity === 'mumbai' ? 'Mumbai' : 'New Delhi'} boundaries.`, { duration: 5000 });
+      setStep(2); // Go back to location step
       return;
     }
 
@@ -603,6 +740,42 @@ export default function ReportPage() {
                 onChange={(lat, lng) => setFormData({...formData, lat, lng})} 
               />
 
+              {/* 🛰️ HTML5 Geolocation Trigger & Status Gatekeeper */}
+              <div className="flex flex-col gap-3.5 p-4 rounded-2xl border border-slate-100 bg-slate-50/50">
+                <div className="flex justify-between items-center">
+                  <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider font-extrabold">
+                     🛰️ Live GPS Verification Gate
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleLocateMe}
+                    className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-md active:scale-95 cursor-pointer"
+                  >
+                    <MapPin size={11} /> Locate Me
+                  </button>
+                </div>
+
+                {geofenceStatus.error ? (
+                  <div className="flex gap-2.5 p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-semibold animate-pulse">
+                    <AlertCircle size={16} className="shrink-0 text-red-600 mt-0.5" />
+                    <div>
+                      <p className="font-extrabold">{geofenceStatus.error}</p>
+                      <p className="text-[10px] text-red-500 mt-0.5">Please drag the map marker or spoof location inside Delhi coordinates to pass municipal rules.</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex gap-2.5 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-semibold">
+                    <Check size={16} className="shrink-0 bg-emerald-500 text-white rounded-full p-0.5 mt-0.5" />
+                    <div>
+                      <p className="font-extrabold">Jurisdictional Status: Verified In-Bounds</p>
+                      <p className="text-[10px] text-emerald-600 mt-0.5">
+                        {geofenceStatus.isChecking ? "Resolving street address..." : `Resolved Location: ${geofenceStatus.resolvedAddress || "New Delhi NCR"}`}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="grid grid-cols-2 gap-4 mt-6">
                 <div>
                   <label className="block text-xs font-semibold text-slate-500 mb-1">Ward / Street Landmark</label>
@@ -769,8 +942,8 @@ export default function ReportPage() {
           {step === 3 && (
             <button 
               onClick={handleSubmit} 
-              disabled={isSubmitting}
-              className="btn-primary px-8 font-bold text-base shadow-lg shadow-[var(--saffron-glow)] disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isSubmitting || !geofenceStatus.isValid}
+              className="btn-primary px-8 font-bold text-base shadow-lg shadow-[var(--saffron-glow)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {isSubmitting ? 'Uploading Data...' : 'Submit Report'}
             </button>

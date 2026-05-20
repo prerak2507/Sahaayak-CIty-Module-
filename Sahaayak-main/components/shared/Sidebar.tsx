@@ -74,7 +74,7 @@ const ROLE_NAV: Record<string, NavItem[]> = {
   ],
   govt_officer: [
     { href: '/govt/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/govt/jury-demo', label: 'Jury Command Center', icon: ShieldAlert },
+    { href: '/jury-demo', label: 'Jury Command Center', icon: ShieldAlert },
     { href: '/govt/cockpit', label: 'RMC Control Deck', icon: Columns3 },
     { href: '/govt/tasks', label: 'Task Board', icon: ListTodo },
     { href: '/govt/volunteers', label: 'Volunteer Network', icon: Users },
