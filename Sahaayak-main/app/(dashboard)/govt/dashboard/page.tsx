@@ -12,62 +12,13 @@ import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
 import { collection, onSnapshot, doc, updateDoc, setDoc } from 'firebase/firestore';
 import { useAuthStore } from '@/stores/authStore';
+import dynamic from 'next/dynamic';
+import { CITY_COORDINATES, DEPARTMENTS, getDeptIcon, DEPARTMENT_EMPLOYEES } from '@/lib/data/govt-data';
 
-// 🏢 Municipal Department Configurations
-const DEPARTMENTS = [
-  { id: 'pwd', name: 'PWD Roads', worker: 'Rajesh Kumar', health: 'STABLE', statusColor: 'bg-emerald-500' },
-  { id: 'health_sanitation', name: 'Sanitation', worker: 'Anil Mehta', health: 'HIGH LOAD', statusColor: 'bg-amber-500' },
-  { id: 'water_works', name: 'Water Works', worker: 'Sanjay Dave', health: 'STABLE', statusColor: 'bg-emerald-500' },
-  { id: 'drainage', name: 'Sewerage & Drainage', worker: 'Bablu Prasad', health: 'CRITICAL', statusColor: 'bg-rose-500' },
-  { id: 'electricity', name: 'Power & Grid', worker: 'Suresh Solanki', health: 'STABLE', statusColor: 'bg-emerald-500' },
-  { id: 'encroachment', name: 'Encroachment', worker: 'Bharat Gohil', health: 'STABLE', statusColor: 'bg-emerald-500' },
-  { id: 'fire_safety', name: 'Fire Safety', worker: 'Deva Solanki', health: 'STABLE', statusColor: 'bg-emerald-500' }
-];
+const MapContainer = dynamic(() => import('react-leaflet').then(mod => mod.MapContainer), { ssr: false });
+const TileLayer = dynamic(() => import('react-leaflet').then(mod => mod.TileLayer), { ssr: false });
 
-const getDeptIcon = (deptId: string) => {
-  switch (deptId) {
-    case 'pwd': return <Milestone size={16} className="text-blue-400" />;
-    case 'health_sanitation': return <Sparkles size={16} className="text-teal-400" />;
-    case 'water_works': return <Droplets size={16} className="text-sky-400" />;
-    case 'drainage': return <Filter size={16} className="text-amber-400" />;
-    case 'electricity': return <Zap size={16} className="text-yellow-400" />;
-    case 'encroachment': return <ShieldAlert size={16} className="text-rose-455" />;
-    case 'fire_safety': return <Flame size={16} className="text-red-500 animate-pulse" />;
-    default: return <Globe size={16} className="text-slate-400" />;
-  }
-};
-
-// 👥 Field Technicians per Department
-const DEPARTMENT_EMPLOYEES: Record<string, Array<{ id: string; name: string; title: string; avatar: string; defaultStatus: string; completionRate: string; phone: string }>> = {
-  pwd: [
-    { id: 'emp-pwd-1', name: 'Jayesh Rathod', title: 'Asphalt Maintenance Lead', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1', defaultStatus: 'DISPATCHED', completionRate: '92%', phone: '+91 94280 12345' },
-    { id: 'emp-pwd-2', name: 'Amrit Parmar', title: 'Road Maintenance Assistant', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-2', defaultStatus: 'STANDBY', completionRate: '88%', phone: '+91 94280 67890' }
-  ],
-  health_sanitation: [
-    { id: 'emp-san-1', name: 'Ramesh Koli', title: 'Ward 7 Sanitation Inspector', avatar: 'https://i.pravatar.cc/150?u=emp-san-1', defaultStatus: 'DISPATCHED', completionRate: '85%', phone: '+91 94281 12345' },
-    { id: 'emp-san-2', name: 'Hasmukh Vora', title: 'Solid Waste Supervisor', avatar: 'https://i.pravatar.cc/150?u=emp-san-2', defaultStatus: 'STANDBY', completionRate: '90%', phone: '+91 94281 67890' }
-  ],
-  water_works: [
-    { id: 'emp-water-1', name: 'Tushar Trivedi', title: 'Pipeline Field Assistant', avatar: 'https://i.pravatar.cc/150?u=emp-water-1', defaultStatus: 'DISPATCHED', completionRate: '89%', phone: '+91 94282 12345' },
-    { id: 'emp-water-2', name: 'Mansukh Koli', title: 'Pump Station Valve Operator', avatar: 'https://i.pravatar.cc/150?u=emp-water-2', defaultStatus: 'STANDBY', completionRate: '93%', phone: '+91 94282 67890' }
-  ],
-  drainage: [
-    { id: 'emp-drain-1', name: 'Sohan Prasad', title: 'Sewer Jetting Operator', avatar: 'https://i.pravatar.cc/150?u=emp-drain-1', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 94283 12345' },
-    { id: 'emp-drain-2', name: 'Manu Rabari', title: 'Drainage Network Inspector', avatar: 'https://i.pravatar.cc/150?u=emp-drain-2', defaultStatus: 'STANDBY', completionRate: '91%', phone: '+91 94283 67890' }
-  ],
-  electricity: [
-    { id: 'emp-elec-1', name: 'Vijay Parmar', title: 'High Voltage Lineman', avatar: 'https://i.pravatar.cc/150?u=emp-elec-1', defaultStatus: 'DISPATCHED', completionRate: '96%', phone: '+91 94284 12345' },
-    { id: 'emp-elec-2', name: 'Haresh Solanki', title: 'Substation Technician', avatar: 'https://i.pravatar.cc/150?u=emp-elec-2', defaultStatus: 'STANDBY', completionRate: '88%', phone: '+91 94284 67890' }
-  ],
-  encroachment: [
-    { id: 'emp-enc-1', name: 'Ketan Chawda', title: 'Field Demolition Officer', avatar: 'https://i.pravatar.cc/150?u=emp-enc-1', defaultStatus: 'DISPATCHED', completionRate: '90%', phone: '+91 94285 12345' },
-    { id: 'emp-enc-2', name: 'Kanti Bhai', title: 'Estate Encroachment Surveyor', avatar: 'https://i.pravatar.cc/150?u=emp-enc-2', defaultStatus: 'STANDBY', completionRate: '85%', phone: '+91 94285 67890' }
-  ],
-  fire_safety: [
-    { id: 'emp-fire-1', name: 'Arjan Kher', title: 'Senior Fire Rescue Lead', avatar: 'https://i.pravatar.cc/150?u=emp-fire-1', defaultStatus: 'STANDBY', completionRate: '98%', phone: '+91 94286 12345' },
-    { id: 'emp-fire-2', name: 'Pravin Solanki', title: 'Emergency Rescue Driver', avatar: 'https://i.pravatar.cc/150?u=emp-fire-2', defaultStatus: 'DISPATCHED', completionRate: '97%', phone: '+91 94286 67890' }
-  ]
-};
+// DEPARTMENTS, DEPARTMENT_EMPLOYEES, getDeptIcon, CITY_COORDINATES imported from @/lib/data/govt-data
 
 export const initialCityData = {
   Ahmedabad: [
@@ -158,6 +109,17 @@ export default function Page() {
   const [selectedWard, setSelectedWard] = useState<string | null>(null);
   const [isSlideOpen, setIsSlideOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('all');
+
+  // 🛰️ Google Earth Engine Spatial AI Audit state variables
+  const [isAuditing, setIsAuditing] = useState(false);
+  const [auditData, setAuditData] = useState<{
+    ward_status: string;
+    green_cover_estimate_percent: number;
+    high_risk_zones_identified: number;
+    primary_observation: string;
+    recommended_rmc_action: string;
+  } | null>(null);
+  const [auditError, setAuditError] = useState<string | null>(null);
 
   const [cityWards, setCityWards] = useState<Record<string, Array<{ id: string; name: string; open: number; red: number; amber: number; green: number; sla: number; top: string }>>>(() => {
     if (typeof window !== 'undefined') {
@@ -259,6 +221,37 @@ export default function Page() {
     const pad = (n: number) => n.toString().padStart(2, '0');
     const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     setSystemLogs(prev => [{ time, text, category }, ...prev].slice(0, 30));
+  };
+
+  const handleRunSpatialAudit = async () => {
+    setIsAuditing(true);
+    setAuditError(null);
+    addSystemLog("Initializing Gemini 2.5 Flash Vision for spatial audit...", "ai");
+    toast.loading("Analyzing Google Earth Engine satellite imagery...", { id: "audit-toast" });
+
+    try {
+      const response = await fetch('/api/ai/spatial-audit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error("Spatial audit server-side failed.");
+      }
+
+      const data = await response.json();
+      setAuditData(data);
+      addSystemLog(`Spatial Audit Completed: Green Cover - ${data.green_cover_estimate_percent}%, High Risk Zones: ${data.high_risk_zones_identified}`, "system");
+      toast.success("Spatial environmental audit report generated!", { id: "audit-toast", icon: "🛰️" });
+    } catch (err: any) {
+      console.error(err);
+      setAuditError("Failed to establish server-side telemetry bridge.");
+      toast.error("Spatial audit failed. Try again.", { id: "audit-toast" });
+    } finally {
+      setIsAuditing(false);
+    }
   };
 
   // Sync basic statistics
@@ -1041,6 +1034,229 @@ export default function Page() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 🛰️ GOOGLE EARTH ENGINE SPATIAL ENVIRONMENTAL AI AUDIT SECTION */}
+      {/* ========================================================================= */}
+      <section className="bg-slate-950 border border-slate-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl">
+        <style>{`
+          @keyframes scan-line {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+          }
+          .animate-scan-line {
+            animation: scan-line 4s linear infinite;
+          }
+        `}</style>
+        
+        <div className="absolute inset-0 bg-[radial-gradient(#3b82f6_0.5px,transparent_0.5px)] [background-size:24px_24px] opacity-5 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-[120px] pointer-events-none" />
+
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+          <div>
+            <span className="text-[9px] font-mono text-emerald-400 font-extrabold uppercase tracking-widest flex items-center gap-1.5 mb-1 bg-emerald-950/40 border border-emerald-900/50 px-2.5 py-0.5 rounded-full w-max">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" /> EarthEngine Core v2.5
+            </span>
+            <h2 className="text-2xl font-extrabold font-mukta text-white flex items-center gap-2">
+              <Globe size={22} className="text-emerald-400 animate-pulse" /> Google Earth Engine — Spatial AI Environmental Audit
+            </h2>
+            <p className="text-xs text-slate-400 font-semibold mt-0.5">
+              Live multispectral satellite evaluation of vegetation buffers, heat sinks, and ecological safety corridors
+            </p>
+          </div>
+
+          <div className="hidden md:flex items-center gap-2 bg-slate-900/60 border border-slate-850 px-3.5 py-2 rounded-xl">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-[9px] font-mono text-slate-400 uppercase tracking-widest font-black">GEE Core Online</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Left panel: Image container with scanning animation */}
+          <div className="lg:col-span-5 flex flex-col justify-between bg-slate-900/40 border border-slate-850 p-5 rounded-3xl relative overflow-hidden group">
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none z-10" />
+            
+            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-slate-800 shadow-inner bg-slate-950 z-0">
+              <MapContainer 
+                key={`${selectedCity}-${CITY_COORDINATES[selectedCity]?.[0]}`}
+                center={CITY_COORDINATES[selectedCity] || [22.3039, 70.8022]} 
+                zoom={13} 
+                zoomControl={false}
+                scrollWheelZoom={false}
+                className="w-full h-full"
+              >
+                <TileLayer
+                  attribution='&copy; Google Satellite'
+                  url="https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&key=AIzaSyCn3DdnI_54i-9DQl77kBewgbka2-6jL1g"
+                />
+              </MapContainer>
+              
+              {/* Holographic targeting reticle HUD overlay */}
+              <div className="absolute inset-0 pointer-events-none z-10 flex items-center justify-center">
+                <div className="relative w-28 h-28 border border-emerald-500/30 rounded-full flex items-center justify-center animate-pulse">
+                  <div className="w-20 h-20 border-2 border-dashed border-emerald-400/40 rounded-full animate-spin [animation-duration:10s]"></div>
+                  <div className="absolute w-2.5 h-2.5 bg-emerald-400 rounded-full shadow-[0_0_8px_#34d399]"></div>
+                  {/* Crosshairs */}
+                  <div className="absolute w-8 h-[1.5px] bg-emerald-400/60"></div>
+                  <div className="absolute h-8 w-[1.5px] bg-emerald-400/60"></div>
+                  
+                  {/* Neon laser sweeps */}
+                  {isAuditing && (
+                    <div className="absolute w-full h-[2px] bg-emerald-400/80 shadow-[0_0_12px_#34d399] animate-bounce" />
+                  )}
+                </div>
+              </div>
+              
+              {/* Status HUD grid lines overlay */}
+              <div className="absolute inset-0 border border-emerald-500/10 pointer-events-none grid grid-cols-6 grid-rows-6 z-10" />
+            </div>
+
+            <div className="mt-4 flex justify-between items-center text-xs font-mono text-slate-400">
+              <span className="flex items-center gap-1.5 text-slate-350">
+                <MapIcon size={12} className="text-slate-500" /> WARD_GRID: RAJKOT_RMC_v2
+              </span>
+              <span className="text-[10px] text-slate-500">ZOOM: L5_CANOPY</span>
+            </div>
+          </div>
+
+          {/* Right panel: Controls & Glassmorphic AI results */}
+          <div className="lg:col-span-7 flex flex-col justify-between bg-slate-900/20 backdrop-blur-md border border-slate-850 p-6 rounded-3xl relative">
+            {!isAuditing && !auditData ? (
+              <div className="flex-1 flex flex-col justify-center items-center text-center p-8 space-y-6 animate-in fade-in duration-300">
+                <div className="w-16 h-16 bg-slate-900 border border-slate-800 rounded-2xl flex items-center justify-center text-3xl shadow-xl">
+                  🛰️
+                </div>
+                <div className="space-y-2 max-w-md">
+                  <h3 className="text-lg font-bold text-slate-200">Environmental Analytics Core Ready</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Trigger the Gemini 2.5 Flash Vision analyzer core to process raw multispectral visuals. Instantly generate a certified canopy, thermal heat-sink, and ecological safety audit report.
+                  </p>
+                </div>
+                <button
+                  onClick={handleRunSpatialAudit}
+                  className="px-8 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-2xl text-xs font-black uppercase tracking-[0.15em] flex items-center gap-2.5 transition-all shadow-[0_0_20px_rgba(16,185,129,0.2)] hover:shadow-[0_0_25px_rgba(16,185,129,0.3)] hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+                >
+                  <Sparkles size={14} className="text-white" /> Run Spatial Environmental Audit
+                </button>
+              </div>
+            ) : isAuditing ? (
+              <div className="flex-1 flex flex-col justify-center items-center text-center p-8 space-y-6 animate-in fade-in duration-300">
+                <div className="relative">
+                  <div className="w-16 h-16 rounded-2xl border border-emerald-500/30 flex items-center justify-center bg-slate-900 shadow-xl">
+                    <Cpu size={28} className="text-emerald-400 animate-pulse" />
+                  </div>
+                  <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                  </div>
+                </div>
+                
+                <div className="space-y-3">
+                  <h4 className="text-base font-bold text-slate-100 animate-pulse">Running Spatial Audit...</h4>
+                  <div className="flex flex-col gap-1 text-[11px] font-mono text-emerald-400/90 font-bold bg-slate-950/60 border border-slate-900 px-4 py-2.5 rounded-xl shadow-inner text-left max-w-sm mx-auto">
+                    <span className="flex items-center gap-1.5"><span className="text-slate-650">{`>`}</span> Initializing Gemini 2.5 Flash Vision...</span>
+                    <span className="flex items-center gap-1.5"><span className="text-slate-650">{`>`}</span> Analyzing Multispectral Data...</span>
+                  </div>
+                </div>
+
+                <div className="w-48 h-1 bg-slate-900 rounded-full overflow-hidden">
+                  <div className="h-full bg-emerald-500 rounded-full animate-pulse" style={{ width: '100%' }} />
+                </div>
+              </div>
+            ) : (
+              <div className="flex-1 flex flex-col justify-between space-y-6 animate-in fade-in zoom-in-98 duration-300">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Glassmorphic metric card 1 */}
+                  <div className="bg-slate-950/60 border border-slate-850 p-4 rounded-2xl shadow-md">
+                    <span className="text-[8px] font-black font-mono text-slate-500 uppercase tracking-widest block mb-1">
+                      Canopy Density Evaluation
+                    </span>
+                    <div className="flex items-baseline gap-2">
+                      <h4 className="text-2xl font-black font-mukta text-emerald-400">
+                        {auditData?.green_cover_estimate_percent}%
+                      </h4>
+                      <span className="text-[10px] text-slate-400 font-bold">Green Cover Estimate</span>
+                    </div>
+                    {/* Glowing progress line */}
+                    <div className="h-1.5 bg-slate-900 rounded-full mt-2 overflow-hidden">
+                      <div 
+                        className="h-full bg-gradient-to-r from-emerald-600 to-teal-400 rounded-full shadow-[0_0_6px_rgba(52,211,153,0.5)]" 
+                        style={{ width: `${auditData?.green_cover_estimate_percent}%` }} 
+                      />
+                    </div>
+                  </div>
+
+                  {/* Glassmorphic metric card 2 */}
+                  <div className="bg-slate-950/60 border border-slate-850 p-4 rounded-2xl shadow-md">
+                    <span className="text-[8px] font-black font-mono text-slate-500 uppercase tracking-widest block mb-1">
+                      Thermal Risk Zones
+                    </span>
+                    <div className="flex items-baseline gap-2">
+                      <h4 className="text-2xl font-black font-mukta text-rose-500 animate-pulse">
+                        {auditData?.high_risk_zones_identified}
+                      </h4>
+                      <span className="text-[10px] text-slate-400 font-bold">Critical Heat Islands</span>
+                    </div>
+                    <p className="text-[9px] text-slate-500 font-medium font-sans mt-2">
+                      Spikes exceeding district baseline averages.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Ward Status Banner */}
+                <div className="bg-slate-950/40 border border-slate-850 px-4 py-3 rounded-2xl flex justify-between items-center">
+                  <div className="space-y-0.5 text-left">
+                    <span className="text-[8px] font-black font-mono text-slate-500 uppercase tracking-widest block">
+                      Region Assessment
+                    </span>
+                    <span className="text-xs font-bold text-slate-200">
+                      {auditData?.ward_status}
+                    </span>
+                  </div>
+                  <span className="px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[9px] font-black uppercase tracking-widest shrink-0">
+                    🚨 RISK FLAG
+                  </span>
+                </div>
+
+                {/* Textual Observations */}
+                <div className="space-y-3 text-left">
+                  <div className="bg-slate-950/30 border border-slate-900 p-4 rounded-2xl">
+                    <span className="text-[8.5px] font-black font-mono text-slate-400 uppercase tracking-wider block mb-1">
+                      🔍 Primary Geospatial Observation
+                    </span>
+                    <p className="text-[11.5px] text-slate-300 leading-relaxed font-medium">
+                      {auditData?.primary_observation}
+                    </p>
+                  </div>
+
+                  <div className="bg-blue-950/10 border border-blue-900/20 p-4 rounded-2xl">
+                    <span className="text-[8.5px] font-black font-mono text-blue-400 uppercase tracking-wider block mb-1">
+                      🛠️ Recommended RMC Action Directive
+                    </span>
+                    <p className="text-[11.5px] text-blue-300 leading-relaxed font-bold">
+                      {auditData?.recommended_rmc_action}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Re-run button & Edge Branding Footer */}
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4 border-t border-slate-900 text-left">
+                  <button
+                    onClick={handleRunSpatialAudit}
+                    className="py-2.5 px-5 bg-slate-900 border border-slate-850 hover:border-emerald-500/20 text-slate-350 hover:text-emerald-400 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all self-start active:scale-95 cursor-pointer"
+                  >
+                    🔄 Re-Run Spatial Audit
+                  </button>
+
+                  <div className="text-right text-[8.5px] font-mono text-slate-500 tracking-wider">
+                    <span>Compute Layer: AMD EPYC™ Cloud Infrastructure | Edge Nodes: AMD Kria™ K26 SOM</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 

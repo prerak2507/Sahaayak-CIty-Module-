@@ -6,8 +6,10 @@ import { Upload, Database, Check, AlertCircle, FileText } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
 import { collection, writeBatch, doc } from 'firebase/firestore';
+import { useAuthStore } from '@/stores/authStore';
 
 export default function DataIntakePage() {
+  const { user } = useAuthStore();
   const [data, setData] = useState<any[]>([]);
   const [headers, setHeaders] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
@@ -51,13 +53,36 @@ export default function DataIntakePage() {
           city: row.city || 'Rajkot',
           population_count: parseInt(row.population) || 1,
           urgency_score: parseFloat(row.urgency) || 5.0,
-          created_at: new Date().toISOString()
+          created_at: new Date().toISOString(),
+          pending_verification: true,
+          assignment_type: 'pending_verification'
         });
+      });
+
+      // 🚨 Route to Commissioner's Telemetry Notification Feed!
+      const notifRef = doc(collection(db, 'notifications'));
+      const userNgoName = user?.email?.includes('asha') ? 'Asha Relief Foundation' :
+                          user?.email?.includes('redcross') ? 'Red Cross Rajkot' :
+                          user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner NGO';
+
+      batch.set(notifRef, {
+        id: notifRef.id,
+        user_id: 'demo-govt-001', // Government Commissioner kavita.patel@gujarat.gov.in
+        text: `🚨 NGO Data Import: "${userNgoName}" uploaded ${data.length} bulk records requiring RMC verification.`,
+        type: 'CRITICAL',
+        is_read: false,
+        created_at: new Date().toISOString(),
+        details: {
+          title: `NGO Data Import Feed [${data.length} Records]`,
+          desc: `CSV datasets uploaded by NGO Coordinator (${user?.email || 'N/A'}). Verification and department routing required.`,
+          department: 'all',
+          urgencyScore: 8.5
+        }
       });
 
       await batch.commit();
       
-      toast.success(`Successfully uploaded ${data.length} records to Sahaayak`);
+      toast.success(`Uploaded ${data.length} records. Pending administrative verification.`);
       setData([]);
       setHeaders([]);
     } catch (err: any) {
@@ -84,7 +109,10 @@ export default function DataIntakePage() {
             <Upload size={24} />
           </div>
           <h3 className="font-bold text-lg mb-2">Upload CSV Data</h3>
-          <p className="text-sm text-[var(--ink-muted)] mb-6">File must contain headers. Supported columns: title, description, category, city, urgency, population.</p>
+          <p className="text-sm text-[var(--ink-muted)] mb-4">File must contain headers. Supported columns: title, description, category, city, urgency, population.</p>
+          <div className="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-3 py-2 rounded-lg font-medium mb-6 max-w-xs">
+            ⚠️ <strong>Verification Active:</strong> All bulk ingested records require RMC Government verification before appearing on active maps or dashboards.
+          </div>
           
           <label className="btn-primary cursor-pointer">
             Select File

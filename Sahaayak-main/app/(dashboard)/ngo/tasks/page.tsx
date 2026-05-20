@@ -5,8 +5,9 @@ import { useQuery } from '@tanstack/react-query';
 import { db } from '@/lib/firebase/config';
 import { collection, query, where, onSnapshot, doc, updateDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { Need } from '@/types';
-import { AlertCircle, Clock, CheckCircle2, UserPlus, MoreVertical, X, Check, Trash2 } from 'lucide-react';
+import { AlertCircle, Clock, CheckCircle2, UserPlus, MoreVertical, X, Check, Archive } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useAuthStore } from '@/stores/authStore';
 
 type Column = 'reported' | 'verified' | 'in_progress' | 'completed';
 
@@ -18,6 +19,7 @@ const COLUMNS: { id: Column; title: string; color: string; icon: any }[] = [
 ];
 
 export default function NgoTasks() {
+  const { user } = useAuthStore();
   // Use local state to allow demo interactivity without failing DB calls
   const [localNeeds, setLocalNeeds] = useState<Need[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,9 +45,13 @@ export default function NgoTasks() {
           { id: 'kn-6', title: 'Elderly checkup rounds', category: 'elderly_care', urgency_score: 6.2, status: 'reported', city: 'Surat', district: 'Adajan', created_at: new Date().toISOString() }
         ] as any[]);
       } else {
-        const allNeeds = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Need[];
-        // Filter out government needs to show only NGO-assigned needs
-        setLocalNeeds(allNeeds.filter(n => n.assignment_type !== 'government'));
+        const allNeeds = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as any[];
+        // Filter out government needs to show only NGO-assigned needs and filter out unverified bulk-imported needs
+        setLocalNeeds(allNeeds.filter(n => 
+          n.assignment_type !== 'government' && 
+          !n.pending_verification && 
+          n.assignment_type !== 'pending_verification'
+        ) as Need[]);
       }
       setLoading(false);
     }, (error) => {
@@ -86,6 +92,27 @@ export default function NgoTasks() {
                 console.log('Demo Mode: Updating local state instead of remote DB');
             }
 
+            // 🚨 Route status change alert to Commissioner's Telemetry Notification Feed!
+            const notifRef = doc(collection(db, 'notifications'));
+            const userNgoName = user?.email?.includes('asha') ? 'Asha Relief Foundation' :
+                                user?.email?.includes('redcross') ? 'Red Cross Rajkot' :
+                                user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner NGO';
+
+            await setDoc(notifRef, {
+              id: notifRef.id,
+              user_id: 'demo-govt-001', // Government Commissioner kavita.patel@gujarat.gov.in
+              text: `🤝 NGO Task Update: "${userNgoName}" transitioned "${draggedNeed.title}" to ${targetStatus}.`,
+              type: 'CRITICAL',
+              is_read: false,
+              created_at: new Date().toISOString(),
+              details: {
+                title: `NGO Task Transition`,
+                desc: `Task "${draggedNeed.title}" (ID: ${draggedNeed.id}) was moved to "${targetStatus}" by NGO Coordinator (${user?.email || 'N/A'}).`,
+                department: 'all',
+                urgencyScore: draggedNeed.urgency_score || 5.0
+              }
+            });
+
             // Update local state for immediate feedback
             setLocalNeeds(prev => prev.map(n => 
                 n.id === draggedNeed.id ? { ...n, status: targetStatus } : n
@@ -106,15 +133,44 @@ export default function NgoTasks() {
     setDraggedNeed(null);
   };
 
-  const deleteTask = async (id: string) => {
-    if (!window.confirm('SYSTEM ALERT: This will permanently delete this record from the entire platform database. Continue?')) return;
+  const archiveTask = async (id: string, title: string) => {
+    if (!window.confirm(`Request Government verification to archive this need: "${title}"?`)) return;
     
     const promise = new Promise(async (resolve, reject) => {
       try {
         if (!id.startsWith('kn-')) {
-          await deleteDoc(doc(db, 'needs', id));
+          const needRef = doc(db, 'needs', id);
+          await updateDoc(needRef, { 
+            status: 'completed',
+            archive_requested: true,
+            routing_reason: 'NGO requested completion audit.'
+          });
         }
-        setLocalNeeds(prev => prev.filter(n => n.id !== id));
+
+        // 🚨 Route archive audit request to Commissioner's Telemetry Notification Feed!
+        const notifRef = doc(collection(db, 'notifications'));
+        const userNgoName = user?.email?.includes('asha') ? 'Asha Relief Foundation' :
+                            user?.email?.includes('redcross') ? 'Red Cross Rajkot' :
+                            user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner NGO';
+
+        await setDoc(notifRef, {
+          id: notifRef.id,
+          user_id: 'demo-govt-001', // Government Commissioner
+          text: `🤝 NGO Task Archive Request: "${userNgoName}" requested closure audit for "${title}".`,
+          type: 'CRITICAL',
+          is_read: false,
+          created_at: new Date().toISOString(),
+          details: {
+            title: `NGO Archive Request`,
+            desc: `NGO Coordinator requested a final verification audit and closure for "${title}" (ID: ${id}).`,
+            department: 'all',
+            urgencyScore: 7.5
+          }
+        });
+
+        setLocalNeeds(prev => prev.map(n => 
+          n.id === id ? { ...n, status: 'completed', archive_requested: true } : n
+        ));
         resolve(true);
       } catch (err) {
         reject(err);
@@ -122,9 +178,9 @@ export default function NgoTasks() {
     });
 
     toast.promise(promise, {
-      loading: 'Purging record...',
-      success: 'Task deleted permanently.',
-      error: 'Deletion failed.'
+      loading: 'Requesting verification close...',
+      success: 'Archive request sent to Government Desk.',
+      error: 'Archive request failed.'
     });
   };
 
@@ -142,8 +198,31 @@ export default function NgoTasks() {
       });
       
       await updateDoc(doc(db, 'needs', selectedNeedForAssign.id), {
-        status: 'verified',
+        status: 'in_progress', // NGO volunteer assignments shift status to in_progress dynamically
         assigned_volunteer_id: volunteerId
+      });
+
+      // 🚨 Route volunteer assignment alert to Commissioner's Telemetry Notification Feed!
+      const notifRef = doc(collection(db, 'notifications'));
+      const userNgoName = user?.email?.includes('asha') ? 'Asha Relief Foundation' :
+                          user?.email?.includes('redcross') ? 'Red Cross Rajkot' :
+                          user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner NGO';
+      
+      const vName = volunteers.find(v => v.id === volunteerId)?.name || 'a volunteer';
+
+      await setDoc(notifRef, {
+        id: notifRef.id,
+        user_id: 'demo-govt-001', // Government Commissioner
+        text: `🤝 NGO Assignment: "${userNgoName}" assigned volunteer "${vName}" to task "${selectedNeedForAssign.title}".`,
+        type: 'CRITICAL',
+        is_read: false,
+        created_at: new Date().toISOString(),
+        details: {
+          title: `NGO Volunteer Assigned`,
+          desc: `Volunteer "${vName}" was assigned to task "${selectedNeedForAssign.title}" (ID: ${selectedNeedForAssign.id}) by "${userNgoName}".`,
+          department: 'all',
+          urgencyScore: selectedNeedForAssign.urgency_score || 5.0
+        }
       });
       
       toast.success('Volunteer assigned successfully!');
@@ -216,11 +295,11 @@ export default function NgoTasks() {
                           <UserPlus size={14} /> ASSIGN
                         </button>
                         <button 
-                          onClick={() => deleteTask(need.id)}
-                          className="text-red-500 hover:bg-red-50 p-1 rounded-md transition-colors"
-                          title="Delete Task"
+                          onClick={() => archiveTask(need.id, need.title)}
+                          className="text-amber-600 hover:bg-amber-50 p-1 rounded-md transition-colors"
+                          title="Request Verification Close"
                         >
-                          <Trash2 size={14} />
+                          <Archive size={14} />
                         </button>
                       </div>
                     </div>
@@ -249,6 +328,29 @@ export default function NgoTasks() {
                     )}
                     
                     <h4 className="font-bold font-mukta text-[var(--ink)] text-sm mb-2">{need.title}</h4>
+
+                    {/* 🤖 Real-time AI Progress Bar */}
+                    {need.status === 'in_progress' && (
+                      <div className="mb-3.5 space-y-1">
+                        <div className="flex justify-between text-[8px] font-bold text-blue-600 uppercase tracking-widest">
+                          <span>🤖 Telemetry Progress</span>
+                          <span>{(need as any).ai_progress || 15}%</span>
+                        </div>
+                        <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden border border-slate-200/50">
+                          <div 
+                            className="bg-gradient-to-r from-blue-500 to-indigo-600 h-full rounded-full transition-all duration-500 ease-out"
+                            style={{ width: `${(need as any).ai_progress || 15}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {need.status === 'completed' && (need as any).ai_progress === 100 && (
+                      <div className="mb-3.5 flex items-center gap-1.5 text-[8px] font-bold text-emerald-600 uppercase tracking-widest bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-lg">
+                        <CheckCircle2 size={10} className="text-emerald-500" />
+                        <span>AI Engine Auto-Resolved</span>
+                      </div>
+                    )}
                     
                     {/* 🤖 AI Assignment Visibility */}
                     {(need as any).assigned_volunteer_name && (

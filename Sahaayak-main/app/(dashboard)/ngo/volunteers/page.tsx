@@ -8,8 +8,10 @@ import { LoadingSkeleton } from '@/components/shared/LoadingSkeleton';
 import { timeAgo } from '@/lib/utils';
 import { ChatInterface } from '@/components/shared/ChatInterface';
 import { AnimatePresence } from 'framer-motion';
+import { useAuthStore } from '@/stores/authStore';
 
 export default function Page() {
+  const { user } = useAuthStore();
   const [selectedVolunteer, setSelectedVolunteer] = useState<any>(null);
   const [volunteers, setVolunteers] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -22,27 +24,36 @@ export default function Page() {
     const q = query(collection(db, 'volunteers'), orderBy('updated_at', 'desc'));
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
+      // Determine this NGO coordinator's affiliated organization
+      const userEmail = user?.email || '';
+      const userNgo = userEmail.includes('asha') ? 'Asha Relief Foundation' :
+                      userEmail.includes('redcross') ? 'Red Cross Rajkot' :
+                      userEmail.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Asha Relief Foundation';
+
       const demoVolunteers = [
         { 
             id: 'v1', name: 'Arjun Mehta', hours: 142, rating: 4.9, 
             skills: ['First Aid', 'Logistics'], status: 'Available',
             phone: '+91 98765 43210', email: 'arjun.m@example.com',
             bio: 'Dedicated field volunteer with 3 years of experience in disaster relief.',
-            badges: ['Gold Responder'], lastActive: '2 hours ago'
+            badges: ['Gold Responder'], lastActive: '2 hours ago',
+            ngo_name: 'Red Cross Rajkot'
         },
         { 
             id: 'v2', name: 'Priya Patel', hours: 86, rating: 4.7, 
             skills: ['Teaching', 'Counseling'], status: 'Busy',
             phone: '+91 87654 32109', email: 'priya.p@example.com',
             bio: 'Professional educator volunteering for digital literacy.',
-            badges: ['Star Teacher'], lastActive: 'Just now'
+            badges: ['Star Teacher'], lastActive: 'Just now',
+            ngo_name: 'Asha Relief Foundation'
         },
         { 
             id: 'v3', name: 'Rajesh Kumar', hours: 210, rating: 5.0, 
             skills: ['Construction', 'Rescue'], status: 'Available',
             phone: '+91 76543 21098', email: 'rajesh.k@example.com',
             bio: 'Skilled tradesperson focusing on infrastructure repair.',
-            badges: ['Elite Rescuer'], lastActive: '1 day ago'
+            badges: ['Elite Rescuer'], lastActive: '1 day ago',
+            ngo_name: 'Sanjeevani Social Hub'
         }
       ];
 
@@ -60,15 +71,20 @@ export default function Page() {
           email: v.email || v.profile?.email || 'N/A',
           bio: v.bio || 'Ready to serve the community.',
           badges: v.badges || ['Verified'],
-          lastActive: timeAgo(v.updated_at || v.created_at || new Date().toISOString())
+          lastActive: timeAgo(v.updated_at || v.created_at || new Date().toISOString()),
+          ngo_name: v.ngo_name || 'Asha Relief Foundation'
         };
       });
 
-      const allVolunteers = [...dbVolunteers, ...demoVolunteers];
+      // Filter volunteers so NGO only sees their own team
+      const filteredDemo = demoVolunteers.filter(v => v.ngo_name === userNgo);
+      const filteredDb = dbVolunteers.filter(v => v.ngo_name === userNgo);
+      const allVolunteers = [...filteredDb, ...filteredDemo];
+
       setVolunteers(allVolunteers);
       setIsLoading(false);
 
-      // 🤖 Trigger AI Scout
+      // 🤖 Trigger AI Scout restricted to local pool
       if (!aiScout && allVolunteers.length > 0) {
         setIsAiLoading(true);
         fetch('/api/ai/volunteer-scout', {
@@ -86,7 +102,7 @@ export default function Page() {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [user]);
 
   const filteredVolunteers = volunteers.filter(v => 
     v.name.toLowerCase().includes(searchQuery.toLowerCase()) || 

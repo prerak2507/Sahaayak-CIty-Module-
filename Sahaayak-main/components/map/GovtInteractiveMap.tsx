@@ -173,8 +173,8 @@ export default function GovtInteractiveMap({
   return (
     <div className="w-full h-full relative rounded-2xl overflow-hidden border border-slate-850 shadow-2xl">
       <MapContainer
-        center={[22.30, 70.78]}
-        zoom={13}
+        center={[28.6139, 77.2090]}
+        zoom={12}
         zoomControl={false}
         className="w-full h-full z-0 bg-slate-950"
       >
@@ -189,150 +189,236 @@ export default function GovtInteractiveMap({
           <FlyToPoint lat={selectedIncident.latitude} lng={selectedIncident.longitude} zoom={15} />
         )}
 
-        {/* 1. Rajkot Municipal City Limits Outline */}
-        <Polygon
-          positions={rmcBoundaryPoints}
-          pathOptions={{
-            fillColor: '#0f172a',
-            fillOpacity: 0.25,
-            color: '#1e3a8a',
-            weight: 2,
-            dashArray: '6, 6'
-          }}
-        />
+        {/* Render Rajkot Layers ONLY if default view or incident coordinates are in Rajkot (latitude < 25) */}
+        {(!selectedIncident || (selectedIncident.latitude && selectedIncident.latitude < 25)) && (
+          <>
+            {/* 1. Rajkot Municipal City Limits Outline */}
+            <Polygon
+              positions={rmcBoundaryPoints}
+              pathOptions={{
+                fillColor: '#0f172a',
+                fillOpacity: 0.25,
+                color: '#1e3a8a',
+                weight: 2,
+                dashArray: '6, 6'
+              }}
+            />
 
-        {/* 2. Lakes & Reservoirs */}
-        {/* Nyari Dam Reservoir (West) */}
-        <Circle
-          center={[22.2600, 70.7450]}
-          radius={1200}
-          pathOptions={{
-            fillColor: '#0369a1',
-            fillOpacity: 0.2,
-            color: '#0284c7',
-            weight: 1.5
-          }}
-        >
-          <Tooltip permanent direction="top" className="bg-transparent border-none shadow-none text-[8px] font-bold text-sky-400 font-mono tracking-wider opacity-60">
-            NYARI DAM RESERVOIR
-          </Tooltip>
-        </Circle>
+            {/* 2. Lakes & Reservoirs */}
+            {/* Nyari Dam Reservoir (West) */}
+            <Circle
+              center={[22.2600, 70.7450]}
+              radius={1200}
+              pathOptions={{
+                fillColor: '#0369a1',
+                fillOpacity: 0.2,
+                color: '#0284c7',
+                weight: 1.5
+              }}
+            >
+              <Tooltip permanent direction="top" className="bg-transparent border-none shadow-none text-[8px] font-bold text-sky-400 font-mono tracking-wider opacity-60">
+                NYARI DAM RESERVOIR
+              </Tooltip>
+            </Circle>
 
-        {/* Lal Pari Lake (Northeast) */}
-        <Circle
-          center={[22.3300, 70.8250]}
-          radius={1000}
-          pathOptions={{
-            fillColor: '#0369a1',
-            fillOpacity: 0.2,
-            color: '#0284c7',
-            weight: 1.5
-          }}
-        >
-          <Tooltip permanent direction="top" className="bg-transparent border-none shadow-none text-[8px] font-bold text-sky-400 font-mono tracking-wider opacity-60">
-            LAL PARI WATER RESERVE
-          </Tooltip>
-        </Circle>
+            {/* Lal Pari Lake (Northeast) */}
+            <Circle
+              center={[22.3300, 70.8250]}
+              radius={1000}
+              pathOptions={{
+                fillColor: '#0369a1',
+                fillOpacity: 0.2,
+                color: '#0284c7',
+                weight: 1.5
+              }}
+            >
+              <Tooltip permanent direction="top" className="bg-transparent border-none shadow-none text-[8px] font-bold text-sky-400 font-mono tracking-wider opacity-60">
+                LAL PARI WATER RESERVE
+              </Tooltip>
+            </Circle>
 
-        {/* Race Course Ring Road Park (Central) */}
-        <Circle
-          center={[22.3020, 70.7900]}
-          radius={450}
-          pathOptions={{
-            fillColor: '#065f46',
-            fillOpacity: 0.2,
-            color: '#059669',
-            weight: 1.5
-          }}
-        >
-          <Tooltip permanent direction="top" className="bg-transparent border-none shadow-none text-[8px] font-bold text-emerald-400 font-mono tracking-wider opacity-60">
-            RMC RACE COURSE GREEN
-          </Tooltip>
-        </Circle>
+            {/* Race Course Ring Road Park (Central) */}
+            <Circle
+              center={[22.3020, 70.7900]}
+              radius={450}
+              pathOptions={{
+                fillColor: '#065f46',
+                fillOpacity: 0.2,
+                color: '#059669',
+                weight: 1.5
+              }}
+            >
+              <Tooltip permanent direction="top" className="bg-transparent border-none shadow-none text-[8px] font-bold text-emerald-400 font-mono tracking-wider opacity-60">
+                RMC RACE COURSE GREEN
+              </Tooltip>
+            </Circle>
 
-        {/* 3. Aji River Flow (Glowing Cyan Corridor) */}
-        <Polyline
-          positions={ajiRiverPoints}
-          pathOptions={{
-            color: '#0891b2',
-            weight: 8,
-            opacity: 0.2
-          }}
-        />
-        <Polyline
-          positions={ajiRiverPoints}
-          pathOptions={{
-            color: '#22d3ee',
-            weight: 2.5,
-            opacity: 0.5
-          }}
-        >
-          <Tooltip sticky direction="right" className="bg-slate-900/90 border border-slate-800 text-[8px] text-cyan-400 font-mono font-bold px-2 py-0.5 rounded shadow-lg">
-            AJI RIVER FLOW CORRIDOR
-          </Tooltip>
-        </Polyline>
+            {/* 3. Aji River Flow (Glowing Cyan Corridor) */}
+            <Polyline
+              positions={ajiRiverPoints}
+              pathOptions={{
+                color: '#0891b2',
+                weight: 8,
+                opacity: 0.2
+              }}
+            />
+            <Polyline
+              positions={ajiRiverPoints}
+              pathOptions={{
+                color: '#22d3ee',
+                weight: 2.5,
+                opacity: 0.5
+              }}
+            >
+              <Tooltip sticky direction="right" className="bg-slate-900/90 border border-slate-800 text-[8px] text-cyan-400 font-mono font-bold px-2 py-0.5 rounded shadow-lg">
+                AJI RIVER FLOW CORRIDOR
+              </Tooltip>
+            </Polyline>
 
-        {/* 4. Municipal Road Networks */}
-        {/* Kalavad Road */}
-        <Polyline
-          positions={kalavadRoadPoints}
-          pathOptions={{
-            color: '#3b82f6',
-            weight: 1.5,
-            opacity: 0.4
-          }}
-        >
-          <Tooltip sticky direction="top" className="bg-slate-900/90 border border-slate-800 text-[8px] text-blue-400 font-mono px-2 py-0.5 rounded shadow-lg">
-            KALAVAD RD VECTOR
-          </Tooltip>
-        </Polyline>
+            {/* 4. Municipal Road Networks */}
+            {/* Kalavad Road */}
+            <Polyline
+              positions={kalavadRoadPoints}
+              pathOptions={{
+                color: '#3b82f6',
+                weight: 1.5,
+                opacity: 0.4
+              }}
+            >
+              <Tooltip sticky direction="top" className="bg-slate-900/90 border border-slate-800 text-[8px] text-blue-400 font-mono px-2 py-0.5 rounded shadow-lg">
+                KALAVAD RD VECTOR
+              </Tooltip>
+            </Polyline>
 
-        {/* University Road */}
-        <Polyline
-          positions={universityRoadPoints}
-          pathOptions={{
-            color: '#14b8a6',
-            weight: 1.5,
-            opacity: 0.4
-          }}
-        >
-          <Tooltip sticky direction="left" className="bg-slate-900/90 border border-slate-800 text-[8px] text-teal-400 font-mono px-2 py-0.5 rounded shadow-lg">
-            UNIVERSITY ROAD
-          </Tooltip>
-        </Polyline>
+            {/* University Road */}
+            <Polyline
+              positions={universityRoadPoints}
+              pathOptions={{
+                color: '#14b8a6',
+                weight: 1.5,
+                opacity: 0.4
+              }}
+            >
+              <Tooltip sticky direction="left" className="bg-slate-900/90 border border-slate-800 text-[8px] text-teal-400 font-mono px-2 py-0.5 rounded shadow-lg">
+                UNIVERSITY ROAD
+              </Tooltip>
+            </Polyline>
 
-        {/* Gondal Road */}
-        <Polyline
-          positions={gondalRoadPoints}
-          pathOptions={{
-            color: '#8b5cf6',
-            weight: 1.5,
-            opacity: 0.45
-          }}
-        >
-          <Tooltip sticky direction="right" className="bg-slate-900/90 border border-slate-800 text-[8px] text-violet-400 font-mono px-2 py-0.5 rounded shadow-lg">
-            GONDAL HIGHWAY
-          </Tooltip>
-        </Polyline>
+            {/* Gondal Road */}
+            <Polyline
+              positions={gondalRoadPoints}
+              pathOptions={{
+                color: '#8b5cf6',
+                weight: 1.5,
+                opacity: 0.45
+              }}
+            >
+              <Tooltip sticky direction="right" className="bg-slate-900/90 border border-slate-800 text-[8px] text-violet-400 font-mono px-2 py-0.5 rounded shadow-lg">
+                GONDAL HIGHWAY
+              </Tooltip>
+            </Polyline>
 
-        {/* Yagnik Road */}
-        <Polyline
-          positions={yagnikRoadPoints}
-          pathOptions={{
-            color: '#eab308',
-            weight: 1.5,
-            opacity: 0.4
-          }}
-        >
-          <Tooltip sticky direction="top" className="bg-slate-900/90 border border-slate-800 text-[8px] text-yellow-400 font-mono px-2 py-0.5 rounded shadow-lg">
-            YAGNIK RD AVE
-          </Tooltip>
-        </Polyline>
+            {/* Yagnik Road */}
+            <Polyline
+              positions={yagnikRoadPoints}
+              pathOptions={{
+                color: '#eab308',
+                weight: 1.5,
+                opacity: 0.4
+              }}
+            >
+              <Tooltip sticky direction="top" className="bg-slate-900/90 border border-slate-800 text-[8px] text-yellow-400 font-mono px-2 py-0.5 rounded shadow-lg">
+                YAGNIK RD AVE
+              </Tooltip>
+            </Polyline>
+          </>
+        )}
+
+        {/* Render New Delhi Layers dynamically when Delhi coordinates are active or selected */}
+        {((selectedIncident && selectedIncident.latitude && selectedIncident.latitude > 25) || (!selectedIncident)) && (
+          <>
+            {/* 1. New Delhi Yamuna River flow vector (Glowing Cyan Corridor) */}
+            <Polyline
+              positions={[
+                [28.7200, 77.2600],
+                [28.6900, 77.2700],
+                [28.6700, 77.2680],
+                [28.6400, 77.2750],
+                [28.6258, 77.2625], // ITO Barrage
+                [28.5900, 77.2680],
+                [28.5600, 77.2950],
+                [28.5462, 77.3160], // Kalindi Kunj Barrage
+                [28.5100, 77.3300]
+              ]}
+              pathOptions={{
+                color: '#0891b2',
+                weight: 10,
+                opacity: 0.25
+              }}
+            />
+            <Polyline
+              positions={[
+                [28.7200, 77.2600],
+                [28.6900, 77.2700],
+                [28.6700, 77.2680],
+                [28.6400, 77.2750],
+                [28.6258, 77.2625], // ITO Barrage
+                [28.5900, 77.2680],
+                [28.5600, 77.2950],
+                [28.5462, 77.3160], // Kalindi Kunj Barrage
+                [28.5100, 77.3300]
+              ]}
+              pathOptions={{
+                color: '#22d3ee',
+                weight: 3.5,
+                opacity: 0.6
+              }}
+            >
+              <Tooltip sticky direction="right" className="bg-slate-900/90 border border-slate-800 text-[8px] text-cyan-400 font-mono font-bold px-2 py-0.5 rounded shadow-lg">
+                YAMUNA RIVER COGNITIVE FLOW
+              </Tooltip>
+            </Polyline>
+
+            {/* 2. Key Delhi Geodetic Zones */}
+            {/* Connaught Place Center Circle (HUD Marker) */}
+            <Circle
+              center={[28.6304, 77.2177]}
+              radius={800}
+              pathOptions={{
+                fillColor: '#1e3a8a',
+                fillOpacity: 0.1,
+                color: '#3b82f6',
+                weight: 1.5,
+                dashArray: '4, 4'
+              }}
+            >
+              <Tooltip permanent direction="top" className="bg-transparent border-none shadow-none text-[8px] font-bold text-blue-400 font-mono tracking-wider opacity-60">
+                CENTRAL DELHI CORRIDOR (CP)
+              </Tooltip>
+            </Circle>
+
+            {/* Okhla Bird Sanctuary / Environmental Zone */}
+            <Circle
+              center={[28.5282, 77.3235]}
+              radius={1000}
+              pathOptions={{
+                fillColor: '#065f46',
+                fillOpacity: 0.15,
+                color: '#059669',
+                weight: 1.5
+              }}
+            >
+              <Tooltip permanent direction="bottom" className="bg-transparent border-none shadow-none text-[8px] font-bold text-emerald-400 font-mono tracking-wider opacity-60">
+                OKHLA WETLAND RESERVE
+              </Tooltip>
+            </Circle>
+          </>
+        )}
 
         {/* 📍 Active Incident Pins */}
         {filteredNeeds.map((incident) => {
-          const lat = incident.latitude || (22.28 + (incident.id.charCodeAt(0) % 5) * 0.01);
-          const lng = incident.longitude || (70.78 + (incident.id.charCodeAt(1) % 5) * 0.01);
+          const lat = incident.latitude || (28.60 + (incident.id.charCodeAt(0) % 5) * 0.01);
+          const lng = incident.longitude || (77.20 + (incident.id.charCodeAt(1) % 5) * 0.01);
           const isSelected = selectedIncident?.id === incident.id;
           const isHighUrgency = incident.urgency_score >= 8;
 
