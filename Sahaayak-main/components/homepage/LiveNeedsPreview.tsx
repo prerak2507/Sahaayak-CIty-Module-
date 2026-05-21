@@ -47,8 +47,8 @@ export function LiveNeedsPreview() {
       } else {
         // Fallback demo data
         setNeeds([
-          { id: '1', title: 'Need 5 volunteers for Medical Camp', category: 'medical', urgency_score: 8.5, city: 'Rajkot', district: 'West', created_at: new Date().toISOString() },
-          { id: '2', title: 'Food distribution drive', category: 'food', urgency_score: 7.2, city: 'Rajkot', district: 'Central', created_at: new Date().toISOString() },
+          { id: '1', title: 'Need 5 volunteers for Medical Camp', category: 'medical', urgency_score: 8.5, city: 'Delhi', district: 'West', created_at: new Date().toISOString() },
+          { id: '2', title: 'Food distribution drive', category: 'food', urgency_score: 7.2, city: 'Delhi', district: 'Central', created_at: new Date().toISOString() },
           { id: '3', title: 'Flood relief materials', category: 'disaster_relief', urgency_score: 9.8, city: 'Ahmedabad', district: 'Riverfront', created_at: new Date().toISOString() }
         ] as any[]);
       }

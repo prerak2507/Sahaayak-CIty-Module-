@@ -6,11 +6,10 @@ import {
 
 // 🗺️ Shared City Coordinates used across alerts, dashboard, and map pages
 export const CITY_COORDINATES: Record<string, [number, number]> = {
-  Ahmedabad: [23.0225, 72.5714],
-  Rajkot: [22.3039, 70.8022],
-  Surat: [21.1702, 72.8311],
-  Vadodara: [22.3072, 73.1812],
-  Gandhinagar: [23.2156, 72.6369]
+  Delhi: [28.6139, 77.2090],
+  'Connaught Place': [28.6315, 77.2167],
+  ITO: [28.6276, 77.2411],
+  'Karol Bagh': [28.6510, 77.1903]
 };
 
 // 🏢 Municipal Department Configurations (unified superset)

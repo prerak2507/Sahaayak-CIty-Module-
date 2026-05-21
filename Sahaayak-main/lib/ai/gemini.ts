@@ -16,7 +16,7 @@ export interface RmcWorker {
   efficiency: number; // historic efficiency percentage (0.0 to 1.0)
 }
 
-export const RMC_WORKER_REGISTRY: RmcWorker[] = [
+export const MCD_WORKER_REGISTRY: RmcWorker[] = [
   // PWD Department (roads/potholes)
   { id: 'emp-pwd-1', name: 'Jayesh Rathod', role: 'technician', department: 'pwd', title: 'Asphalt Maintenance Lead', skills: ['asphalt', 'pothole', 'road', 'filling', 'paving', 'tar'], efficiency: 0.92 },
   { id: 'emp-pwd-2', name: 'Amrit Parmar', role: 'technician', department: 'pwd', title: 'Road Maintenance Assistant', skills: ['road', 'sweeping', 'shoveling', 'gravel', 'cleaning'], efficiency: 0.88 },
@@ -54,11 +54,11 @@ export const getGovernmentWorkerAssignment = (
   urgencyScore: number
 ): { worker: RmcWorker; explanation: string } => {
   const dept = department || 'pwd';
-  const deptWorkers = RMC_WORKER_REGISTRY.filter(w => w.department === dept);
+  const deptWorkers = MCD_WORKER_REGISTRY.filter(w => w.department === dept);
 
   if (deptWorkers.length === 0) {
     return {
-      worker: RMC_WORKER_REGISTRY[0],
+      worker: MCD_WORKER_REGISTRY[0],
       explanation: "Assigned to default field technician."
     };
   }
@@ -79,7 +79,10 @@ export const getGovernmentWorkerAssignment = (
 
   // Sort descending by total score to find the perfect matched employee
   ratedWorkers.sort((a, b) => b.totalScore - a.totalScore);
-  const bestMatch = ratedWorkers[0].worker;
+  
+  // To avoid assigning the exact same person during demonstrations, randomly pick among the top 2
+  const topCandidates = ratedWorkers.slice(0, 2);
+  const bestMatch = topCandidates[Math.floor(Math.random() * topCandidates.length)].worker;
   const matchPercent = Math.round(bestMatch.efficiency * 100);
 
   const explanation = `Dispatched to optimal field engineer ${bestMatch.name} (${bestMatch.title}) based on a matching skill profile and an exceptional ${matchPercent}% efficiency rating.`;
@@ -94,6 +97,12 @@ export const validateNeedWithAI = async (title: string, description: string) => 
 
     Tasks:
     1. Is this a legitimate request for help? (true/false)
+       - CRITICAL: Set valid to false IMMEDIATELY if the description contains:
+           a) Foul language, curse words, profanity, or abuse (e.g., explicit insults, local slang bad words).
+           b) Generic conversational greetings with no issue described (e.g., "hi", "hello", "how are you").
+           c) Intimacy, romantic, or sexual content (e.g., "i love you", "i like you").
+           d) Random test spam (e.g., "test", "asdfgh").
+         If invalid for these reasons, set the "routing_reason" to "Invalid Input: Profanity, spam, or inappropriate content detected."
        - Set valid to false if it is a completely private household issue (e.g., broken bulb in a personal bedroom, private kitchen water tap leak, interior electrical fault inside a home) that does not involve public municipal infrastructure or social charity.
        - Set valid to true if it is public municipal assets (e.g., main street lights, road potholes, public water pipelines, public sewage drainage mains) or localized community aid (e.g. food, blood donation, elder care).
     2. How urgent is this on a scale of 1-10? Decided entirely by the AI based on public safety hazards.
@@ -102,11 +111,11 @@ export const validateNeedWithAI = async (title: string, description: string) => 
     5. Generate a premium, concise 4-6 word title for this report (e.g., "Pothole Collapse on Yagnik Road", "Sewerage Spill near Bus Station") as "auto_title".
     6. Classify the "assignment_type" as either 'ngo' or 'government' based on these criteria:
        - 'ngo': Social relief, elderly care, blood camps, shelter aid, tutoring, localized volunteer cleanups.
-       - 'government' (Municipal Corporation - RMC): Public infrastructure, road repairs/potholes, municipal pipeline leakage, public sewer overflows, public street light outages, garbage piling on main roads, illegal encroachments, public fire/safety hazards.
-       - IMPORTANT: RMC only resolves public municipal assets. Minor personal/interior house lights or domestic plumbing are not covered by RMC.
+       - 'government' (Municipal Corporation - MCD): Public infrastructure, road repairs/potholes, municipal pipeline leakage, public sewer overflows, public street light outages, garbage piling on main roads, illegal encroachments, public fire/safety hazards.
+       - IMPORTANT: MCD only resolves public municipal assets. Minor personal/interior house lights or domestic plumbing are not covered by MCD.
     7. If the "assignment_type" is 'government', assign the "assigned_department" as one of: 'pwd' (roads/potholes), 'drainage', 'water_works', 'electricity', 'health_sanitation', 'encroachment', 'fire_safety'. If 'ngo', set it to null.
     8. Provide a 1-sentence "routing_reason" explaining why this was routed.
-    9. Parse any location details mentioned in the text. Look for Rajkot landmarks or streets (e.g., "Kalavad Road", "University Road", "Yagnik Road", "Gondal Road", "Madhapar"). Return:
+    9. Parse any location details mentioned in the text. Look for Delhi landmarks or streets (e.g., "Kalavad Road", "University Road", "Yagnik Road", "Gondal Road", "Madhapar"). Return:
        - "detected_location_name": string or null
        - "detected_lat": number or null (e.g. 22.2904 if Kalavad Road, 22.2929 if University Road, 22.2996 if Yagnik Road, 22.2848 if Gondal Road, 22.3278 if Madhapar)
        - "detected_lng": number or null (e.g. 70.7749 if Kalavad Road, 70.7687 if University Road, 70.7974 if Yagnik Road, 70.8038 if Gondal Road, 70.7831 if Madhapar)
@@ -144,25 +153,40 @@ export const validateNeedWithAI = async (title: string, description: string) => 
     let detected_lng: number | null = null;
     let valid = true;
 
+    // Check for spam/profanity
+    const spamWords = ['hi', 'hello', 'test', 'i love you', 'i like you', 'maa ki', 'chut', 'fuck', 'shit', 'bitch', 'asshole'];
+    if (spamWords.some(w => lowerDesc === w || lowerDesc.includes(w))) {
+      return { 
+        valid: false, 
+        assignment_type: 'ngo', 
+        assigned_department: null, 
+        routing_reason: "Invalid Input: Profanity, spam, or inappropriate content detected.", 
+        auto_title: "Rejected Submission", 
+        detected_location_name: null, 
+        detected_lat: null, 
+        detected_lng: null 
+      };
+    }
+
     // Location detection
     if (lowerDesc.includes('kalavad')) {
-      detected_location_name = "Kalavad Road, Rajkot";
+      detected_location_name = "Kalavad Road, Delhi";
       detected_lat = 22.2904;
       detected_lng = 70.7749;
     } else if (lowerDesc.includes('university')) {
-      detected_location_name = "University Road, Rajkot";
+      detected_location_name = "University Road, Delhi";
       detected_lat = 22.2929;
       detected_lng = 70.7687;
     } else if (lowerDesc.includes('yagnik')) {
-      detected_location_name = "Yagnik Road, Rajkot";
+      detected_location_name = "Yagnik Road, Delhi";
       detected_lat = 22.2996;
       detected_lng = 70.7974;
     } else if (lowerDesc.includes('gondal')) {
-      detected_location_name = "Gondal Road, Rajkot";
+      detected_location_name = "Gondal Road, Delhi";
       detected_lat = 22.2848;
       detected_lng = 70.8038;
     } else if (lowerDesc.includes('madhapar')) {
-      detected_location_name = "Madhapar, Rajkot";
+      detected_location_name = "Madhapar, Delhi";
       detected_lat = 22.3278;
       detected_lng = 70.7831;
     }
@@ -171,7 +195,7 @@ export const validateNeedWithAI = async (title: string, description: string) => 
     if (lowerDesc.includes('house light') || lowerDesc.includes('bedroom') || lowerDesc.includes('my kitchen') || lowerDesc.includes('private bulb') || lowerDesc.includes('interior tap') || lowerDesc.includes('my fan')) {
       valid = false;
       assignment_type = 'ngo';
-      routing_reason = "This is a private household issue. Rajkot Municipal Corporation only resolves public street/utility assets.";
+      routing_reason = "This is a private household issue. Municipal Corporation of Delhi only resolves public street/utility assets.";
       auto_title = "Private Household Request";
     }
     // Public Assets
@@ -203,7 +227,7 @@ export const validateNeedWithAI = async (title: string, description: string) => 
     } else if (lowerDesc.includes('encroachment') || lowerDesc.includes('illegal')) {
       assignment_type = 'government';
       assigned_department = 'encroachment';
-      routing_reason = "Requires RMC enforcement officers to clear illegal encroachments.";
+      routing_reason = "Requires MCD enforcement officers to clear illegal encroachments.";
       auto_title = "Illegal Public Land Encroachment";
     } else if (lowerDesc.includes('fire') || lowerDesc.includes('blaze')) {
       assignment_type = 'government';

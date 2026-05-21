@@ -27,7 +27,7 @@ export default function Page() {
       // Determine this NGO coordinator's affiliated organization
       const userEmail = user?.email || '';
       const userNgo = userEmail.includes('asha') ? 'Asha Relief Foundation' :
-                      userEmail.includes('redcross') ? 'Red Cross Rajkot' :
+                      userEmail.includes('redcross') ? 'Red Cross Delhi' :
                       userEmail.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Asha Relief Foundation';
 
       const demoVolunteers = [
@@ -37,7 +37,7 @@ export default function Page() {
             phone: '+91 98765 43210', email: 'arjun.m@example.com',
             bio: 'Dedicated field volunteer with 3 years of experience in disaster relief.',
             badges: ['Gold Responder'], lastActive: '2 hours ago',
-            ngo_name: 'Red Cross Rajkot'
+            ngo_name: 'Red Cross Delhi'
         },
         { 
             id: 'v2', name: 'Priya Patel', hours: 86, rating: 4.7, 

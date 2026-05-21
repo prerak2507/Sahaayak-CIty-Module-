@@ -22,7 +22,7 @@ export default function GovernmentTasks() {
   const [selectedNeedForAssign, setSelectedNeedForAssign] = useState<any | null>(null);
   const [draggedNeed, setDraggedNeed] = useState<any | null>(null);
   
-  // RMC compliance audit logger
+  // MCD compliance audit logger
   const [auditLogs, setAuditLogs] = useState<Array<{ time: string; text: string }>>([]);
 
   const addAuditLog = (text: string) => {
@@ -46,11 +46,11 @@ export default function GovernmentTasks() {
     const unsubscribe = onSnapshot(q, (snapshot) => {
       if (snapshot.empty) {
         setLocalNeeds([
-          { id: 'kn-1', title: '50 Water bottles needed', category: 'water_sanitation', urgency_score: 8.2, status: 'reported', city: 'Rajkot', assignment_type: 'ngo', assigned_ngo_name: 'Red Cross Rajkot' },
-          { id: 'kn-2', title: 'O+ Blood required at Civil', category: 'medical', urgency_score: 9.5, status: 'verified', city: 'Rajkot', assignment_type: 'ngo', assigned_ngo_name: 'Red Cross Rajkot' },
-          { id: 'kn-3', title: 'Food distribution drive', category: 'food', urgency_score: 7.1, status: 'in_progress', city: 'Rajkot', assignment_type: 'ngo', assigned_ngo_name: 'Asha Relief Foundation' },
-          { id: 'kn-4', title: 'Severe drainage leak on Mavdi', category: 'drainage', urgency_score: 8.8, status: 'in_progress', city: 'Rajkot', assignment_type: 'government', assigned_department: 'drainage', assigned_worker_name: 'Sohan Prasad' },
-          { id: 'kn-5', title: 'High voltage spark at Kalavad', category: 'electricity', urgency_score: 9.2, status: 'verified', city: 'Rajkot', assignment_type: 'government', assigned_department: 'electricity', assigned_worker_name: 'Vijay Parmar' }
+          { id: 'kn-1', title: '50 Water bottles needed', category: 'water_sanitation', urgency_score: 8.2, status: 'reported', city: 'Delhi', assignment_type: 'ngo', assigned_ngo_name: 'Red Cross Delhi' },
+          { id: 'kn-2', title: 'O+ Blood required at Civil', category: 'medical', urgency_score: 9.5, status: 'verified', city: 'Delhi', assignment_type: 'ngo', assigned_ngo_name: 'Red Cross Delhi' },
+          { id: 'kn-3', title: 'Food distribution drive', category: 'food', urgency_score: 7.1, status: 'in_progress', city: 'Delhi', assignment_type: 'ngo', assigned_ngo_name: 'Asha Relief Foundation' },
+          { id: 'kn-4', title: 'Severe drainage leak on Mavdi', category: 'drainage', urgency_score: 8.8, status: 'in_progress', city: 'Delhi', assignment_type: 'government', assigned_department: 'drainage', assigned_worker_name: 'Sohan Prasad' },
+          { id: 'kn-5', title: 'High voltage spark at Kalavad', category: 'electricity', urgency_score: 9.2, status: 'verified', city: 'Delhi', assignment_type: 'government', assigned_department: 'electricity', assigned_worker_name: 'Vijay Parmar' }
         ] as any[]);
       } else {
         const allNeeds = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as any[];
@@ -258,11 +258,11 @@ export default function GovernmentTasks() {
       <div className="absolute inset-0 opacity-[0.05] pointer-events-none" 
            style={{ backgroundImage: 'radial-gradient(#3b82f6 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
 
-      {/* RMC Header Block */}
+      {/* MCD Header Block */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white border border-slate-200 shadow-lg shadow-slate-100/50 backdrop-blur-md p-6 rounded-[2rem] relative z-10">
         <div>
           <span className="text-[9px] font-mono text-blue-650 font-extrabold uppercase tracking-widest flex items-center gap-1">
-            <Sliders size={12} className="text-blue-600 animate-spin" /> RMC OFFICIAL CONTROL DECK
+            <Sliders size={12} className="text-blue-600 animate-spin" /> MCD OFFICIAL CONTROL DECK
           </span>
           <h1 className="text-3xl font-black font-mukta text-slate-850 tracking-tight mt-1 flex items-center gap-2">
             📊 Sovereign Gaps & Task Oversight Board
@@ -368,7 +368,7 @@ export default function GovernmentTasks() {
                           <div>
                             <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Assign to Registered NGO:</p>
                             <div className="grid grid-cols-1 gap-1.5">
-                              {['Red Cross Rajkot', 'Asha Relief Foundation', 'Sanjeevani Social Hub'].map(ngo => (
+                              {['Red Cross Delhi', 'Asha Relief Foundation', 'Sanjeevani Social Hub'].map(ngo => (
                                 <button 
                                   key={ngo} 
                                   onClick={() => handleReassignNeed(need.id, 'ngo', ngo)}
@@ -501,7 +501,7 @@ export default function GovernmentTasks() {
           </div>
         </div>
 
-        {/* RMC OPERATIONS AUDIT TERMINAL */}
+        {/* MCD OPERATIONS AUDIT TERMINAL */}
         <div className="bg-[#0F172A] rounded-[2rem] border border-slate-800 p-6 space-y-4 shadow-2xl relative">
           <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
             🛡️ Sovereign Action Logger & Operations Audit Trail

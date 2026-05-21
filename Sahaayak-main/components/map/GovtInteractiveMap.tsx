@@ -6,7 +6,7 @@ import L from 'leaflet';
 import { Activity, Shield } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-// 🗺️ Geographical Path Vectors for Rajkot
+// 🗺️ Geographical Path Vectors for Delhi
 const rmcBoundaryPoints: [number, number][] = [
   [22.3500, 70.7850],
   [22.3300, 70.8300],
@@ -189,10 +189,10 @@ export default function GovtInteractiveMap({
           <FlyToPoint lat={selectedIncident.latitude} lng={selectedIncident.longitude} zoom={15} />
         )}
 
-        {/* Render Rajkot Layers ONLY if default view or incident coordinates are in Rajkot (latitude < 25) */}
+        {/* Render Delhi Layers ONLY if default view or incident coordinates are in Delhi (latitude < 25) */}
         {(!selectedIncident || (selectedIncident.latitude && selectedIncident.latitude < 25)) && (
           <>
-            {/* 1. Rajkot Municipal City Limits Outline */}
+            {/* 1. Delhi Municipal City Limits Outline */}
             <Polygon
               positions={rmcBoundaryPoints}
               pathOptions={{
@@ -249,7 +249,7 @@ export default function GovtInteractiveMap({
               }}
             >
               <Tooltip permanent direction="top" className="bg-transparent border-none shadow-none text-[8px] font-bold text-emerald-400 font-mono tracking-wider opacity-60">
-                RMC RACE COURSE GREEN
+                MCD RACE COURSE GREEN
               </Tooltip>
             </Circle>
 

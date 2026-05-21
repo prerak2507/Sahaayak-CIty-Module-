@@ -23,6 +23,12 @@ interface NavItem {
 }
 
 const ROLE_NAV: Record<string, NavItem[]> = {
+  citizen: [
+    { href: '/citizen/dashboard', label: 'My Dashboard', icon: LayoutDashboard },
+    { href: '/citizen/reports', label: 'My Reports', icon: FileText },
+    { href: '/citizen/notifications', label: 'Alerts', icon: Bell },
+    { href: '/citizen/profile', label: 'Profile (KYC)', icon: User },
+  ],
   volunteer: [
     { href: '/volunteer/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/volunteer/tasks', label: 'Browse Tasks', icon: ListTodo },
@@ -39,9 +45,7 @@ const ROLE_NAV: Record<string, NavItem[]> = {
     { href: '/ngo/tasks', label: 'Task Board', icon: Columns3 },
     { href: '/ngo/volunteers', label: 'Volunteers', icon: Users },
     { href: '/ngo/analytics', label: 'Analytics', icon: BarChart3 },
-    { href: '/ngo/impact-report', label: 'Impact Report', icon: FileText },
-    { href: '/ngo/data-intake', label: 'Data Intake', icon: Database },
-    { href: '/satellite', label: 'Satellite AI Feeds', icon: Eye },
+    { href: '/gee-gis', label: 'GEE GIS Satellite Sync', icon: Eye },
     { href: '/ngo/settings', label: 'Settings', icon: Settings },
   ],
   ngo_coordinator: [
@@ -52,15 +56,12 @@ const ROLE_NAV: Record<string, NavItem[]> = {
     { href: '/ngo/volunteers', label: 'Volunteers', icon: Users },
     { href: '/ngo/notifications', label: 'Alerts', icon: Bell },
     { href: '/ngo/analytics', label: 'Analytics', icon: BarChart3 },
-    { href: '/ngo/impact-report', label: 'Impact Report', icon: FileText },
-    { href: '/ngo/data-intake', label: 'Data Intake', icon: Database },
-    { href: '/satellite', label: 'Satellite AI Feeds', icon: Eye },
+    { href: '/gee-gis', label: 'GEE GIS Satellite Sync', icon: Eye },
     { href: '/ngo/settings', label: 'Settings', icon: Settings },
   ],
   ngo_reporter: [
     { href: '/ngo/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/ngo/analytics', label: 'Analytics', icon: BarChart3 },
-    { href: '/ngo/impact-report', label: 'Impact Report', icon: FileText },
   ],
   platform_admin: [
     { href: '/admin/overview', label: 'Overview', icon: LayoutDashboard },
@@ -74,32 +75,27 @@ const ROLE_NAV: Record<string, NavItem[]> = {
   ],
   govt_officer: [
     { href: '/govt/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/jury-demo', label: 'Jury Command Center', icon: ShieldAlert },
-    { href: '/govt/cockpit', label: 'RMC Control Deck', icon: Columns3 },
+    { href: '/govt/cockpit', label: 'MCD Control Deck', icon: Columns3 },
     { href: '/govt/tasks', label: 'Task Board', icon: ListTodo },
-    { href: '/govt/volunteers', label: 'Volunteer Network', icon: Users },
     { href: '/govt/map', label: 'District Map', icon: MapPin },
-    { href: '/govt/alerts', label: 'Critical Alerts', icon: AlertTriangle },
     { href: '/govt/ngos', label: 'NGOs', icon: Building2 },
     { href: '/govt/scheme-gaps', label: 'Scheme Gaps', icon: Activity },
-    { href: '/satellite', label: 'Satellite AI Feeds', icon: Eye },
-    { href: '/govt/data-intake', label: 'Data Intake', icon: Database },
-    { href: '/govt/reports', label: 'Reports', icon: FileText },
+    { href: '/gee-gis', label: 'GEE GIS Satellite Sync', icon: Eye },
     { href: '/govt/settings', label: 'Settings', icon: Settings },
   ],
   govt_worker: [
     { href: '/govt/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/govt/cockpit', label: 'RMC Control Deck', icon: Columns3 },
+    { href: '/govt/cockpit', label: 'MCD Control Deck', icon: Columns3 },
     { href: '/govt/map', label: 'District Map', icon: MapPin },
     { href: '/govt/alerts', label: 'Critical Alerts', icon: AlertTriangle },
-    { href: '/satellite', label: 'Satellite AI Feeds', icon: Eye },
+    { href: '/gee-gis', label: 'GEE GIS Satellite Sync', icon: Eye },
     { href: '/govt/notifications', label: 'System Notifications', icon: Bell },
     { href: '/govt/settings', label: 'Settings', icon: Settings },
   ],
   govt_employee: [
     { href: '/govt/dashboard', label: 'Crew Dispatch Hub', icon: LayoutDashboard },
     { href: '/govt/map', label: 'District Map', icon: MapPin },
-    { href: '/satellite', label: 'Satellite AI Feeds', icon: Eye },
+    { href: '/gee-gis', label: 'GEE GIS Satellite Sync', icon: Eye },
     { href: '/govt/notifications', label: 'My Alerts', icon: Bell },
     { href: '/govt/settings', label: 'Settings', icon: Settings },
   ],
@@ -113,6 +109,7 @@ const ROLE_NAV: Record<string, NavItem[]> = {
 };
 
 const ROLE_LABELS: Record<string, string> = {
+  citizen: 'VERIFIED CITIZEN',
   volunteer: 'VOLUNTEER',
   ngo_admin: 'NGO ADMIN',
   ngo_coordinator: 'NGO COORDINATOR',

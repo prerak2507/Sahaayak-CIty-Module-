@@ -226,7 +226,7 @@ export default function NotificationsPage() {
       { name: 'Madhapar Junction', lat: 22.3278, lng: 70.7831 },
       { name: 'Gondal Road', lat: 22.2848, lng: 70.8038 },
       { name: 'Mavdi Area', lat: 22.2741, lng: 70.7915 },
-      { name: 'Central Rajkot', lat: 22.3039, lng: 70.8022 }
+      { name: 'Central Delhi', lat: 22.3039, lng: 70.8022 }
     ];
     const loc = landmarks[Math.floor(Math.random() * landmarks.length)];
 
@@ -266,7 +266,7 @@ export default function NotificationsPage() {
       await setDoc(needRef, {
         id: needRef.id,
         title: `${template.title} [Incident #${Math.floor(Math.random() * 900) + 100}]`,
-        description: `${template.desc} Identified at Rajkot municipal quadrant coordinate vectors. Immediate action recommended.`,
+        description: `${template.desc} Identified at Delhi municipal quadrant coordinate vectors. Immediate action recommended.`,
         category: 'government',
         status: status,
         assigned_department: userDept,
@@ -599,7 +599,7 @@ export default function NotificationsPage() {
                 <Radio size={14} className="animate-pulse" /> Dispatch Terminal
               </span>
               <h3 className="text-xl font-bold font-mukta text-white">Emergency District Broadcast Console</h3>
-              <p className="text-[11px] text-slate-200/90 font-medium leading-relaxed uppercase tracking-wider">Deploys priority alert banners across all active volunteer grids, NGO modules, and RMC telemetry node dashboards instantly.</p>
+              <p className="text-[11px] text-slate-200/90 font-medium leading-relaxed uppercase tracking-wider">Deploys priority alert banners across all active volunteer grids, NGO modules, and MCD telemetry node dashboards instantly.</p>
             </div>
 
             <form onSubmit={handleDeployBroadcast} className="relative z-10 space-y-4">
@@ -703,13 +703,13 @@ export default function NotificationsPage() {
             {/* Telemetry Metrics Grid */}
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div className="bg-slate-950/50 p-4 border border-slate-800/60 rounded-2xl space-y-1">
-                <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Rajkot Landmark</span>
+                <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Delhi Landmark</span>
                 <p className="font-extrabold text-slate-200 flex items-center gap-1">
                   📍 {selectedNotification.details?.landmark || "Yagnik Road Market"}
                 </p>
               </div>
               <div className="bg-slate-950/50 p-4 border border-slate-800/60 rounded-2xl space-y-1">
-                <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">RMC Department Node</span>
+                <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">MCD Department Node</span>
                 <p className="font-extrabold text-slate-250 uppercase">
                   🏢 {selectedNotification.details?.department?.replace('_', ' ') || user?.department || 'PWD Roads'}
                 </p>

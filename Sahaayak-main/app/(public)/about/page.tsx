@@ -54,7 +54,7 @@ const simulatorScenarios = [
       steps: [
         { title: "GIS Remote Sensing", desc: "Satellite anomaly sweep automatically logs liquid pooling signature at Minto Bridge coordinates instantly." },
         { title: "AI Dispatch & Routing", desc: "The engine matches the waterlogging severity, maps it to PWD, and flags it on the Commissioner command deck." },
-        { title: "Skill-Matched Dispatch", desc: "RMC crew lead (Ramesh Kumar - Drainage specialist) is dispatched instantly with designated high-capacity pumps." },
+        { title: "Skill-Matched Dispatch", desc: "MCD crew lead (Ramesh Kumar - Drainage specialist) is dispatched instantly with designated high-capacity pumps." },
         { title: "NGO-Civil Sync", desc: "Vetted NGO volunteers are automatically routed on the map dashboard to coordinate traffic detours and assist citizens." },
         { title: "Telemetry Audit Closure", desc: "Spatial coordinates log dry conditions, and a telemetry verification audit instantly closes the ticket." }
       ]

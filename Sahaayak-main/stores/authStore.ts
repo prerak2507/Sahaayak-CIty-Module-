@@ -15,6 +15,19 @@ interface AuthState {
 
 // Demo users for instant login
 const DEMO_USERS: Record<string, Profile> = {
+  citizen: {
+    id: 'demo-citizen-001',
+    phone: '+919876543222',
+    email: 'citizen@delhi.gov.in',
+    full_name: 'Rahul Sharma',
+    avatar_url: null,
+    profile_image: 'https://i.pravatar.cc/150?u=demo-citizen-001',
+    role: 'citizen',
+    preferred_lang: 'en',
+    is_active: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
   volunteer: {
     id: 'demo-volunteer-001',
     phone: '+919876543210',

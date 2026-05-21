@@ -21,7 +21,7 @@ export default function Page() {
 
   useEffect(() => {
     const demoCities = [
-      { id: 'd1', name: 'Rajkot', ngoCount: 42, volunteerCount: 1250, region: 'Gujarat', status: 'active', type: 'Core Hub' },
+      { id: 'd1', name: 'Delhi', ngoCount: 42, volunteerCount: 1250, region: 'Gujarat', status: 'active', type: 'Core Hub' },
       { id: 'd2', name: 'Ahmedabad', ngoCount: 86, volunteerCount: 3400, region: 'Gujarat', status: 'active', type: 'Mega Node' },
       { id: 'd3', name: 'Surat', ngoCount: 54, volunteerCount: 2100, region: 'Gujarat', status: 'active', type: 'Industrial Node' },
       { id: 'd4', name: 'Vadodara', ngoCount: 31, volunteerCount: 950, region: 'Gujarat', status: 'active', type: 'Cultural Node' }

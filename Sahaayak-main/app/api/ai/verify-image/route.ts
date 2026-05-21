@@ -32,12 +32,13 @@ export async function POST(req: Request) {
     const prompt = `Analyze this image for a civic incident reporting platform (Sahaayak). 
     Determine if this is a REAL, AUTHENTIC photograph of a civic issue, emergency, or social need (e.g., potholes, accidents, elderly people needing help, medical issues, fire, flood, etc.).
     Reject images that are:
-    1. Screenshots of other apps/websites.
+    1. Screenshots of other apps/websites or random text/chat screens (e.g., messages saying "hi", "i love you", etc.).
     2. Artificial/Generated art or cartoons.
     3. Obviously fake or irrelevant (e.g., a selfie in a room with no context).
-    4. Explicit or inappropriate.
+    4. Explicit, inappropriate, intimate, romantic, or sexual content in any form.
+    5. Containing foul language, abuse, or profanity in the visual text.
 
-    Be LENIENT - if the image could reasonably be related to a civic need, approve it.
+    Be strict on rejecting intimacy, explicit content, and spam. If it could reasonably be related to a civic need (pothole, flood, fire, stray animals, garbage), approve it.
 
     Return ONLY a JSON object (no markdown, no code blocks):
     {

@@ -59,7 +59,7 @@ export default function DataIntakePublicPage() {
   "data": [
     {
       "title": "Water Shortage",
-      "city": "Rajkot",
+      "city": "Delhi",
       "urgency": 8.5
     }
   ]

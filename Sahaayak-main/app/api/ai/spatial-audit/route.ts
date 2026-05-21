@@ -174,7 +174,7 @@ function getFallbackData() {
     ward_status: "CRITICAL CORRIDOR ANOMALY DETECTED (Ward 4 Nana Mava & Ward F boundary)",
     green_cover_estimate_percent: 14.8,
     high_risk_zones_identified: 3,
-    primary_observation: "Multi-spectral imaging shows acute thermal heat-sink spikes exceeding 42°C in concrete-dense industrial zones, with vegetative buffers severely diminished below RMC SLA standards.",
+    primary_observation: "Multi-spectral imaging shows acute thermal heat-sink spikes exceeding 42°C in concrete-dense industrial zones, with vegetative buffers severely diminished below MCD SLA standards.",
     recommended_rmc_action: "Deploy immediate strategic urban green lungs, construct micro-forest buffer networks along heavy corridors, and mandate high-albedo roofing policies."
   };
 }

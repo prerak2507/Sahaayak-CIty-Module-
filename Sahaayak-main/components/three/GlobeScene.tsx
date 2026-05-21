@@ -99,7 +99,11 @@ function EarthGlobe() {
               <Html distanceFactor={10} position={[0, 0.4, 0]} transform zIndexRange={[100, 0]}>
                 <div className="bg-[var(--sidebar-bg)] border border-[var(--saffron)] px-3 py-1.5 rounded-lg shadow-xl whitespace-nowrap text-center pointer-events-none transform -translate-x-1/2 flex flex-col items-center">
                   <p className="text-white font-bold font-mukta text-sm leading-tight">{city.name.toUpperCase()}</p>
-                  <p className="text-[var(--saffron)] font-bold text-[8px] animate-pulse">LIVE TRACKING</p>
+                  <p className="text-[var(--saffron)] font-bold text-[8px] animate-pulse mb-0.5">TEAM DISPATCHED</p>
+                  <div className="flex gap-2">
+                    <span className="text-gray-400 font-bold text-[7px] uppercase">Consequences Evaluated</span>
+                    <span className="text-emerald-400 font-bold text-[7px] uppercase">GEE Status: Online</span>
+                  </div>
                 </div>
               </Html>
             )}

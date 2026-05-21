@@ -4,11 +4,13 @@ import { useState, useEffect } from 'react';
 import { db } from '@/lib/firebase/config';
 import { collection, query, where, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import { ShieldAlert, X, ChevronRight } from 'lucide-react';
+import { useAuthStore } from '@/stores/authStore';
 import Link from 'next/link';
 
 export function GlobalBroadcastBanner() {
   const [broadcast, setBroadcast] = useState<any>(null);
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
+  const { user } = useAuthStore();
 
   useEffect(() => {
     const q = query(
@@ -25,8 +27,17 @@ export function GlobalBroadcastBanner() {
           const timeB = b.timestamp ? (typeof b.timestamp.toDate === 'function' ? b.timestamp.toDate().getTime() : new Date(b.timestamp).getTime()) : 0;
           return timeB - timeA;
         });
-        setBroadcast(broadcasts[0]);
-        setIsVisible(true);
+        
+        const latestBroadcast = broadcasts[0];
+        
+        // Check if dismissed
+        const dismissedKey = `dismissed_broadcast_${latestBroadcast.id}`;
+        if (localStorage.getItem(dismissedKey) !== 'true') {
+          setBroadcast(latestBroadcast);
+          setIsVisible(true);
+        } else {
+          setBroadcast(null);
+        }
       } else {
         setBroadcast(null);
       }
@@ -35,7 +46,17 @@ export function GlobalBroadcastBanner() {
     return () => unsub();
   }, []);
 
+  const handleDismiss = () => {
+    if (broadcast) {
+      localStorage.setItem(`dismissed_broadcast_${broadcast.id}`, 'true');
+    }
+    setIsVisible(false);
+  };
+
   if (!broadcast || !isVisible) return null;
+  
+  // Hide from Verified Citizens
+  if (user?.role === 'citizen') return null;
 
   return (
     <div className="fixed top-0 left-0 right-0 z-[100] animate-in slide-in-from-top duration-500">
@@ -57,7 +78,7 @@ export function GlobalBroadcastBanner() {
             View Details <ChevronRight size={12} />
           </Link>
           <button 
-            onClick={() => setIsVisible(false)}
+            onClick={handleDismiss}
             className="p-1.5 hover:bg-white/10 rounded-full transition-colors"
           >
             <X size={18} />

@@ -13,7 +13,7 @@ export default function GovtSettingsPage() {
   const [profile, setProfile] = useState({
     full_name: user?.full_name || '',
     department: 'District Administration',
-    jurisdiction: 'Rajkot District, Gujarat'
+    jurisdiction: 'Delhi District, Gujarat'
   });
 
   const handleSave = async () => {

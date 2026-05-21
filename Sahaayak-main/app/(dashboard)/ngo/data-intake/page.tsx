@@ -50,7 +50,7 @@ export default function DataIntakePage() {
           description: row.description || '',
           category: row.category || 'other',
           status: 'reported',
-          city: row.city || 'Rajkot',
+          city: row.city || 'Delhi',
           population_count: parseInt(row.population) || 1,
           urgency_score: parseFloat(row.urgency) || 5.0,
           created_at: new Date().toISOString(),
@@ -62,13 +62,13 @@ export default function DataIntakePage() {
       // 🚨 Route to Commissioner's Telemetry Notification Feed!
       const notifRef = doc(collection(db, 'notifications'));
       const userNgoName = user?.email?.includes('asha') ? 'Asha Relief Foundation' :
-                          user?.email?.includes('redcross') ? 'Red Cross Rajkot' :
+                          user?.email?.includes('redcross') ? 'Red Cross Delhi' :
                           user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner NGO';
 
       batch.set(notifRef, {
         id: notifRef.id,
         user_id: 'demo-govt-001', // Government Commissioner kavita.patel@gujarat.gov.in
-        text: `🚨 NGO Data Import: "${userNgoName}" uploaded ${data.length} bulk records requiring RMC verification.`,
+        text: `🚨 NGO Data Import: "${userNgoName}" uploaded ${data.length} bulk records requiring MCD verification.`,
         type: 'CRITICAL',
         is_read: false,
         created_at: new Date().toISOString(),
@@ -111,7 +111,7 @@ export default function DataIntakePage() {
           <h3 className="font-bold text-lg mb-2">Upload CSV Data</h3>
           <p className="text-sm text-[var(--ink-muted)] mb-4">File must contain headers. Supported columns: title, description, category, city, urgency, population.</p>
           <div className="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-3 py-2 rounded-lg font-medium mb-6 max-w-xs">
-            ⚠️ <strong>Verification Active:</strong> All bulk ingested records require RMC Government verification before appearing on active maps or dashboards.
+            ⚠️ <strong>Verification Active:</strong> All bulk ingested records require MCD Government verification before appearing on active maps or dashboards.
           </div>
           
           <label className="btn-primary cursor-pointer">

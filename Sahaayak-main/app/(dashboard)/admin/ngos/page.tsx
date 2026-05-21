@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 
 export default function Page() {
   const ngos = [
-    { n: 'Rajkot Relief Fund', r: 'District A', s: 'Verified', h: '98%' },
+    { n: 'Delhi Relief Fund', r: 'District A', s: 'Verified', h: '98%' },
     { n: 'Surat Green Initiative', r: 'District B', s: 'Pending', h: 'N/A' },
     { n: 'Ahmedabad Food Bank', r: 'District A', s: 'Verified', h: '92%' },
     { n: 'Baroda Education Hub', r: 'District C', s: 'Verified', h: '88%' },

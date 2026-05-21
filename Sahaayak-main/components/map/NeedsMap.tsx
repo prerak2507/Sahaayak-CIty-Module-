@@ -10,10 +10,11 @@ import { useQuery } from '@tanstack/react-query';
 import { db } from '@/lib/firebase/config';
 import { collection, query, where, getDocs, onSnapshot } from 'firebase/firestore';
 import { Need, CATEGORY_COLORS, SUPPORTED_LANGUAGES } from '@/types';
-import { Search, Filter, Layers, Navigation, Sparkles, CheckCircle2, Heart, Shield, MessageSquare, X, MapPin, Mic, Camera } from 'lucide-react';
+import { Search, Filter, Layers, Navigation, Sparkles, CheckCircle2, Heart, Shield, MessageSquare, X, MapPin, Mic, Camera, ArrowBigUp, ArrowBigDown } from 'lucide-react';
 import { timeAgo, getUrgencyClass } from '@/lib/utils';
 import { NeedCard } from '../shared/NeedCard';
 import toast from 'react-hot-toast';
+import { useReportStore } from '@/stores/reportStore';
 
 function FlyToPoint({ lat, lng, zoom }: { lat: number, lng: number, zoom: number }) {
   const map = useMap();
@@ -45,7 +46,7 @@ const createCustomPin = (score: number, category: string, assignmentType?: strin
 
 export default function NeedsMap() {
   const searchParams = useSearchParams();
-  const { isAuthenticated, loginAsDemo } = useAuthStore();
+  const { isAuthenticated, loginAsDemo, user } = useAuthStore();
   const { currentLanguage, getSarvamLanguage } = useUIStore();
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -59,49 +60,33 @@ export default function NeedsMap() {
     }
   }, [searchParams]);
 
-  const [needs, setNeeds] = useState<Need[]>([]);
+  const { reports, upvoteReport, downvoteReport } = useReportStore();
+  const [needs, setNeeds] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const needsRef = collection(db, 'needs');
-    let q = query(needsRef, where('status', 'not-in', ['closed', 'completed']));
-    
-    if (selectedCity) {
-      q = query(q, where('city', '==', selectedCity));
-    }
-    
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const needsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Need[];
-      if (needsData.length > 0) {
-        setNeeds(needsData);
-      } else {
-        // Fallback demo data if collection is empty
-        setNeeds([
-          {
-            id: 'm-1', title: 'Need 5 volunteers for Medical Camp', category: 'medical', urgency_score: 8.5, 
-            city: 'Rajkot', district: 'Rajkot', ward: 'Central', location_lat: 22.3039, location_lng: 70.8022, 
-            severity_rating: 8, population_count: 200, created_at: new Date(Date.now() - 3600000).toISOString()
-          },
-          {
-            id: 'm-2', title: 'Food distribution drive', category: 'food', urgency_score: 9.2, 
-            city: 'Rajkot', district: 'Rajkot', ward: 'Mavdi', location_lat: 22.28, location_lng: 70.78, 
-            severity_rating: 9, population_count: 500, created_at: new Date(Date.now() - 7200000).toISOString()
-          },
-          {
-            id: 'm-3', title: 'Flood relief materials', category: 'disaster_relief', urgency_score: 9.8, 
-            city: 'Ahmedabad', district: 'Ahmedabad', ward: 'Riverfront', location_lat: 23.0225, location_lng: 72.5714, 
-            severity_rating: 10, population_count: 1000, created_at: new Date(Date.now() - 10800000).toISOString()
-          }
-        ] as any[]);
-      }
-      setIsLoading(false);
-    }, (error) => {
-      console.error('Real-time sync error:', error);
-      setIsLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, [selectedCity]);
+    const mappedNeeds = reports.map(r => ({
+      id: r.id,
+      title: r.title,
+      description: r.description,
+      category: r.category,
+      urgency_score: r.severity === 'Critical' ? 9.5 : r.severity === 'High' ? 8 : r.severity === 'Medium' ? 5 : 3,
+      city: 'Delhi NCR',
+      ward: 'Local Area',
+      location_lat: r.lat,
+      location_lng: r.lng,
+      severity_rating: r.severity === 'Critical' ? 10 : r.severity === 'High' ? 8 : 5,
+      population_count: Math.floor(Math.random() * 500) + 10,
+      created_at: r.date,
+      status: r.status,
+      upvotes: r.upvotes,
+      downvotes: r.downvotes,
+      assignment_type: r.status === 'Verified & Assigned' ? 'government' : 'ngo',
+      assigned_department: r.status === 'Verified & Assigned' ? 'MCD Rapid Response' : undefined
+    }));
+    setNeeds(mappedNeeds);
+    setIsLoading(false);
+  }, [reports]);
 
   const filteredNeeds = useMemo(() => {
     if (!needs) return [];
@@ -244,8 +229,8 @@ export default function NeedsMap() {
       {/* Map Area */}
       <div className="flex-1 relative h-1/2 md:h-full z-0">
         <MapContainer 
-          center={[22.5, 80.0]} 
-          zoom={5} 
+          center={[28.6139, 77.2090]} 
+          zoom={12} 
           zoomControl={false}
           className="w-full h-full"
         >
@@ -272,13 +257,13 @@ export default function NeedsMap() {
                   <p className="font-bold text-[var(--ink)] mb-1 leading-snug">{need.title}</p>
                   <p className="text-[10px] text-[var(--ink-muted)] mb-3 flex items-center gap-1"><Navigation size={10} />{need.ward || need.city}</p>
                   
-                  {need.assignment_type === 'government' ? (
+                  {need.status === 'Verified & Assigned' ? (
                     <div className="text-[9px] font-black text-blue-600 uppercase tracking-wider mb-3 px-2 py-1 bg-blue-50 border border-blue-100 rounded-lg flex items-center gap-1.5 w-fit">
-                       <Shield size={11} className="text-blue-500 shrink-0" /> Govt: {need.assigned_department?.toUpperCase() || 'RMC'}
+                       <Shield size={11} className="text-blue-500 shrink-0" /> Govt: {need.assigned_department?.toUpperCase() || 'MCD'}
                     </div>
                   ) : (
-                    <div className="text-[9px] font-black text-orange-600 uppercase tracking-wider mb-3 px-2 py-1 bg-orange-50 border border-orange-100 rounded-lg flex items-center gap-1.5 w-fit">
-                       <Heart size={11} className="text-orange-500 shrink-0" fill="currentColor" /> NGO Taskforce
+                    <div className="text-[9px] font-black text-amber-600 uppercase tracking-wider mb-3 px-2 py-1 bg-amber-50 border border-amber-100 rounded-lg flex items-center gap-1.5 w-fit">
+                       <ArrowBigUp size={11} className="text-amber-500 shrink-0" /> Pending Verification ({need.upvotes || 0}/25)
                     </div>
                   )}
                   
@@ -312,33 +297,6 @@ export default function NeedsMap() {
               <p className="text-[10px] font-bold text-gray-600 uppercase tracking-widest mt-0.5">Need ID: #{selectedNeed.id}</p>
             </div>
             <div className="flex items-center gap-2">
-              <button 
-                onClick={async () => {
-                  const toastId = toast.loading('Synthesizing voice...');
-                  try {
-                    const res = await fetch('/api/ai/tts', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ 
-                        text: `${selectedNeed.title}. ${selectedNeed.description}`,
-                        language_code: 'hi-IN'
-                      })
-                    });
-                    const data = await res.json();
-                    if (data.audio) {
-                      const audio = new Audio(`data:audio/wav;base64,${data.audio}`);
-                      audio.play();
-                      toast.success('Playing report audio...', { id: toastId });
-                    }
-                  } catch (e) {
-                    toast.error('Voice synthesis failed.', { id: toastId });
-                  }
-                }}
-                className="w-10 h-10 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 hover:text-[var(--saffron)] hover:border-[var(--saffron)] transition-all"
-                title="Listen to Report"
-              >
-                <Mic size={18} />
-              </button>
               <button onClick={() => setSelectedNeed(null)} className="w-10 h-10 rounded-full hover:bg-gray-100 flex items-center justify-center text-3xl font-light">&times;</button>
             </div>
           </div>
@@ -365,70 +323,46 @@ export default function NeedsMap() {
             <div className="bg-orange-50 border-2 border-orange-100 rounded-[24px] p-6 relative overflow-hidden">
                <div className="absolute top-0 right-0 w-24 h-24 bg-orange-200 opacity-20 -rotate-12 translate-x-10 -translate-y-10 rounded-full" />
                <h4 className="flex justify-between text-xs font-bold text-orange-700 mb-4 relative z-10">
-                  <span className="flex items-center gap-1.5 uppercase tracking-widest"><Sparkles size={14} /> AI Intel</span>
-                  <button 
-                    onClick={async () => {
-                      const sarvamCode = getSarvamLanguage();
-                      const langName = SUPPORTED_LANGUAGES.find(l => l.code === currentLanguage)?.name || 'Local Language';
-                      const toastId = toast.loading(`Translating to ${langName}...`);
-                      try {
-                        const res = await fetch('/api/ai/translate', {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ 
-                            text: selectedNeed.description,
-                            source_language: 'en-IN',
-                            target_language: sarvamCode
-                          })
-                        });
-                        const data = await res.json();
-                        if (data.translatedText) {
-                          toast.success('Translated!', { id: toastId });
-                          const descElem = document.getElementById('need-desc');
-                          if (descElem) descElem.innerText = data.translatedText;
-                        }
-                      } catch (e) {
-                        toast.error('Translation failed.', { id: toastId });
-                      }
-                    }}
-                    className="px-2 py-0.5 bg-orange-200 text-orange-800 rounded text-[9px] uppercase font-black hover:bg-orange-300 transition-colors"
-                  >
-                    Translate to {currentLanguage.toUpperCase()}
-                  </button>
-                  <span>Safety Score: {selectedNeed.urgency_score.toFixed(1)}/10</span>
+                  <span className="flex items-center gap-1.5 uppercase tracking-widest"><Sparkles size={14} /> Community Verification</span>
+                  <span>Votes: {selectedNeed.upvotes || 0}/25</span>
                </h4>
                <p className="text-sm text-orange-800 leading-relaxed relative z-10">
-                 Priority classification based on **{selectedNeed.population_count}** affected individuals and a verified severity rating of **{selectedNeed.severity_rating}/10**. 
+                 Reports require <strong>25 upvotes</strong> from verified citizens before being automatically assigned to MCD contractors.
+                 Help verify if this issue is legitimate.
                </p>
-               <div className="mt-4 pt-4 border-t border-orange-100 flex gap-4">
-                  <div className="flex-1"><p className="text-[10px] font-bold text-orange-400 uppercase">Response SLA</p><p className="text-sm font-bold text-orange-800">45 Minutes</p></div>
-                  <div className="flex-1"><p className="text-[10px] font-bold text-orange-400 uppercase">Trust Level</p><p className="text-sm font-bold text-orange-800">High-Verified</p></div>
+               <div className="mt-4 pt-4 border-t border-orange-100 flex gap-4 relative z-10">
+                  <button 
+                    onClick={() => {
+                      if (!isAuthenticated || user?.role !== 'citizen') {
+                        toast.error('You must be logged into a public account to upvote.');
+                        return;
+                      }
+                      upvoteReport(selectedNeed.id);
+                      toast.success('Upvote cast! You earned +5 Trust XP.');
+                    }}
+                    className={`flex-1 py-3 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${!isAuthenticated || user?.role !== 'citizen' ? 'bg-gray-400 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-600'}`}
+                  >
+                    <ArrowBigUp size={16} /> Upvote Issue
+                  </button>
+                  <button 
+                    onClick={() => {
+                      if (!isAuthenticated || user?.role !== 'citizen') {
+                        toast.error('You must be logged into a public account to downvote.');
+                        return;
+                      }
+                      downvoteReport(selectedNeed.id);
+                      toast('Downvoted as false/spam.');
+                    }}
+                    className="w-12 flex items-center justify-center bg-white border-2 border-orange-200 rounded-xl text-orange-400 hover:bg-orange-100 transition-colors"
+                  >
+                    <ArrowBigDown size={16} />
+                  </button>
                </div>
             </div>
 
-            <div className="space-y-4">
-               <h4 className="text-xs font-bold text-gray-600 uppercase tracking-widest">Required Resources</h4>
-               <div className="grid grid-cols-2 gap-3">
-                  <div className="p-4 bg-gray-50 border border-gray-100 rounded-2xl flex items-center gap-3">
-                     <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-[var(--saffron)] shadow-sm"><CheckCircle2 size={16} /></div>
-                     <p className="text-xs font-bold">First Aid Kits</p>
-                  </div>
-                  <div className="p-4 bg-gray-50 border border-gray-100 rounded-2xl flex items-center gap-3">
-                     <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-blue-600 shadow-sm"><Navigation size={16} /></div>
-                     <p className="text-xs font-bold">Field Tents</p>
-                  </div>
-               </div>
-            </div>
           </div>
 
-          <div className="p-6 border-t bg-white shadow-[0_-10px_50px_rgba(0,0,0,0.05)]">
-             <button 
-                onClick={handleResolve}
-                className="btn-primary w-full py-5 text-lg font-bold shadow-2xl shadow-[var(--saffron-glow)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3"
-             >
-               <Shield size={22} fill="white" /> Help Resolve This
-             </button>
-          </div>
+
         </div>
       )}
 

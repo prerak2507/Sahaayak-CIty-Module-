@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
-import { collection, onSnapshot, doc, updateDoc, setDoc } from 'firebase/firestore';
+import { collection, onSnapshot, doc, updateDoc, setDoc, query, where, limit } from 'firebase/firestore';
 import { useAuthStore } from '@/stores/authStore';
 import dynamic from 'next/dynamic';
 import { CITY_COORDINATES, DEPARTMENTS, getDeptIcon, DEPARTMENT_EMPLOYEES } from '@/lib/data/govt-data';
@@ -21,77 +21,27 @@ const TileLayer = dynamic(() => import('react-leaflet').then(mod => mod.TileLaye
 // DEPARTMENTS, DEPARTMENT_EMPLOYEES, getDeptIcon, CITY_COORDINATES imported from @/lib/data/govt-data
 
 export const initialCityData = {
-  Ahmedabad: [
-    { id: 'w1', name: 'Ward 1 Satellite', open: 4, red: 1, amber: 1, green: 2, sla: 94, top: 'Streetlight outage near Sarkhej-Gandhinagar Highway' },
-    { id: 'w2', name: 'Ward 2 Bodakdev', open: 11, red: 5, amber: 4, green: 2, sla: 61, top: 'Sewage overflow on 100 Feet Road — 3 days unresolved' },
-    { id: 'w3', name: 'Ward 3 Maninagar', open: 7, red: 2, amber: 3, green: 2, sla: 78, top: 'Pothole cluster near railway crossing — reported 9 times' },
-    { id: 'w4', name: 'Ward 4 Naroda', open: 14, red: 8, amber: 4, green: 2, sla: 43, top: 'Illegal dumping near industrial area — satellite flagged' },
-    { id: 'w5', name: 'Ward 5 Vejalpur', open: 3, red: 0, amber: 1, green: 2, sla: 97, top: 'Park maintenance request — benches broken' },
-    { id: 'w6', name: 'Ward 6 Prahladnagar', open: 8, red: 4, amber: 3, green: 1, sla: 72, top: 'Drain blockage before monsoon — flood risk detected' }
-  ],
-  Rajkot: [
-    { id: 'r1', name: 'Ward A Mavdi', open: 3, red: 0, amber: 1, green: 2, sla: 96, top: 'Water pressure drop near Mavdi Circle main valve' },
-    { id: 'r2', name: 'Ward B Amin Marg', open: 9, red: 4, amber: 3, green: 2, sla: 68, top: 'Drainage blockage behind crystal mall complex' },
-    { id: 'r3', name: 'Ward C Kalavad Road', open: 6, red: 2, amber: 2, green: 2, sla: 84, top: 'Streetlight cluster failure near Kotecha Chowk' },
-    { id: 'r4', name: 'Ward D Yagnik Road', open: 12, red: 6, amber: 4, green: 2, sla: 50, top: 'Pothole cluster reported near Imperial palace hotel' },
-    { id: 'r5', name: 'Ward E Kotecha', open: 2, red: 0, amber: 0, green: 2, sla: 98, top: 'Garbage bins replacement request near girls high school' },
-    { id: 'r6', name: 'Ward F Nana Mava', open: 5, red: 1, amber: 2, green: 2, sla: 88, top: 'Illegal debris dumping reported on Nana Mava bypass' }
-  ],
-  Surat: [
-    { id: 's1', name: 'Ward 1 Adajan', open: 5, red: 1, amber: 2, green: 2, sla: 92, top: 'Minor gas pipe check near Star Bazaar crossroads' },
-    { id: 's2', name: 'Ward 2 Vesu', open: 10, red: 5, amber: 3, green: 2, sla: 65, top: 'Garbage dump near public garden main entrance' },
-    { id: 's3', name: 'Ward 3 Varachha', open: 8, red: 3, amber: 3, green: 2, sla: 75, top: 'Asphalt crumbling near Varachha railway bypass' },
-    { id: 's4', name: 'Ward 4 Katargam', open: 13, red: 7, amber: 4, green: 2, sla: 48, top: 'Water pipeline leakage reported in cluster GIDC' },
-    { id: 's5', name: 'Ward 5 Athwa', open: 3, red: 0, amber: 1, green: 2, sla: 97, top: 'Park maintenance and benches broken' },
-    { id: 's6', name: 'Ward 6 Dindoli', open: 6, red: 2, amber: 2, green: 2, sla: 80, top: 'Drain blockage near low lying residential sectors' }
-  ],
-  Vadodara: [
-    { id: 'v1', name: 'Ward A Alkapuri', open: 4, red: 1, amber: 1, green: 2, sla: 93, top: 'Streetlight outage near Sayajiganj underpass' },
-    { id: 'v2', name: 'Ward B Sayajiganj', open: 11, red: 5, amber: 4, green: 2, sla: 60, top: 'Sewage overflow on main road — 2 days unresolved' },
-    { id: 'v3', name: 'Ward C Akota', open: 7, red: 2, amber: 3, green: 2, sla: 81, top: 'Potholes cluster near Akota Bridge access loop' },
-    { id: 'v4', name: 'Ward D Gotri', open: 12, red: 7, amber: 3, green: 2, sla: 52, top: 'Illegal debris dump near new corporate towers' },
-    { id: 'v5', name: 'Ward E Fatehgunj', open: 2, red: 0, amber: 1, green: 1, sla: 98, top: 'Garbage bin overflow near university gate' },
-    { id: 'v6', name: 'Ward F Makarpura', open: 8, red: 3, amber: 3, green: 2, sla: 73, top: 'Pipeline leakage in Makarpura GIDC Sector 3' }
-  ],
-  Gandhinagar: [
-    { id: 'g1', name: 'Sector 21 Node', open: 3, red: 0, amber: 1, green: 2, sla: 97, top: 'Minor water pipe seepage near Sector 21 market' },
-    { id: 'g2', name: 'Sector 11 Node', open: 8, red: 3, amber: 3, green: 2, sla: 74, top: 'Drainage line check near Sachivalaya Gate 4' },
-    { id: 'g3', name: 'Sector 7 Node', open: 5, red: 1, amber: 2, green: 2, sla: 89, top: 'Streetlight flickering complaints near sector park' },
-    { id: 'g4', name: 'Sector 24 Node', open: 10, red: 5, amber: 3, green: 2, sla: 62, top: 'Road surface patch repairs needed on Sector 24 access' },
-    { id: 'g5', name: 'Sector 30 Node', open: 2, red: 0, amber: 0, green: 2, sla: 99, top: 'Minor foliage cleanup requested near Sector 30' },
-    { id: 'g6', name: 'Sector 2 Node', open: 4, red: 1, amber: 2, green: 1, sla: 91, top: 'Garbage dump clearance near community hall entrance' }
+  Delhi: [
+    { id: 'd1', name: 'Connaught Place', open: 4, red: 1, amber: 1, green: 2, sla: 94, top: 'Streetlight outage near Metro Station' },
+    { id: 'd2', name: 'ITO', open: 11, red: 5, amber: 4, green: 2, sla: 61, top: 'Sewage overflow on main intersection — 3 days unresolved' },
+    { id: 'd3', name: 'Karol Bagh', open: 7, red: 2, amber: 3, green: 2, sla: 78, top: 'Pothole cluster near market — reported 9 times' }
   ]
 };
 
 const wardIssues: Record<string, Array<{ id: string; title: string; category: string; severity: 'high' | 'medium' | 'low'; time: string; status: string }>> = {
-  'Ward 1 Satellite': [
-    { id: 'iss-s1', title: 'Streetlight outage near Sarkhej-Gandhinagar Highway', category: 'Streetlights', severity: 'medium', time: '14 hours open', status: 'In Progress' },
-    { id: 'iss-s2', title: 'Pothole on secondary bypass road', category: 'Roads', severity: 'low', time: '2 days open', status: 'Open' },
-    { id: 'iss-s3', title: 'Garbage dump near public school entrance', category: 'Waste Management', severity: 'high', time: '6 hours open', status: 'Dispatched' }
+  'Connaught Place': [
+    { id: 'iss-s1', title: 'Streetlight outage near Metro Station', category: 'Streetlights', severity: 'medium', time: '14 hours open', status: 'In Progress' },
+    { id: 'iss-s2', title: 'Pothole on inner circle', category: 'Roads', severity: 'low', time: '2 days open', status: 'Open' },
+    { id: 'iss-s3', title: 'Garbage dump near Palika Bazaar', category: 'Waste Management', severity: 'high', time: '6 hours open', status: 'Dispatched' }
   ],
-  'Ward 2 Bodakdev': [
-    { id: 'iss-b1', title: 'Sewage overflow on 100 Feet Road — 3 days unresolved', category: 'Drains', severity: 'high', time: '3 days open', status: 'Open' },
+  'ITO': [
+    { id: 'iss-b1', title: 'Sewage overflow on main intersection — 3 days unresolved', category: 'Drains', severity: 'high', time: '3 days open', status: 'Open' },
     { id: 'iss-b2', title: 'Major leakage in main water feed pipeline', category: 'Water Supply', severity: 'high', time: '24 hours open', status: 'In Progress' },
-    { id: 'iss-b3', title: 'Streetlight feeder line short circuit on SG Road', category: 'Streetlights', severity: 'medium', time: '5 days open', status: 'Open' },
-    { id: 'iss-b4', title: 'Encroachment of illegal commercial stalls on footpath', category: 'Roads', severity: 'high', time: '4 days open', status: 'Open' }
+    { id: 'iss-b3', title: 'Streetlight feeder line short circuit on Bahadur Shah Zafar Marg', category: 'Streetlights', severity: 'medium', time: '5 days open', status: 'Open' }
   ],
-  'Ward 3 Maninagar': [
-    { id: 'iss-m1', title: 'Pothole cluster near railway crossing — reported 9 times', category: 'Roads', severity: 'high', time: '6 days open', status: 'Open' },
+  'Karol Bagh': [
+    { id: 'iss-m1', title: 'Pothole cluster near market — reported 9 times', category: 'Roads', severity: 'high', time: '6 days open', status: 'Open' },
     { id: 'iss-m2', title: 'Drain overflow causing street muddy water build-up', category: 'Drains', severity: 'medium', time: '18 hours open', status: 'Dispatched' }
-  ],
-  'Ward 4 Naroda': [
-    { id: 'iss-n1', title: 'Illegal dumping near industrial area — satellite flagged', category: 'Waste Management', severity: 'high', time: '4 days open', status: 'Open' },
-    { id: 'iss-n2', title: 'Water contamination supply issues in residential block B', category: 'Water Supply', severity: 'high', time: '3 days open', status: 'Open' },
-    { id: 'iss-n3', title: 'Drain backup near GIDC industrial estate gates', category: 'Drains', severity: 'medium', time: '2 days open', status: 'In Progress' }
-  ],
-  'Ward 5 Vejalpur': [
-    { id: 'iss-v1', title: 'Park maintenance request — benches broken', category: 'Roads', severity: 'low', time: '4 days open', status: 'Open' },
-    { id: 'iss-v2', title: 'Garbage bins overflow in public community center parking lot', category: 'Waste Management', severity: 'medium', time: '12 hours open', status: 'Dispatched' }
-  ],
-  'Ward 6 Prahladnagar': [
-    { id: 'iss-p1', title: 'Drain blockage before monsoon — flood risk detected', category: 'Drains', severity: 'high', time: '3 days open', status: 'Open' },
-    { id: 'iss-p2', title: 'Illegal parking blocking fire hydrant access', category: 'Roads', severity: 'medium', time: '6 hours open', status: 'Open' },
-    { id: 'iss-p3', title: 'Pothole cluster near Prahladnagar Crossroads — 2 vehicles damaged', category: 'Roads', severity: 'high', time: '1 day open', status: 'Open' }
   ]
 };
 
@@ -105,7 +55,7 @@ export default function Page() {
   const [liveTelemetry, setLiveTelemetry] = useState<Record<string, any>>({});
 
   // Wards and City configurations inside dashboard Page
-  const [selectedCity, setSelectedCity] = useState('Ahmedabad');
+  const [selectedCity, setSelectedCity] = useState('Delhi');
   const [selectedWard, setSelectedWard] = useState<string | null>(null);
   const [isSlideOpen, setIsSlideOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('all');
@@ -126,7 +76,10 @@ export default function Page() {
       const saved = localStorage.getItem('sahaayak_city_wards');
       if (saved) {
         try {
-          return JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed['Delhi']) {
+            return parsed;
+          }
         } catch (e) {
           console.error(e);
         }
@@ -139,7 +92,7 @@ export default function Page() {
     localStorage.setItem('sahaayak_city_wards', JSON.stringify(cityWards));
   }, [cityWards]);
 
-  const currentWards = cityWards[selectedCity as keyof typeof cityWards] || cityWards['Ahmedabad'];
+  const currentWards = cityWards[selectedCity as keyof typeof cityWards] || cityWards['Delhi'];
 
   const [editingWard, setEditingWard] = useState<any | null>(null);
   const [editOpen, setEditOpen] = useState(0);
@@ -205,7 +158,7 @@ export default function Page() {
     const pad = (n: number) => n.toString().padStart(2, '0');
     const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     return [
-      { time: timeStr, text: "System Boot: RMC Command Node Active.", category: "system" },
+      { time: timeStr, text: "System Boot: MCD Command Node Active.", category: "system" },
       { time: timeStr, text: "AI Router synchronized with Firestore needs stream.", category: "ai" },
       { time: timeStr, text: "All 7 departmental telemetry bridges established.", category: "network" }
     ];
@@ -256,15 +209,20 @@ export default function Page() {
 
   // Sync basic statistics
   useEffect(() => {
-    const unsubNgos = onSnapshot(collection(db, 'ngos'), (snap) => {
-      setStats(prev => ({ ...prev, ngos: snap.docs.filter(d => d.data().verification_status === 'verified').length }));
+    // 🚀 OPTIMIZATION: Bounded queries prevent large collections from freezing the main thread
+    const ngosQuery = query(collection(db, 'ngos'), where('verification_status', '==', 'verified'), limit(100));
+    const unsubNgos = onSnapshot(ngosQuery, (snap) => {
+      setStats(prev => ({ ...prev, ngos: snap.size }));
     });
 
-    const unsubVolunteers = onSnapshot(collection(db, 'volunteers'), (snap) => {
+    const volunteersQuery = query(collection(db, 'volunteers'), limit(100));
+    const unsubVolunteers = onSnapshot(volunteersQuery, (snap) => {
       setStats(prev => ({ ...prev, volunteers: snap.size }));
     });
 
-    const unsubNeeds = onSnapshot(collection(db, 'needs'), (snap) => {
+    // 🚀 OPTIMIZATION: Only fetch government needs, limit to 200 active
+    const needsQuery = query(collection(db, 'needs'), where('category', '==', 'government'), limit(200));
+    const unsubNeeds = onSnapshot(needsQuery, (snap) => {
       try {
         const list = snap.docs.map(doc => {
           const data = doc.data();
@@ -275,7 +233,7 @@ export default function Page() {
             createdAt = new Date().toISOString();
           }
           return { id: doc.id, ...data, created_at: createdAt };
-        }).filter((n: any) => n.category === 'government');
+        });
         setAllGovtNeeds(list);
       } catch (err) {
         console.error("Firestore needs load error: ", err);
@@ -364,7 +322,7 @@ export default function Page() {
                 assigned_worker_title: bestMatch.title,
                 assigned_worker_avatar: bestMatch.avatar,
                 status: 'dispatched',
-                routing_reason: `Autonomously matched to Senior Specialist ${bestMatch.name} (${bestMatch.title}) by RMC AI Command Optimizer.`
+                routing_reason: `Autonomously matched to Senior Specialist ${bestMatch.name} (${bestMatch.title}) by MCD AI Command Optimizer.`
               });
               
               addSystemLog(`AI Route: Dispatched task "${task.title.slice(0, 15)}..." to ${bestMatch.name}`, 'dispatch');
@@ -574,7 +532,7 @@ export default function Page() {
                 <span className="text-slate-400 font-semibold">Active Geodetic Node:</span>
                 <span className="text-emerald-400 font-bold flex items-center gap-1">
                   <MapPin size={11} className="text-emerald-500 animate-bounce" />
-                  {myTelemetry.landmark || 'Rajkot Center'}
+                  {myTelemetry.landmark || 'Delhi Center'}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -646,7 +604,7 @@ export default function Page() {
                   <div className="bg-slate-50 border border-slate-100 p-3.5 rounded-xl space-y-1.5 text-[10px] font-mono">
                     <p className="flex justify-between">
                       <span className="text-slate-500 font-bold">📍 Landmark Target:</span>
-                      <span className="text-slate-800 font-bold">{task.landmark || 'Rajkot Central Grid'}</span>
+                      <span className="text-slate-800 font-bold">{task.landmark || 'Delhi Central Grid'}</span>
                     </p>
                     <p className="flex justify-between">
                       <span className="text-slate-500">🗺️ Target Coordinates:</span>
@@ -656,7 +614,7 @@ export default function Page() {
 
                   {task.routing_reason && (
                     <div className="p-2.5 bg-slate-50 border border-slate-100 rounded-xl">
-                      <span className="text-[7.5px] font-mono text-slate-500 uppercase block mb-0.5">⚙️ RMC Dispatch Guidance</span>
+                      <span className="text-[7.5px] font-mono text-slate-500 uppercase block mb-0.5">⚙️ MCD Dispatch Guidance</span>
                       <p className="text-[9.5px] text-slate-650 italic leading-relaxed">{task.routing_reason}</p>
                     </div>
                   )}
@@ -851,7 +809,7 @@ export default function Page() {
     );
   }
 
-  // ━━━ 3. EXECUTIVE COMMISSIONER (RMC HEAD) DASHBOARD ━━━
+  // ━━━ 3. EXECUTIVE COMMISSIONER (MCD HEAD) DASHBOARD ━━━
   const reportsCount = allGovtNeeds.length;
   const alertsCount = allGovtNeeds.filter(n => (n.urgency_score || 0) >= 8).length;
 
@@ -868,7 +826,7 @@ export default function Page() {
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="space-y-2">
             <span className="text-[9px] font-black text-blue-400 tracking-[0.25em] bg-blue-950/60 border border-blue-900/60 px-3 py-1 rounded-full uppercase flex items-center gap-1.5 w-max">
-              <Radio size={12} className="text-blue-400 animate-pulse" /> RMC Operations Command Suite
+              <Radio size={12} className="text-blue-400 animate-pulse" /> MCD Operations Command Suite
             </span>
             <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight font-mukta mt-2">
               CivicPulse — Government Operations Dashboard
@@ -888,7 +846,7 @@ export default function Page() {
                   className="bg-slate-900 border border-slate-800 text-blue-400 font-extrabold text-xs px-4 py-2.5 rounded-xl appearance-none pr-8 cursor-pointer focus:outline-none focus:border-blue-500 transition-colors"
                 >
                   <option value="Ahmedabad">Ahmedabad Hub</option>
-                  <option value="Rajkot">Rajkot RMC</option>
+                  <option value="Delhi">Delhi MCD</option>
                   <option value="Surat">Surat Hub</option>
                   <option value="Vadodara">Vadodara Hub</option>
                   <option value="Gandhinagar">Gandhinagar Hub</option>
@@ -1037,228 +995,7 @@ export default function Page() {
         </div>
       </section>
 
-      {/* ========================================================================= */}
-      {/* 🛰️ GOOGLE EARTH ENGINE SPATIAL ENVIRONMENTAL AI AUDIT SECTION */}
-      {/* ========================================================================= */}
-      <section className="bg-slate-950 border border-slate-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl">
-        <style>{`
-          @keyframes scan-line {
-            0% { top: 0%; }
-            50% { top: 100%; }
-            100% { top: 0%; }
-          }
-          .animate-scan-line {
-            animation: scan-line 4s linear infinite;
-          }
-        `}</style>
-        
-        <div className="absolute inset-0 bg-[radial-gradient(#3b82f6_0.5px,transparent_0.5px)] [background-size:24px_24px] opacity-5 pointer-events-none" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-[120px] pointer-events-none" />
 
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-          <div>
-            <span className="text-[9px] font-mono text-emerald-400 font-extrabold uppercase tracking-widest flex items-center gap-1.5 mb-1 bg-emerald-950/40 border border-emerald-900/50 px-2.5 py-0.5 rounded-full w-max">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" /> EarthEngine Core v2.5
-            </span>
-            <h2 className="text-2xl font-extrabold font-mukta text-white flex items-center gap-2">
-              <Globe size={22} className="text-emerald-400 animate-pulse" /> Google Earth Engine — Spatial AI Environmental Audit
-            </h2>
-            <p className="text-xs text-slate-400 font-semibold mt-0.5">
-              Live multispectral satellite evaluation of vegetation buffers, heat sinks, and ecological safety corridors
-            </p>
-          </div>
-
-          <div className="hidden md:flex items-center gap-2 bg-slate-900/60 border border-slate-850 px-3.5 py-2 rounded-xl">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[9px] font-mono text-slate-400 uppercase tracking-widest font-black">GEE Core Online</span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Left panel: Image container with scanning animation */}
-          <div className="lg:col-span-5 flex flex-col justify-between bg-slate-900/40 border border-slate-850 p-5 rounded-3xl relative overflow-hidden group">
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none z-10" />
-            
-            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-slate-800 shadow-inner bg-slate-950 z-0">
-              <MapContainer 
-                key={`${selectedCity}-${CITY_COORDINATES[selectedCity]?.[0]}`}
-                center={CITY_COORDINATES[selectedCity] || [22.3039, 70.8022]} 
-                zoom={13} 
-                zoomControl={false}
-                scrollWheelZoom={false}
-                className="w-full h-full"
-              >
-                <TileLayer
-                  attribution='&copy; Google Satellite'
-                  url="https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&key=AIzaSyCn3DdnI_54i-9DQl77kBewgbka2-6jL1g"
-                />
-              </MapContainer>
-              
-              {/* Holographic targeting reticle HUD overlay */}
-              <div className="absolute inset-0 pointer-events-none z-10 flex items-center justify-center">
-                <div className="relative w-28 h-28 border border-emerald-500/30 rounded-full flex items-center justify-center animate-pulse">
-                  <div className="w-20 h-20 border-2 border-dashed border-emerald-400/40 rounded-full animate-spin [animation-duration:10s]"></div>
-                  <div className="absolute w-2.5 h-2.5 bg-emerald-400 rounded-full shadow-[0_0_8px_#34d399]"></div>
-                  {/* Crosshairs */}
-                  <div className="absolute w-8 h-[1.5px] bg-emerald-400/60"></div>
-                  <div className="absolute h-8 w-[1.5px] bg-emerald-400/60"></div>
-                  
-                  {/* Neon laser sweeps */}
-                  {isAuditing && (
-                    <div className="absolute w-full h-[2px] bg-emerald-400/80 shadow-[0_0_12px_#34d399] animate-bounce" />
-                  )}
-                </div>
-              </div>
-              
-              {/* Status HUD grid lines overlay */}
-              <div className="absolute inset-0 border border-emerald-500/10 pointer-events-none grid grid-cols-6 grid-rows-6 z-10" />
-            </div>
-
-            <div className="mt-4 flex justify-between items-center text-xs font-mono text-slate-400">
-              <span className="flex items-center gap-1.5 text-slate-350">
-                <MapIcon size={12} className="text-slate-500" /> WARD_GRID: RAJKOT_RMC_v2
-              </span>
-              <span className="text-[10px] text-slate-500">ZOOM: L5_CANOPY</span>
-            </div>
-          </div>
-
-          {/* Right panel: Controls & Glassmorphic AI results */}
-          <div className="lg:col-span-7 flex flex-col justify-between bg-slate-900/20 backdrop-blur-md border border-slate-850 p-6 rounded-3xl relative">
-            {!isAuditing && !auditData ? (
-              <div className="flex-1 flex flex-col justify-center items-center text-center p-8 space-y-6 animate-in fade-in duration-300">
-                <div className="w-16 h-16 bg-slate-900 border border-slate-800 rounded-2xl flex items-center justify-center text-3xl shadow-xl">
-                  🛰️
-                </div>
-                <div className="space-y-2 max-w-md">
-                  <h3 className="text-lg font-bold text-slate-200">Environmental Analytics Core Ready</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Trigger the Gemini 2.5 Flash Vision analyzer core to process raw multispectral visuals. Instantly generate a certified canopy, thermal heat-sink, and ecological safety audit report.
-                  </p>
-                </div>
-                <button
-                  onClick={handleRunSpatialAudit}
-                  className="px-8 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-2xl text-xs font-black uppercase tracking-[0.15em] flex items-center gap-2.5 transition-all shadow-[0_0_20px_rgba(16,185,129,0.2)] hover:shadow-[0_0_25px_rgba(16,185,129,0.3)] hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
-                >
-                  <Sparkles size={14} className="text-white" /> Run Spatial Environmental Audit
-                </button>
-              </div>
-            ) : isAuditing ? (
-              <div className="flex-1 flex flex-col justify-center items-center text-center p-8 space-y-6 animate-in fade-in duration-300">
-                <div className="relative">
-                  <div className="w-16 h-16 rounded-2xl border border-emerald-500/30 flex items-center justify-center bg-slate-900 shadow-xl">
-                    <Cpu size={28} className="text-emerald-400 animate-pulse" />
-                  </div>
-                  <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                  </div>
-                </div>
-                
-                <div className="space-y-3">
-                  <h4 className="text-base font-bold text-slate-100 animate-pulse">Running Spatial Audit...</h4>
-                  <div className="flex flex-col gap-1 text-[11px] font-mono text-emerald-400/90 font-bold bg-slate-950/60 border border-slate-900 px-4 py-2.5 rounded-xl shadow-inner text-left max-w-sm mx-auto">
-                    <span className="flex items-center gap-1.5"><span className="text-slate-650">{`>`}</span> Initializing Gemini 2.5 Flash Vision...</span>
-                    <span className="flex items-center gap-1.5"><span className="text-slate-650">{`>`}</span> Analyzing Multispectral Data...</span>
-                  </div>
-                </div>
-
-                <div className="w-48 h-1 bg-slate-900 rounded-full overflow-hidden">
-                  <div className="h-full bg-emerald-500 rounded-full animate-pulse" style={{ width: '100%' }} />
-                </div>
-              </div>
-            ) : (
-              <div className="flex-1 flex flex-col justify-between space-y-6 animate-in fade-in zoom-in-98 duration-300">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Glassmorphic metric card 1 */}
-                  <div className="bg-slate-950/60 border border-slate-850 p-4 rounded-2xl shadow-md">
-                    <span className="text-[8px] font-black font-mono text-slate-500 uppercase tracking-widest block mb-1">
-                      Canopy Density Evaluation
-                    </span>
-                    <div className="flex items-baseline gap-2">
-                      <h4 className="text-2xl font-black font-mukta text-emerald-400">
-                        {auditData?.green_cover_estimate_percent}%
-                      </h4>
-                      <span className="text-[10px] text-slate-400 font-bold">Green Cover Estimate</span>
-                    </div>
-                    {/* Glowing progress line */}
-                    <div className="h-1.5 bg-slate-900 rounded-full mt-2 overflow-hidden">
-                      <div 
-                        className="h-full bg-gradient-to-r from-emerald-600 to-teal-400 rounded-full shadow-[0_0_6px_rgba(52,211,153,0.5)]" 
-                        style={{ width: `${auditData?.green_cover_estimate_percent}%` }} 
-                      />
-                    </div>
-                  </div>
-
-                  {/* Glassmorphic metric card 2 */}
-                  <div className="bg-slate-950/60 border border-slate-850 p-4 rounded-2xl shadow-md">
-                    <span className="text-[8px] font-black font-mono text-slate-500 uppercase tracking-widest block mb-1">
-                      Thermal Risk Zones
-                    </span>
-                    <div className="flex items-baseline gap-2">
-                      <h4 className="text-2xl font-black font-mukta text-rose-500 animate-pulse">
-                        {auditData?.high_risk_zones_identified}
-                      </h4>
-                      <span className="text-[10px] text-slate-400 font-bold">Critical Heat Islands</span>
-                    </div>
-                    <p className="text-[9px] text-slate-500 font-medium font-sans mt-2">
-                      Spikes exceeding district baseline averages.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Ward Status Banner */}
-                <div className="bg-slate-950/40 border border-slate-850 px-4 py-3 rounded-2xl flex justify-between items-center">
-                  <div className="space-y-0.5 text-left">
-                    <span className="text-[8px] font-black font-mono text-slate-500 uppercase tracking-widest block">
-                      Region Assessment
-                    </span>
-                    <span className="text-xs font-bold text-slate-200">
-                      {auditData?.ward_status}
-                    </span>
-                  </div>
-                  <span className="px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[9px] font-black uppercase tracking-widest shrink-0">
-                    🚨 RISK FLAG
-                  </span>
-                </div>
-
-                {/* Textual Observations */}
-                <div className="space-y-3 text-left">
-                  <div className="bg-slate-950/30 border border-slate-900 p-4 rounded-2xl">
-                    <span className="text-[8.5px] font-black font-mono text-slate-400 uppercase tracking-wider block mb-1">
-                      🔍 Primary Geospatial Observation
-                    </span>
-                    <p className="text-[11.5px] text-slate-300 leading-relaxed font-medium">
-                      {auditData?.primary_observation}
-                    </p>
-                  </div>
-
-                  <div className="bg-blue-950/10 border border-blue-900/20 p-4 rounded-2xl">
-                    <span className="text-[8.5px] font-black font-mono text-blue-400 uppercase tracking-wider block mb-1">
-                      🛠️ Recommended RMC Action Directive
-                    </span>
-                    <p className="text-[11.5px] text-blue-300 leading-relaxed font-bold">
-                      {auditData?.recommended_rmc_action}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Re-run button & Edge Branding Footer */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4 border-t border-slate-900 text-left">
-                  <button
-                    onClick={handleRunSpatialAudit}
-                    className="py-2.5 px-5 bg-slate-900 border border-slate-850 hover:border-emerald-500/20 text-slate-350 hover:text-emerald-400 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all self-start active:scale-95 cursor-pointer"
-                  >
-                    🔄 Re-Run Spatial Audit
-                  </button>
-
-                  <div className="text-right text-[8.5px] font-mono text-slate-500 tracking-wider">
-                    <span>Compute Layer: AMD EPYC™ Cloud Infrastructure | Edge Nodes: AMD Kria™ K26 SOM</span>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
 
       {/* OPERATIONS CONSOLE CONTAINER ROW */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
@@ -1300,27 +1037,7 @@ export default function Page() {
               </div>
             </div>
 
-            {/* Global Broadcaster */}
-            <div className="space-y-2.5">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
-                <Volume2 size={13} className="text-blue-500" /> Broadcast Central Command Directive
-              </label>
-              <div className="flex gap-2">
-                <input 
-                  type="text"
-                  value={globalBroadcastMessage}
-                  onChange={(e) => setGlobalBroadcastMessage(e.target.value)}
-                  placeholder="Type urgent directive override to dispatch to all Department HODs instantly..."
-                  className="flex-1 px-4 py-3 rounded-2xl border border-slate-200 bg-slate-55 text-xs focus:ring-2 focus:ring-blue-100 focus:bg-white transition-all outline-none"
-                />
-                <button 
-                  onClick={handleDeployGlobalBroadcast}
-                  className="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition-all active:scale-95 shadow-md"
-                >
-                  <Send size={12} /> Broadcast
-                </button>
-              </div>
-            </div>
+
 
             {/* Audit log terminal */}
             <div className="space-y-2">
@@ -1354,11 +1071,11 @@ export default function Page() {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: RMC SHORTCUTS & STATUS BEACONS */}
+        {/* RIGHT COLUMN: MCD SHORTCUTS & STATUS BEACONS */}
         <div className="lg:col-span-4 bg-slate-950 border border-slate-900 rounded-[2.5rem] p-8 shadow-2xl flex flex-col justify-between space-y-6">
           <div className="space-y-5">
             <span className="text-[10px] font-black tracking-[0.2em] uppercase flex items-center gap-1.5" style={{ color: '#60a5fa' }}>
-              <Globe size={14} className="text-blue-400 animate-pulse" /> RMC NETWORK MATRIX
+              <Globe size={14} className="text-blue-400 animate-pulse" /> MCD NETWORK MATRIX
             </span>
             <h3 className="text-lg font-black font-mukta" style={{ color: '#ffffff' }}>Departmental Status Beacons</h3>
             
@@ -1386,7 +1103,7 @@ export default function Page() {
               onClick={() => window.location.href = '/govt/cockpit'}
               className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md"
             >
-              <Columns3 size={14} /> Access RMC Control Deck
+              <Columns3 size={14} /> Access MCD Control Deck
             </button>
             <button 
               onClick={() => window.location.href = '/govt/map'}
@@ -1464,7 +1181,7 @@ export default function Page() {
                     </div>
                     {f.routing_reason && (
                        <p className="text-[9.5px] text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-150 italic leading-relaxed">
-                          ⚙️ RMC AI Optimizer Reason: {f.routing_reason}
+                          ⚙️ MCD AI Optimizer Reason: {f.routing_reason}
                        </p>
                     )}
                   </div>
@@ -1482,12 +1199,12 @@ export default function Page() {
           )}
         </div>
 
-        {/* View Archives - Redirects to RMC Control Deck Cockpit */}
+        {/* View Archives - Redirects to MCD Control Deck Cockpit */}
         <button 
           onClick={() => window.location.href = '/govt/cockpit'} 
           className="w-full py-4 text-[10px] font-black text-blue-600 bg-blue-50/80 border border-blue-200 rounded-2xl hover:bg-blue-100/90 transition-all uppercase tracking-[0.2em] shadow-sm active:scale-95 animate-pulse"
         >
-          Access RMC Control Deck Cockpit (Unified Live Logs)
+          Access MCD Control Deck Cockpit (Unified Live Logs)
         </button>
       </div>
 

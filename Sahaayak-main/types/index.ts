@@ -1,6 +1,7 @@
 // ━━━ ENUMS ━━━
 
 export type UserRole =
+  | 'citizen'
   | 'volunteer'
   | 'ngo_admin'
   | 'ngo_coordinator'
@@ -335,11 +336,10 @@ export interface CityData {
 }
 
 export const CITIES: CityData[] = [
-  { name: 'Rajkot', state: 'Gujarat', lat: 22.3039, lng: 70.8022 },
-  { name: 'Surat', state: 'Gujarat', lat: 21.1702, lng: 72.8311 },
-  { name: 'Ahmedabad', state: 'Gujarat', lat: 23.0225, lng: 72.5714 },
-  { name: 'Pune', state: 'Maharashtra', lat: 18.5204, lng: 73.8567 },
-  { name: 'Nagpur', state: 'Maharashtra', lat: 21.1458, lng: 79.0882 },
+  { name: 'Delhi', state: 'Delhi', lat: 28.6139, lng: 77.2090 },
+  { name: 'Connaught Place', state: 'Delhi', lat: 28.6315, lng: 77.2167 },
+  { name: 'ITO', state: 'Delhi', lat: 28.6276, lng: 77.2411 },
+  { name: 'Karol Bagh', state: 'Delhi', lat: 28.6510, lng: 77.1903 },
 ];
 
 export const CATEGORY_COLORS: Record<NeedCategory, string> = {

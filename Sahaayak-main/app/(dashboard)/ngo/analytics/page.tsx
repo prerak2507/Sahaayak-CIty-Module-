@@ -201,8 +201,8 @@ export default function Page() {
             </div>
             <div className="p-0">
                {[
-                 { district: 'Rajkot West', status: 'Optimal', load: '12%', color: 'text-green-500' },
-                 { district: 'Rajkot Central', status: 'High Load', load: '84%', color: 'text-orange-500' },
+                 { district: 'Delhi West', status: 'Optimal', load: '12%', color: 'text-green-500' },
+                 { district: 'Delhi Central', status: 'High Load', load: '84%', color: 'text-orange-500' },
                  { district: 'Surat North', status: 'Stable', load: '45%', color: 'text-blue-500' },
                  { district: 'Ahmedabad South', status: 'Critical', load: '96%', color: 'text-red-500' },
                ].map((d, i) => (

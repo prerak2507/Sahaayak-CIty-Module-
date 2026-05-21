@@ -158,8 +158,8 @@ export default function SchemeGapAnalysisPage() {
       console.error(err);
       toast.error("Draft generation failed.", { id: "policy-draft" });
       setPolicyDraft({
-        title: "RMC Policy Brief: Scheme Coverage Deficit Mitigation Strategy",
-        brief: `The Rajkot Municipal Corporation's AI analysis has identified significant coverage deficits. With an overall score of ${analysisResult?.overall_coverage_score || 58}%, critical intervention is required.\n\nPrimary deficit areas include post-disaster financial assistance, urban drainage maintenance, and vernacular mental health support.\n\nThis office recommends the immediate establishment of a Municipal Rapid Response Fund with an initial corpus of ₹15 Crore.`,
+        title: "MCD Policy Brief: Scheme Coverage Deficit Mitigation Strategy",
+        brief: `The Municipal Corporation of Delhi's AI analysis has identified significant coverage deficits. With an overall score of ${analysisResult?.overall_coverage_score || 58}%, critical intervention is required.\n\nPrimary deficit areas include post-disaster financial assistance, urban drainage maintenance, and vernacular mental health support.\n\nThis office recommends the immediate establishment of a Municipal Rapid Response Fund with an initial corpus of ₹15 Crore.`,
         key_directives: [
           "Establish Municipal Rapid Response Fund (₹15 Cr) within 30 days",
           "Deploy AI predictive maintenance across key departments",

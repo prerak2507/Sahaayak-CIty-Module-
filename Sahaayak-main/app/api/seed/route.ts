@@ -38,7 +38,7 @@ export async function GET() {
         verification_status: 'verified',
         focus_areas: ['education', 'medical'],
         sdg_goals: ['SDG3', 'SDG4'],
-        operating_cities: ['Rajkot', 'Ahmedabad'],
+        operating_cities: ['Delhi', 'Ahmedabad'],
       },
       {
         name: 'Sanjeevani Relief',
@@ -61,15 +61,15 @@ export async function GET() {
     const needsData = [
       {
         title: 'Emergency Medical Supplies Needed for Elderly Home',
-        description: 'An elderly care facility in central Rajkot is out of essential diabetes and blood pressure medication due to supply chain issues.',
+        description: 'An elderly care facility in central Delhi is out of essential diabetes and blood pressure medication due to supply chain issues.',
         category: 'medical',
         status: 'reported',
         sdg_tags: ['SDG3'],
         location_lat: CITIES[0].lat + 0.01,
         location_lng: CITIES[0].lng - 0.01,
-        location_address: '12, MG Road, Rajkot',
-        district: 'Rajkot',
-        city: 'Rajkot',
+        location_address: '12, MG Road, Delhi',
+        district: 'Delhi',
+        city: 'Delhi',
         state: 'Gujarat',
         urgency_score: 8.5,
         severity_rating: 8,

@@ -27,7 +27,7 @@ export default function Page() {
 
   const ngos = [
     { 
-        id: 1, name: 'Red Cross Rajkot', type: 'Medical / Disaster', d: 'District Zone 1', 
+        id: 1, name: 'Red Cross Delhi', type: 'Medical / Disaster', d: 'District Zone 1', 
         s: 'Verified', h: '98%', reg: 'FCRA-94827-GJ', contact: 'Dr. Ramesh Shah',
         email: 'contact@redcross-rajkot.org', phone: '+91 281 244 5566',
         sectors: ['Healthcare', 'Blood Bank', 'Emergency Rescue'],
@@ -39,7 +39,7 @@ export default function Page() {
         s: 'Verified', h: '94%', reg: 'TRUST-GJ-SUR-102', contact: 'Mrs. Leela Patel',
         email: 'info@asha-foundation.in', phone: '+91 99887 76655',
         sectors: ['Nutrition', 'Primary Education', 'Clothing'],
-        bio: 'Focused on grassroots community support and child development centers across Surat and Rajkot.',
+        bio: 'Focused on grassroots community support and child development centers across Surat and Delhi.',
         audits: 'Pass (Q2 2025)'
     },
     { 

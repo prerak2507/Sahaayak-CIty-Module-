@@ -38,7 +38,7 @@ export default function Page() {
             phone: '+91 98765 43210', email: 'arjun.m@example.com',
             bio: 'Dedicated field volunteer with 3 years of experience in disaster relief.',
             badges: ['Gold Responder'], lastActive: '2 hours ago',
-            ngo_name: 'Red Cross Rajkot'
+            ngo_name: 'Red Cross Delhi'
         },
         { 
             id: 'v2', name: 'Priya Patel', hours: 86, rating: 4.7, 
@@ -181,7 +181,7 @@ export default function Page() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white border border-slate-200 shadow-lg shadow-slate-100/50 backdrop-blur-md p-6 rounded-[2rem] relative z-10">
         <div>
           <span className="text-[9px] font-mono text-blue-650 font-extrabold uppercase tracking-widest flex items-center gap-1">
-            <Sliders size={12} className="text-blue-600 animate-spin" /> RMC OFFICIAL CONTROL DECK
+            <Sliders size={12} className="text-blue-600 animate-spin" /> MCD OFFICIAL CONTROL DECK
           </span>
           <h1 className="text-3xl font-black font-mukta text-slate-850 tracking-tight mt-1 flex items-center gap-2">
             🛡️ Voluntary Taskforce Control Center

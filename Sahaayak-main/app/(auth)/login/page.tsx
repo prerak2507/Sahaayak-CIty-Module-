@@ -4,13 +4,20 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/authStore';
 import { UserRole } from '@/types';
-import { Shield, Building2, UserCircle, Map, LayoutDashboard, Send } from 'lucide-react';
+import { Shield, Building2, UserCircle, Map, LayoutDashboard, Send, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function LoginPage() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [loginMode, setLoginMode] = useState<'otp' | 'dev'>('otp');
+  const [clickCount, setClickCount] = useState(0);
+  const [showKycModal, setShowKycModal] = useState(false);
+  const [kycStep, setKycStep] = useState(1);
+  const [mockPhone, setMockPhone] = useState('');
+  const [mockOtp, setMockOtp] = useState('');
+  const [mockAadhar, setMockAadhar] = useState('');
+  const [isKycLoading, setIsKycLoading] = useState(false);
   const router = useRouter();
   const loginAsDemo = useAuthStore(s => s.loginAsDemo);
 
@@ -27,6 +34,7 @@ export default function LoginPage() {
       router.push('/govt/dashboard');
     } else {
       switch (roleOrKey) {
+        case 'citizen': router.push('/citizen/dashboard'); break;
         case 'volunteer': router.push('/volunteer/dashboard'); break;
         case 'ngo_coordinator': router.push('/ngo/dashboard'); break;
         case 'platform_admin': router.push('/admin/overview'); break;
@@ -54,8 +62,18 @@ export default function LoginPage() {
       {/* Left Panel - Branding */}
       <div className="w-full md:w-5/12 bg-[var(--sidebar-bg)] p-8 text-white flex flex-col justify-between">
         <div>
-          <div className="flex items-center gap-1 mb-8">
-            <span className="text-3xl font-bold font-mukta text-[var(--saffron)]">Sahaayak</span>
+          <div 
+            className="flex items-center gap-1 mb-8 cursor-pointer"
+            onClick={() => {
+              const newCount = clickCount + 1;
+              setClickCount(newCount);
+              if (newCount === 5) {
+                setLoginMode('dev');
+                toast('Developer Mode Unlocked', { icon: '🔓' });
+              }
+            }}
+          >
+            <span className="text-3xl font-bold font-mukta text-[var(--saffron)] select-none">Sahaayak</span>
           </div>
           <h2 className="text-2xl font-bold font-mukta mb-4">Connecting community needs to volunteers in minutes.</h2>
           <p className="text-gray-600 text-sm mb-8">
@@ -91,7 +109,7 @@ export default function LoginPage() {
               <UserCircle size={24} />
               <div>
                 <p className="font-bold font-mukta">Volunteer</p>
-                <p className="text-xs opacity-80">Arjun Mehta, Rajkot</p>
+                <p className="text-xs opacity-80">Arjun Mehta, Delhi</p>
               </div>
             </button>
             
@@ -107,21 +125,21 @@ export default function LoginPage() {
             </button>
             
             <button 
-              onClick={() => handleDemoLogin('platform_admin')}
-              className="flex items-center gap-3 p-3 rounded-xl border border-slate-300 bg-slate-55 text-slate-700 hover:bg-slate-700 hover:text-white transition-all text-left"
+              onClick={() => setShowKycModal(true)}
+              className="flex items-center gap-3 p-3 rounded-xl border border-blue-300 bg-blue-50 text-blue-900 hover:bg-blue-600 hover:text-white transition-all text-left"
             >
-              <LayoutDashboard size={24} />
+              <Shield size={24} />
               <div>
-                <p className="font-bold font-mukta">Platform Admin</p>
-                <p className="text-xs opacity-80">Global Access</p>
+                <p className="font-bold font-mukta text-xs">Verified Citizen</p>
+                <p className="text-[10px] opacity-80 flex items-center gap-1">Aadhar KYC <CheckCircle2 size={10} /></p>
               </div>
             </button>
             
             <div className="col-span-1 sm:col-span-2 border-t border-slate-100 pt-3 mt-1">
-               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">🏢 RMC Municipal Roles (Choose a specific tier):</p>
+               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">🏢 MCD Municipal Roles (Choose a specific tier):</p>
             </div>
 
-            {/* RMC Executive Commissioner */}
+            {/* MCD Executive Commissioner */}
             <button 
               onClick={() => handleDemoLogin('govt_officer')}
               className="flex items-center gap-3.5 p-4 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50/80 text-blue-900 hover:from-blue-600 hover:to-indigo-600 hover:text-white transition-all text-left shadow-md col-span-1 sm:col-span-2 group"
@@ -129,14 +147,14 @@ export default function LoginPage() {
               <Shield size={28} className="text-blue-600 group-hover:text-white transition-colors" />
               <div>
                 <p className="font-extrabold font-mukta text-xs flex items-center gap-1.5 text-blue-950 group-hover:text-white transition-colors">
-                  👑 RMC Executive Commissioner 
+                  👑 MCD Executive Commissioner 
                   <span className="text-[8px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-black group-hover:bg-white/20 group-hover:text-white">EXECUTIVE</span>
                 </p>
                 <p className="text-[9px] opacity-80 font-semibold mt-0.5 text-slate-600 group-hover:text-blue-100 transition-colors">Dr. Kavita Patel — City KPIs, AI balances, global operations.</p>
               </div>
             </button>
 
-            {/* RMC Department HOD */}
+            {/* MCD Department HOD */}
             <button 
               onClick={() => handleDemoLogin('govt_worker_pwd')}
               className="flex items-center gap-3 p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/50 text-indigo-950 hover:bg-indigo-650 hover:text-white transition-all text-left group"
@@ -148,7 +166,7 @@ export default function LoginPage() {
               </div>
             </button>
 
-            {/* RMC Field Technician */}
+            {/* MCD Field Technician */}
             <button 
               onClick={() => handleDemoLogin('govt_employee_pwd')}
               className="flex items-center gap-3 p-3.5 rounded-xl border border-emerald-250 bg-emerald-50/50 text-emerald-950 hover:bg-emerald-650 hover:text-white transition-all text-left group"
@@ -169,22 +187,24 @@ export default function LoginPage() {
           <div className="flex-1 h-px bg-[var(--border)]" />
         </div>
 
-        <div className="flex gap-4 mb-6 relative">
-          <button 
-            type="button" 
-            onClick={() => setLoginMode('otp')}
-            className={`flex-1 py-2 text-sm font-bold border-b-2 transition-colors ${loginMode === 'otp' ? 'border-[var(--saffron)] text-[var(--saffron)]' : 'border-transparent text-gray-400 hover:text-gray-600'}`}
-          >
-            OTP Login
-          </button>
-          <button 
-            type="button" 
-            onClick={() => setLoginMode('dev')}
-            className={`flex-1 py-2 text-sm font-bold border-b-2 transition-colors ${loginMode === 'dev' ? 'border-[var(--saffron)] text-[var(--saffron)]' : 'border-transparent text-gray-400 hover:text-gray-600'}`}
-          >
-            Developer Login
-          </button>
-        </div>
+        {loginMode === 'dev' && (
+          <div className="flex gap-4 mb-6 relative">
+            <button 
+              type="button" 
+              onClick={() => setLoginMode('otp')}
+              className="flex-1 py-2 text-sm font-bold border-b-2 transition-colors border-transparent text-gray-400 hover:text-gray-600"
+            >
+              OTP Login
+            </button>
+            <button 
+              type="button" 
+              onClick={() => setLoginMode('dev')}
+              className="flex-1 py-2 text-sm font-bold border-b-2 transition-colors border-[var(--saffron)] text-[var(--saffron)]"
+            >
+              Developer Login
+            </button>
+          </div>
+        )}
 
         {loginMode === 'otp' ? (
           <div className="text-center py-6 text-gray-600 bg-[var(--surface-2)] rounded-xl border border-[var(--border)]">
@@ -220,6 +240,81 @@ export default function LoginPage() {
           </form>
         )}
       </div>
+
+      {/* KYC MOCK MODAL */}
+      {showKycModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl">
+            <h3 className="text-xl font-bold font-mukta mb-1">Citizen Verification</h3>
+            <p className="text-xs text-gray-500 mb-6">As per new MCD guidelines, KYC is required to prevent false reports.</p>
+            
+            {kycStep === 1 && (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Enter Mobile Number</label>
+                  <input type="tel" value={mockPhone} onChange={e => setMockPhone(e.target.value)} className="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500" placeholder="+91 XXXXX XXXXX" />
+                </div>
+                <button onClick={() => {
+                  if(mockPhone.length < 5) { toast.error('Enter a valid phone number'); return; }
+                  setIsKycLoading(true);
+                  setTimeout(() => { setIsKycLoading(false); setKycStep(2); toast.success('Mock OTP sent!'); }, 800);
+                }} className="w-full bg-blue-600 text-white font-bold py-3 rounded-xl">{isKycLoading ? 'Sending...' : 'Send OTP'}</button>
+              </div>
+            )}
+            
+            {kycStep === 2 && (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Enter 6-digit OTP</label>
+                  <input type="text" value={mockOtp} onChange={e => setMockOtp(e.target.value)} className="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-center tracking-widest text-lg" placeholder="------" maxLength={6} />
+                </div>
+                <button onClick={() => {
+                  if(mockOtp.length < 4) { toast.error('Enter the OTP'); return; }
+                  setIsKycLoading(true);
+                  setTimeout(() => {
+                    setIsKycLoading(false);
+                    if (mockPhone === '9999999999') {
+                      toast.success('KYC verified account login successfully! Trust Score: 50');
+                      setShowKycModal(false);
+                      handleDemoLogin('citizen');
+                    } else {
+                      setKycStep(4);
+                    }
+                  }, 800);
+                }} className="w-full bg-blue-600 text-white font-bold py-3 rounded-xl">{isKycLoading ? 'Verifying...' : 'Verify OTP'}</button>
+              </div>
+            )}
+            
+            {kycStep === 4 && (
+              <div className="space-y-4 text-center">
+                <div className="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <Shield size={32} />
+                </div>
+                <h4 className="font-bold text-red-600">KYC Not Verified</h4>
+                <p className="text-sm text-slate-600">
+                  This phone number is not linked with an Aadhar KYC profile. To prevent false reports, you must verify your identity first.
+                </p>
+                <a 
+                  href="https://myaadhaar.uidai.gov.in/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="block w-full bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-slate-800 transition-colors"
+                >
+                  Verify at UIDAI Official Website
+                </a>
+                <button 
+                  onClick={() => setShowKycModal(false)}
+                  className="block w-full text-slate-500 text-sm font-bold mt-2 hover:text-slate-700"
+                >
+                  Cancel Login
+                </button>
+              </div>
+            )}
+            
+            <button onClick={() => setShowKycModal(false)} className="w-full mt-3 py-2 text-xs text-gray-500 hover:text-gray-800 font-bold">Cancel</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

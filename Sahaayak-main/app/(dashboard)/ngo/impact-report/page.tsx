@@ -19,7 +19,7 @@ export default function Page() {
   ];
 
   const recentReports = [
-    { name: 'Impact_Report_Q3_Rajkot.pdf', date: 'Oct 12, 2025', size: '2.4 MB', type: 'CSR' },
+    { name: 'Impact_Report_Q3_Delhi.pdf', date: 'Oct 12, 2025', size: '2.4 MB', type: 'CSR' },
     { name: 'Disaster_Relief_Flood_Audit.pdf', date: 'Sep 28, 2025', size: '1.8 MB', type: 'GOVT' },
     { name: 'Volunteer_Effort_Log_Sep.pdf', date: 'Sep 05, 2025', size: '4.2 MB', type: 'INTERNAL' },
   ];
@@ -66,7 +66,7 @@ export default function Page() {
                  <div className="card p-8 bg-white space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                        <div><label className="text-[10px] font-bold text-gray-600 uppercase tracking-widest mb-2 block">Date Range</label><input type="date" className="input bg-gray-50 border-gray-100" defaultValue="2025-07-01" /></div>
-                       <div><label className="text-[10px] font-bold text-gray-600 uppercase tracking-widest mb-2 block">Region Scope</label><select className="input bg-gray-50 border-gray-100 font-bold text-sm"><option>Whole District (Rajkot)</option><option>West Zone Only</option><option>State Level</option></select></div>
+                       <div><label className="text-[10px] font-bold text-gray-600 uppercase tracking-widest mb-2 block">Region Scope</label><select className="input bg-gray-50 border-gray-100 font-bold text-sm"><option>Whole District (Delhi)</option><option>West Zone Only</option><option>State Level</option></select></div>
                     </div>
                     <div className="flex items-center justify-between p-4 bg-indigo-50 rounded-2xl border border-indigo-100">
                        <div className="flex items-center gap-3">
@@ -217,7 +217,7 @@ export default function Page() {
                           <div className="space-y-3">
                              <div className="flex justify-between items-end"><p className="text-xs font-bold">Fulfillment</p><p className="text-xl font-bold text-indigo-600">92%</p></div>
                              <div className="h-1 bg-gray-100 rounded-full overflow-hidden"><div className="h-full bg-indigo-600 w-[92%]" /></div>
-                             <p className="text-[8px] text-gray-600 leading-tight">Calculated across 4,102 verified individual human volunteer interventions in the Rajkot district sector.</p>
+                             <p className="text-[8px] text-gray-600 leading-tight">Calculated across 4,102 verified individual human volunteer interventions in the Delhi district sector.</p>
                           </div>
                        </section>
                     </div>

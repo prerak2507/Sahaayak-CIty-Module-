@@ -31,7 +31,7 @@ export default function Page() {
     const pad = (n: number) => n.toString().padStart(2, '0');
     const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     return [
-      { time: timeStr, text: "System Boot: RMC Command Node Active.", category: "system" },
+      { time: timeStr, text: "System Boot: MCD Command Node Active.", category: "system" },
       { time: timeStr, text: "AI Router synchronized with Firestore needs stream.", category: "ai" },
       { time: timeStr, text: "All 7 departmental telemetry bridges established.", category: "network" }
     ];
@@ -57,23 +57,23 @@ export default function Page() {
     'emp-pwd-2': { lat: 22.2929, lng: 70.7687, landmark: 'University Road', status: 'STANDBY' },
     'emp-pwd-3': { lat: 22.2848, lng: 70.8038, landmark: 'Gondal Road', status: 'ON LEAVE' },
     'emp-san-1': { lat: 22.2996, lng: 70.7974, landmark: 'Yagnik Road', status: 'DISPATCHED' },
-    'emp-san-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Rajkot', status: 'STANDBY' },
+    'emp-san-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' },
     'emp-san-3': { lat: 22.2741, lng: 70.7915, landmark: 'Mavdi Area', status: 'DISPATCHED' },
     'emp-water-1': { lat: 22.3278, lng: 70.7831, landmark: 'Madhapar', status: 'DISPATCHED' },
     'emp-water-2': { lat: 22.2929, lng: 70.7687, landmark: 'University Road', status: 'STANDBY' },
     'emp-drain-1': { lat: 22.2848, lng: 70.8038, landmark: 'Gondal Road', status: 'DISPATCHED' },
-    'emp-drain-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Rajkot', status: 'STANDBY' },
+    'emp-drain-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' },
     'emp-elec-1': { lat: 22.2904, lng: 70.7749, landmark: 'Kalavad Road', status: 'DISPATCHED' },
-    'emp-elec-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Rajkot', status: 'STANDBY' },
+    'emp-elec-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' },
     'emp-enc-1': { lat: 22.2996, lng: 70.7974, landmark: 'Yagnik Road', status: 'DISPATCHED' },
-    'emp-enc-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Rajkot', status: 'STANDBY' },
+    'emp-enc-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' },
     'emp-fire-1': { lat: 22.2929, lng: 70.7687, landmark: 'University Road', status: 'STANDBY' },
     'emp-fire-2': { lat: 22.2741, lng: 70.7915, landmark: 'Mavdi Area', status: 'DISPATCHED' }
   });
 
   const handleUpdateWorkerStatus = (empId: string, newStatus: string) => {
     setEmployeePositions(prev => {
-      const current = prev[empId] || { lat: 22.3039, lng: 70.8022, landmark: 'Central Rajkot', status: 'STANDBY' };
+      const current = prev[empId] || { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' };
       return {
         ...prev,
         [empId]: { ...current, status: newStatus }
@@ -126,7 +126,7 @@ export default function Page() {
       await updateDoc(needRef, {
         assigned_worker_name: workerName,
         assigned_worker_title: workerTitle,
-        routing_reason: `Officially assigned to Senior Technician ${workerName} (${workerTitle}) by RMC Command Switchboard.`
+        routing_reason: `Officially assigned to Senior Technician ${workerName} (${workerTitle}) by MCD Command Switchboard.`
       });
       
       const taskObj = allGovtNeeds.find(n => n.id === needId);
@@ -159,7 +159,7 @@ export default function Page() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/80 border border-slate-200/80 shadow-lg shadow-slate-100/50 backdrop-blur-md p-6 rounded-[2rem] relative z-10">
         <div>
           <span className="text-[9px] font-mono text-blue-600 font-extrabold uppercase tracking-widest flex items-center gap-1">
-            <Sliders size={12} className="text-blue-600 animate-spin" /> RMC OFFICIAL CONTROL SWITCHBOARD
+            <Sliders size={12} className="text-blue-600 animate-spin" /> MCD OFFICIAL CONTROL SWITCHBOARD
           </span>
           <h1 className="text-2xl font-black font-mukta text-slate-800 tracking-tight mt-1 flex items-center gap-2">
             🏢 Smart City Command Switchboard
@@ -175,7 +175,7 @@ export default function Page() {
         </div>
       </div>
 
-      {/* RMC Control Deck Cockpit Grid */}
+      {/* MCD Control Deck Cockpit Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
         {/* LEFT COLUMN: CONTROL DECK CHANNELS ROSTER (lg:col-span-4) */}
@@ -183,7 +183,7 @@ export default function Page() {
           <div className="space-y-4">
             <div className="flex justify-between items-center border-b border-slate-150 pb-3">
               <h4 className="font-extrabold font-mukta text-slate-800 text-sm uppercase tracking-wider flex items-center gap-1.5">
-                <Wifi size={16} className="text-emerald-500 animate-pulse" /> RMC CONTROL DECK
+                <Wifi size={16} className="text-emerald-500 animate-pulse" /> MCD CONTROL DECK
               </h4>
               <span className="px-2 py-0.5 rounded bg-emerald-50 text-[8px] font-black text-emerald-600 uppercase border border-emerald-100">
                 GRID OK
@@ -270,7 +270,7 @@ export default function Page() {
           {/* Quick terminal footer */}
           <div className="border-t border-slate-200 pt-4 mt-2">
             <div className="flex items-center justify-between text-[8px] font-mono text-slate-400">
-              <span>SECURE CONNECTED: RMC_NODE_01</span>
+              <span>SECURE CONNECTED: MCD_NODE_01</span>
               <span>DB: FIRESTORE LIVE</span>
             </div>
           </div>

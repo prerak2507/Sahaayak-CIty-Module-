@@ -42,7 +42,7 @@ export const initialCityData = {
     { id: 'w5', name: 'Ward 5 Vejalpur', open: 3, red: 0, amber: 1, green: 2, sla: 97, top: 'Park maintenance request — benches broken' },
     { id: 'w6', name: 'Ward 6 Prahladnagar', open: 8, red: 4, amber: 3, green: 1, sla: 72, top: 'Drain blockage before monsoon — flood risk detected' }
   ],
-  Rajkot: [
+  Delhi: [
     { id: 'r1', name: 'Ward A Mavdi', open: 3, red: 0, amber: 1, green: 2, sla: 96, top: 'Water pressure drop near Mavdi Circle main valve' },
     { id: 'r2', name: 'Ward B Amin Marg', open: 9, red: 4, amber: 3, green: 2, sla: 68, top: 'Drainage blockage behind crystal mall complex' },
     { id: 'r3', name: 'Ward C Kalavad Road', open: 6, red: 2, amber: 2, green: 2, sla: 84, top: 'Streetlight cluster failure near Kotecha Chowk' },
@@ -83,7 +83,7 @@ export default function GovernmentDashboard() {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       if (!isAuthenticated || user?.role !== 'govt_officer') {
-        toast.error("Access Denied: RMC Executive Commissioner clearance required.", { id: 'auth-err' });
+        toast.error("Access Denied: MCD Executive Commissioner clearance required.", { id: 'auth-err' });
         router.push('/');
       }
     }
@@ -296,7 +296,7 @@ export default function GovernmentDashboard() {
                   className="bg-slate-950 border border-slate-800 text-teal-400 font-bold text-xs rounded-xl px-4 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
                 >
                   <option value="Ahmedabad">Ahmedabad Hub</option>
-                  <option value="Rajkot">Rajkot Hub</option>
+                  <option value="Delhi">Delhi Hub</option>
                   <option value="Surat">Surat Hub</option>
                   <option value="Vadodara">Vadodara Hub</option>
                   <option value="Gandhinagar">Gandhinagar Hub</option>

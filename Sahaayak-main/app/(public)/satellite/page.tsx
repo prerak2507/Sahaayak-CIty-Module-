@@ -169,13 +169,13 @@ export default function SatelliteIntelligence() {
               Security Access Authorization Required
             </h1>
             <p className="text-xs text-slate-400 leading-relaxed font-semibold">
-              Proactive multi-spectral satellite remote sensing, AI anomaly intelligence sweeps, and autonomous crew routing registries are restricted to authenticated RMC municipal and NGO command personnel.
+              Proactive multi-spectral satellite remote sensing, AI anomaly intelligence sweeps, and autonomous crew routing registries are restricted to authenticated MCD municipal and NGO command personnel.
             </p>
           </div>
 
           <div className="border-t border-slate-850 pt-6 space-y-4">
             <p className="text-[10px] text-slate-500 font-mono">
-              IP: SECURE-LOOPBACK // PORT: 443 // COMPLIANCE: RMC-GIS-2026
+              IP: SECURE-LOOPBACK // PORT: 443 // COMPLIANCE: MCD-GIS-2026
             </p>
             
             <button

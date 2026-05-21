@@ -45,7 +45,7 @@ export default function Page() {
                <div className="absolute bottom-0 right-0 w-32 h-32 bg-blue-500 opacity-20 -rotate-12 translate-x-10 translate-y-10" />
                <h4 className="text-[10px] font-bold text-blue-300 uppercase tracking-widest mb-4 flex items-center gap-2"><ShoppingCart size={14} /> Critical Pipeline</h4>
                <p className="text-2xl font-bold font-mukta mb-2">4 Missions Waiting</p>
-               <p className="text-xs text-blue-200 opacity-70 mb-6">Insufficient grain stock detected for Rajkot West wards. Expected state delivery: Wednesday.</p>
+               <p className="text-xs text-blue-200 opacity-70 mb-6">Insufficient grain stock detected for Delhi West wards. Expected state delivery: Wednesday.</p>
                <button className="w-full py-4 bg-white text-blue-900 rounded-2xl font-bold text-sm hover:bg-blue-50 transition-colors">Accelerate Logistics</button>
             </div>
             

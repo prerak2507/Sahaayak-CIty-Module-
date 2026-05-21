@@ -11,7 +11,7 @@ const NGOS = [
   {
     name: 'Sanjeevani Relief NGO',
     category: 'Disaster Relief',
-    location: 'Rajkot, Gujarat',
+    location: 'Delhi, Gujarat',
     description: 'Rapid response team for flood and earthquake relief across Saurashtra.',
     impact: '15,000+ lives touched',
     verified: true,
@@ -47,7 +47,7 @@ const NGOS = [
   {
     name: 'Food For All',
     category: 'Hunger Relief',
-    location: 'Rajkot, Gujarat',
+    location: 'Delhi, Gujarat',
     description: 'Daily meal distribution to homeless and low-income families.',
     impact: '1M+ meals served',
     verified: true,

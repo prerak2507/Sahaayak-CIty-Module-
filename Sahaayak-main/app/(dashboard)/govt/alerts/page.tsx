@@ -20,14 +20,14 @@ const SEED_ALERTS = [
   {
     id: 'alert-1',
     title: 'Impending Heavy Rainfall Warning',
-    description: 'IMD has issued a red alert for Saurashtra region. Platform suggests pre-emptive mobilization of 200+ volunteers.',
+    description: 'IMD has issued a red alert for Central Delhi region. Platform suggests pre-emptive mobilization of 200+ volunteers.',
     severity: 'critical',
     timestamp: new Date(Date.now() - 20 * 60 * 1000).toISOString(), // 20 mins ago
     category: 'Weather',
-    zone: 'Saurashtra',
+    zone: 'Central Delhi',
     status: 'active',
-    lat: 22.3039,
-    lng: 70.8022,
+    lat: 28.6139,
+    lng: 77.2090,
     volunteersRequired: 200,
     fundingRequired: 0,
     actionLabel: 'Acknowledge & Notify NGOs',
@@ -37,14 +37,14 @@ const SEED_ALERTS = [
   {
     id: 'alert-2',
     title: 'Resource Shortage: Medical Kits',
-    description: 'Analytics indicate a 40% deficit in available first aid kits vs reported needs in West Zone.',
+    description: 'Analytics indicate a 40% deficit in available first aid kits vs reported needs in North Delhi.',
     severity: 'warning',
     timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(), // 3 hours ago
     category: 'Resources',
-    zone: 'West Zone',
+    zone: 'North Delhi',
     status: 'active',
-    lat: 23.0189,
-    lng: 72.5034,
+    lat: 28.6833,
+    lng: 77.2167,
     volunteersRequired: 0,
     fundingRequired: 15, // in Lakhs
     actionLabel: 'Authorize Emergency Funds',
@@ -85,15 +85,7 @@ export default function CriticalAlertsPage() {
     loading: boolean;
   } | null>(null);
 
-  // Geospatial AI Synthesis States
-  const [aiReport, setAiReport] = useState<{
-    ward_status: string;
-    green_cover_estimate_percent: number;
-    high_risk_zones_identified: number;
-    primary_observation: string;
-    recommended_rmc_action: string;
-  } | null>(null);
-  const [isAnalyzingAi, setIsAnalyzingAi] = useState(false);
+
 
   // Fetch real-time Open-Meteo weather when incident selection shifts
   useEffect(() => {
@@ -167,54 +159,7 @@ export default function CriticalAlertsPage() {
     };
   }, [selectedAlert?.id, selectedAlert?.lat, selectedAlert?.lng]);
 
-  // Run AI Geospatial Anomaly Synthesis via server-side Gemini 2.5 Flash
-  const handleRunAiSatelliteAnalysis = async () => {
-    if (!selectedAlert || !weatherData) return;
-    setIsAnalyzingAi(true);
-    toast.loading("Fusing Satellite Grids & Weather Analytics...", { id: "ai-audit-alerts" });
 
-    try {
-      const res = await fetch("/api/ai/spatial-audit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          lat: selectedAlert.lat,
-          lng: selectedAlert.lng,
-          zone: selectedAlert.zone,
-          category: selectedAlert.category,
-          weather: {
-            temp: weatherData.temp,
-            humidity: weatherData.humidity,
-            wind: weatherData.wind,
-            statusText: weatherData.statusText
-          }
-        })
-      });
-
-      if (!res.ok) throw new Error("AI Endpoint request failed");
-      const data = await res.json();
-      
-      setAiReport(data);
-      toast.success("AI Synthesis Complete!", { id: "ai-audit-alerts", icon: "🧠" });
-    } catch (err) {
-      console.error(err);
-      toast.error("Handshake with Gemini failed. Initializing simulator...", { id: "ai-audit-alerts" });
-      const isWeatherAlert = selectedAlert.category === 'Weather' || selectedAlert.title.toLowerCase().includes('rain');
-      setAiReport({
-        ward_status: `CRITICAL ${isWeatherAlert ? 'METEOROLOGICAL' : 'RESOURCE'} ANOMALY (Zone: ${selectedAlert.zone})`,
-        green_cover_estimate_percent: isWeatherAlert ? 18.2 : 13.9,
-        high_risk_zones_identified: isWeatherAlert ? 5 : 3,
-        primary_observation: isWeatherAlert 
-          ? `Moisture saturation is critically high at ${weatherData.humidity}% with live temperatures of ${weatherData.temp}°C. Multi-spectral bands indicate severe storm cloud accumulation at ${selectedAlert.lat}° N, ${selectedAlert.lng}° E.`
-          : `Concrete solar absorption indices are high at ${weatherData.temp}°C. Deficit checks show active 40% depletion in local supply storage.`,
-        recommended_rmc_action: isWeatherAlert
-          ? `Mobilize heavy-duty hydro vacuum pumps to ${selectedAlert.zone} low-lying intersections and place all 14 active standby NGO rescue units on high alert.`
-          : `Deploy emergency transport reserves to dispatch medical kits immediately and clear logistics pathways.`
-      });
-    } finally {
-      setIsAnalyzingAi(false);
-    }
-  };
 
   // 1. Live Firestore Sync with Seed Auto-Population & Local Fallback
   useEffect(() => {
@@ -307,7 +252,7 @@ export default function CriticalAlertsPage() {
       return;
     }
 
-    toast.loading("Validating RMC Treasury limits & applying Digital Signature...", { id: "treasury-toast" });
+    toast.loading("Validating MCD Treasury limits & applying Digital Signature...", { id: "treasury-toast" });
     
     setTimeout(async () => {
       try {
@@ -360,18 +305,18 @@ export default function CriticalAlertsPage() {
     const newId = `alert-${Date.now()}`;
     
     // Auto-map coordinates to trigger GIS target map panning
-    let lat = 23.0225;
-    let lng = 72.5714;
+    let lat = 28.6139;
+    let lng = 77.2090;
     
-    if (newZone === 'Saurashtra' || newZone === 'Rajkot') {
-      lat = 22.3039;
-      lng = 70.8022;
-    } else if (newZone === 'West Zone') {
-      lat = 23.0189;
-      lng = 72.5034;
-    } else if (newZone === 'Naroda Industrial Zone') {
-      lat = 23.0805;
-      lng = 72.6482;
+    if (newZone === 'Central Delhi') {
+      lat = 28.6139;
+      lng = 77.2090;
+    } else if (newZone === 'North Delhi') {
+      lat = 28.6833;
+      lng = 77.2167;
+    } else if (newZone === 'South Delhi') {
+      lat = 28.5355;
+      lng = 77.2410;
     }
 
     const directive = {
@@ -392,7 +337,7 @@ export default function CriticalAlertsPage() {
       fundingAuthorized: 0
     };
 
-    toast.loading("Broadcasting secure Central Directive across RMC infrastructure...", { id: "deploy-toast" });
+    toast.loading("Broadcasting secure Central Directive across MCD infrastructure...", { id: "deploy-toast" });
     
     setTimeout(async () => {
       try {
@@ -566,9 +511,9 @@ export default function CriticalAlertsPage() {
                       onChange={(e) => setNewZone(e.target.value)}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-700 font-bold focus:outline-none focus:ring-1 focus:ring-slate-950 focus:bg-white cursor-pointer"
                     >
-                      <option value="Saurashtra">Saurashtra Boundary</option>
-                      <option value="West Zone">West Zone (Bodakdev)</option>
-                      <option value="Naroda Industrial Zone">Naroda Industrial Zone</option>
+                      <option value="Central Delhi">Central Delhi</option>
+                      <option value="North Delhi">North Delhi</option>
+                      <option value="South Delhi">South Delhi</option>
                     </select>
                   </div>
                   <div className="space-y-1">
@@ -815,7 +760,7 @@ export default function CriticalAlertsPage() {
                         </div>
                         
                         <p className="text-[8px] text-slate-500 italic text-left leading-relaxed">
-                          By confirming, you apply digital warrant signature "Dr. Kavita Patel" as active RMC Municipal Command representative.
+                          By confirming, you apply digital warrant signature "Dr. Kavita Patel" as active MCD Municipal Command representative.
                         </p>
                       </div>
                     )}
@@ -944,88 +889,7 @@ export default function CriticalAlertsPage() {
                   </div>
                 )}
 
-                {/* 2. Geospatial AI Synthesis Section */}
-                <div className="space-y-4">
-                  {!aiReport ? (
-                    <button
-                      onClick={handleRunAiSatelliteAnalysis}
-                      disabled={isAnalyzingAi || (weatherData?.loading ?? false)}
-                      className="w-full py-3.5 bg-gradient-to-r from-violet-650 via-fuchsia-600 to-indigo-650 hover:from-violet-600 hover:to-indigo-600 disabled:from-slate-900 disabled:to-slate-900 disabled:text-slate-655 text-white rounded-2xl text-[10px] font-black uppercase tracking-[0.15em] flex items-center justify-center gap-1.5 transition-all shadow-[0_0_25px_rgba(139,92,246,0.15)] active:scale-[0.98] cursor-pointer animate-pulse"
-                    >
-                      {isAnalyzingAi ? (
-                        <>
-                          <RefreshCw className="animate-spin" size={13} /> Fusing Grids & Synthesizing AI Report...
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles size={13} className="text-fuchsia-300 animate-pulse" /> Run AI Satellite Anomaly Detection
-                        </>
-                      )}
-                    </button>
-                  ) : (
-                    <div className="bg-slate-950/90 backdrop-blur-md border border-fuchsia-950/30 p-5 rounded-3xl relative overflow-hidden space-y-4 shadow-[0_0_30px_rgba(217,70,239,0.04)] animate-in slide-in-from-top duration-300">
-                      <div className="absolute top-0 right-0 w-24 h-24 bg-fuchsia-500/5 rounded-full blur-[40px] pointer-events-none" />
-                      <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-fuchsia-500/40 to-transparent" />
 
-                      <div className="flex justify-between items-center">
-                        <span className="text-[9px] font-mono text-fuchsia-400 font-extrabold uppercase tracking-widest flex items-center gap-1.5">
-                          <Sparkles size={11} className="text-fuchsia-400 animate-pulse" /> Gemini 2.5 Flash Spatial Intelligence
-                        </span>
-                        <button 
-                          onClick={() => setAiReport(null)}
-                          className="text-slate-500 hover:text-slate-400 font-mono text-[9px] uppercase tracking-wider"
-                        >
-                          Clear Log
-                        </button>
-                      </div>
-
-                      <div className="space-y-1 text-left">
-                        <span className="text-[8px] font-mono text-slate-500 uppercase tracking-wider block">Anomaly Classification</span>
-                        <h4 className="text-xs font-black text-white uppercase tracking-tight leading-normal">{aiReport.ward_status}</h4>
-                      </div>
-
-                      {/* Analytics Meters Row */}
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="bg-slate-900/60 border border-slate-900 p-3 rounded-2xl flex flex-col justify-between text-left">
-                          <span className="text-[8px] font-mono text-slate-500 uppercase tracking-wider">Green Canopy Est.</span>
-                          <div className="flex items-end justify-between mt-1">
-                            <span className="text-xl font-black text-emerald-400 font-mono">{aiReport.green_cover_estimate_percent}%</span>
-                            <div className="w-16 h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-900">
-                              <div 
-                                className="h-full bg-emerald-500 rounded-full" 
-                                style={{ width: `${aiReport.green_cover_estimate_percent}%` }}
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="bg-slate-900/60 border border-slate-900 p-3 rounded-2xl flex flex-col justify-between text-left">
-                          <span className="text-[8px] font-mono text-slate-500 uppercase tracking-wider">High Risk Hotspots</span>
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className="text-xl font-black text-rose-500 font-mono">{aiReport.high_risk_zones_identified}</span>
-                            <span className="text-[8px] font-mono font-bold text-rose-450 bg-rose-950/40 border border-rose-900/50 px-2.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
-                              Spike Warning
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Qualitative AI Summaries */}
-                      <div className="space-y-3 pt-2.5 border-t border-slate-900">
-                        <div className="space-y-1 text-left">
-                          <span className="text-[8px] font-mono text-fuchsia-400 uppercase tracking-wider block">Primary Observation</span>
-                          <p className="text-[11px] text-slate-300 leading-relaxed font-sans">{aiReport.primary_observation}</p>
-                        </div>
-                        <div className="space-y-1 text-left">
-                          <span className="text-[8px] font-mono text-indigo-400 uppercase tracking-wider block">Recommended Administrative Directive</span>
-                          <p className="text-[11px] text-slate-350 leading-relaxed font-sans bg-indigo-950/20 border border-indigo-900/30 p-2.5 rounded-xl border-dashed">
-                            {aiReport.recommended_rmc_action}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
               </>
             )}
 

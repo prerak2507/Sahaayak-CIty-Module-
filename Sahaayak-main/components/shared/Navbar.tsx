@@ -5,19 +5,20 @@ import { useState } from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import { useUIStore } from '@/stores/uiStore';
 import { getRoleDefaultPath } from '@/lib/utils';
-import { Menu, X, Globe, MapPin, Building2, AlertCircle, Info, LogIn, UserPlus, Shield, Eye } from 'lucide-react';
+import { Menu, X, Globe, MapPin, Building2, AlertCircle, Info, LogIn, UserPlus, Shield, Eye, LogOut } from 'lucide-react';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { useRouter } from 'next/navigation';
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated, logout } = useAuthStore();
+  const router = useRouter();
 
   const navLinks = [
     { href: '/map', label: 'Map', icon: MapPin },
     { href: '/ngos', label: 'NGOs', icon: Building2 },
     { href: '/report', label: 'Report a Need', icon: AlertCircle },
-    { href: '/about', label: 'About', icon: Info },
-    ...(isAuthenticated ? [{ href: '/satellite', label: 'Satellite View', icon: Eye }] : []),
+    { href: '/about', label: 'About', icon: Info }
   ];
 
   return (
@@ -55,9 +56,22 @@ export function Navbar() {
           <div className="hidden md:flex items-center gap-3">
             <LanguageSwitcher />
             {isAuthenticated && user ? (
-              <Link href={getRoleDefaultPath(user.role)} className="btn-primary text-sm no-underline">
-                Dashboard
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link href={getRoleDefaultPath(user.role)} className="btn-primary text-sm no-underline">
+                  Dashboard
+                </Link>
+                <button 
+                  onClick={() => {
+                    logout();
+                    router.push('/login');
+                  }} 
+                  className="btn-ghost text-sm flex items-center gap-1 text-red-600 hover:text-red-700 hover:bg-red-50"
+                  title="Logout"
+                >
+                  <LogOut size={16} />
+                  <span className="hidden lg:inline">Logout</span>
+                </button>
+              </div>
             ) : (
               <Link href="/login" className="btn-ghost text-sm no-underline whitespace-nowrap">
                 <LogIn size={16} />
@@ -95,13 +109,26 @@ export function Navbar() {
               <div className="border-t my-2" style={{ borderColor: 'var(--border)' }} />
               <LanguageSwitcher />
               {isAuthenticated ? (
-                <Link
-                  href={getRoleDefaultPath(user?.role || 'volunteer')}
-                  className="btn-primary text-sm text-center no-underline"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  Dashboard
-                </Link>
+                <div className="flex flex-col gap-2">
+                  <Link
+                    href={getRoleDefaultPath(user?.role || 'volunteer')}
+                    className="btn-primary text-sm text-center no-underline"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Dashboard
+                  </Link>
+                  <button
+                    onClick={() => {
+                      logout();
+                      setMobileOpen(false);
+                      router.push('/login');
+                    }}
+                    className="btn-ghost text-sm text-center text-red-600 border border-red-200 w-full flex items-center justify-center gap-2"
+                  >
+                    <LogOut size={16} />
+                    Logout
+                  </button>
+                </div>
               ) : (
                 <Link href="/login" className="btn-ghost text-sm text-center no-underline" onClick={() => setMobileOpen(false)}>
                   Login

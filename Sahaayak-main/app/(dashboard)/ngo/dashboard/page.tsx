@@ -105,7 +105,7 @@ export default function NgoDashboard() {
       <div className="flex justify-between items-center bg-white p-6 rounded-2xl border border-[var(--border)] shadow-sm">
         <div>
           <h1 className="text-3xl font-bold font-mukta mb-1 text-[var(--ink)]">NGO Command Center</h1>
-          <p className="text-[var(--ink-muted)] font-medium">Disha Foundation • Central Rajkot Node</p>
+          <p className="text-[var(--ink-muted)] font-medium">Disha Foundation • Central Delhi Node</p>
         </div>
         <Link href="/ngo/needs/new" className="btn-primary shadow-lg shadow-[var(--saffron-glow)] hidden sm:flex">
           <PlusCircle size={18} />

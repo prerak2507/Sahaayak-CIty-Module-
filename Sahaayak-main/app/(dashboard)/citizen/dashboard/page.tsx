@@ -1,0 +1,204 @@
+'use client';
+
+import React from 'react';
+import { 
+  ShieldCheck, 
+  MapPin, 
+  Award, 
+  AlertCircle, 
+  TrendingUp, 
+  Camera, 
+  CheckCircle2, 
+  Clock,
+  History,
+  Activity
+} from 'lucide-react';
+import { useAuthStore } from '@/stores/authStore';
+import Link from 'next/link';
+
+export default function CitizenDashboard() {
+  const { user } = useAuthStore();
+
+  const stats = {
+    issuesReported: 1,
+    resolved: 0,
+    trustScore: 50,
+    rank: 'Bronze Contributor (New)'
+  };
+
+  const recentIssues = [
+    { id: 'REP-101', title: 'Severe Water Logging', date: 'Today', status: 'Pending Verification', points: 'Pending' }
+  ];
+
+  return (
+    <div className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-500">
+      
+      {/* Header Profile Section */}
+      <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-2 h-full bg-blue-500"></div>
+        <div className="flex items-center gap-6">
+          <div className="w-20 h-20 rounded-2xl bg-blue-50 border-2 border-blue-100 flex items-center justify-center text-blue-600 shadow-inner">
+            <ShieldCheck size={40} />
+          </div>
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <h1 className="text-2xl font-black text-slate-800 font-mukta">Hello, {user?.name || 'Citizen'}</h1>
+              <span className="bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200">
+                <CheckCircle2 size={10} /> Aadhar Verified
+              </span>
+            </div>
+            <p className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+              <MapPin size={12} /> Delhi NCR | UID: **** **** 1234
+            </p>
+          </div>
+        </div>
+        
+        <div className="flex gap-4">
+          <div className="text-center px-6 py-3 bg-slate-50 rounded-2xl border border-slate-100">
+            <p className="text-[10px] font-black uppercase text-slate-400 tracking-wider mb-1">Trust Score</p>
+            <p className="text-2xl font-black text-blue-600">{stats.trustScore}/100</p>
+          </div>
+          <div className="text-center px-6 py-3 bg-amber-50 rounded-2xl border border-amber-100">
+            <p className="text-[10px] font-black uppercase text-amber-600/60 tracking-wider mb-1">Tier Level</p>
+            <p className="text-lg font-black text-amber-600 flex items-center gap-1">
+              <Award size={18} /> {stats.rank}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        {/* Left/Center Column - Report & History */}
+        <div className="lg:col-span-2 space-y-6">
+          
+          <Link href="/report" className="block w-full bg-blue-600 hover:bg-blue-700 text-white rounded-3xl p-8 shadow-md transition-all active:scale-95 group relative overflow-hidden text-left no-underline">
+            <div className="absolute right-0 bottom-0 opacity-10 group-hover:scale-110 transition-transform -mr-6 -mb-6">
+              <Camera size={140} />
+            </div>
+            <Camera size={32} className="mb-4" />
+            <h3 className="text-2xl font-black font-mukta mb-2">Report an Issue</h3>
+            <p className="text-sm text-blue-100 font-medium max-w-sm">Spotted a pothole, garbage, or water logging? Snap a photo to alert authorities directly from here.</p>
+          </Link>
+
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                <History size={16} className="text-blue-500" /> Recent Submissions
+              </h3>
+            </div>
+            
+            <div className="space-y-3">
+              {recentIssues.map((issue) => (
+                <div key={issue.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-blue-200 transition-colors cursor-pointer group">
+                  <div className="flex items-center gap-4">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${
+                      issue.status === 'Resolved' ? 'bg-emerald-50 border-emerald-100 text-emerald-600' :
+                      issue.status === 'In Progress' ? 'bg-amber-50 border-amber-100 text-amber-600' :
+                      'bg-blue-50 border-blue-100 text-blue-600'
+                    }`}>
+                      {issue.status === 'Resolved' ? <CheckCircle2 size={18} /> : <Clock size={18} />}
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold text-slate-800 group-hover:text-blue-600 transition-colors">{issue.title}</h4>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-[10px] font-mono text-slate-400">{issue.id}</span>
+                        <span className="text-[10px] text-slate-400">•</span>
+                        <span className="text-[10px] font-bold text-slate-500">{issue.date}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md border ${
+                      issue.status === 'Resolved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                      issue.status === 'In Progress' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                      'bg-blue-50 text-blue-700 border-blue-200'
+                    }`}>
+                      {issue.status}
+                    </span>
+                    <div className="mt-1.5">
+                      <span className="text-[10px] font-bold text-slate-400">{issue.points} XP</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          
+          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-3xl p-6 border border-blue-100 relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+              <TrendingUp size={100} />
+            </div>
+            <div className="relative z-10 flex gap-4 items-start">
+              <div className="bg-white p-2 rounded-xl text-blue-600 shadow-sm">
+                <AlertCircle size={20} />
+              </div>
+              <div>
+                <h4 className="text-sm font-black text-slate-800 mb-1">How Escallation Works</h4>
+                <p className="text-xs text-slate-600 leading-relaxed max-w-md">
+                  Because you are a new user, your reports require community verification. Once a report reaches 25 upvotes from other citizens, it is automatically escalated to MCD contractors. Build your Trust Score to bypass this!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column - Stats & Leaderboard */}
+        <div className="space-y-6">
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
+              <Activity size={16} className="text-blue-500" /> My Impact
+            </h3>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
+                <span className="text-xs font-bold text-slate-500">Issues Reported</span>
+                <span className="font-black text-slate-800">{stats.issuesReported}</span>
+              </div>
+              <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
+                <span className="text-xs font-bold text-slate-500">Resolved by MCD</span>
+                <span className="font-black text-emerald-600">{stats.resolved}</span>
+              </div>
+              <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
+                <span className="text-xs font-bold text-slate-500">Community Points</span>
+                <span className="font-black text-blue-600">50 XP</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                🏆 Top Citizens
+              </h3>
+            </div>
+
+            <div className="space-y-3">
+              {[
+                { rank: 1, name: 'Vikram Singh', reports: 42, score: 99, badge: '🥇' },
+                { rank: 2, name: 'Priya Sharma', reports: 38, score: 98, badge: '🥈' },
+                { rank: 3, name: 'Amit Patel', reports: 35, score: 96, badge: '🥉' },
+                { rank: 948, name: user?.name || 'You', reports: 1, score: stats.trustScore, badge: '🥉', isYou: true },
+              ].map((usr, i) => (
+                <div key={i} className={`flex items-center justify-between p-3 rounded-2xl border ${usr.isYou ? 'bg-blue-50 border-blue-200 shadow-sm' : 'bg-slate-50 border-slate-100'}`}>
+                  <div className="flex items-center gap-3">
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs ${usr.rank <= 3 ? 'bg-amber-100 text-amber-600' : 'bg-slate-200 text-slate-600'}`}>
+                      #{usr.rank}
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-slate-800">{usr.name} {usr.isYou && <span className="text-[8px] bg-blue-600 text-white px-1 py-0.5 rounded ml-1">YOU</span>}</h4>
+                      <p className="text-[9px] text-slate-500 font-semibold">{usr.reports} Reports</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-xs font-black text-slate-800">{usr.score} <span className="text-[8px] text-slate-400">Score</span></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}

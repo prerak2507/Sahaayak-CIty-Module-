@@ -278,13 +278,19 @@ export default function ReportPage() {
   const categories = Object.entries(CATEGORY_LABELS) as [NeedCategory, string][];
 
   const handleNext = () => {
-    if (step === 1 && !formData.description && !autoDetectText) {
-      toast.error('Please record or type your description first.');
-      return;
-    }
-    if (step === 1 && !formData.category) {
-      handleAutoDetect();
-      return;
+    if (step === 1) {
+      if (formData.photos.length === 0) {
+        toast.error('Please capture or upload an image first.');
+        return;
+      }
+      const hasInvalidImage = formData.photos.some(f => {
+        const v = imageValidations[`${f.name}-${f.size}`];
+        return !v || v.analyzing || !v.valid;
+      });
+      if (hasInvalidImage) {
+        toast.error('Image validation failed. Please upload a valid civic issue image to proceed.');
+        return;
+      }
     }
     if (step === 2 && !geofenceStatus.isValid) {
       toast.error("❌ Jurisdictional Error: Cannot proceed with location outside New Delhi boundaries.");
@@ -626,9 +632,80 @@ export default function ReportPage() {
 
       <div className="bg-white rounded-2xl shadow-sm border border-[var(--border)] p-8 min-h-[500px] flex flex-col">
         <AnimatePresence mode="wait" custom={1}>
-          
+
           {step === 1 && (
-            <motion.div key="step1" custom={1} variants={variants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3 }} className="space-y-8">
+            <motion.div key="step1" custom={1} variants={variants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3 }} className="space-y-6">
+              <div>
+                <h2 className="text-2xl font-bold font-mukta text-slate-800">📸 AI Image Verification & Finalize</h2>
+                <p className="text-slate-500 text-sm mt-1">Upload a photo. The AI vision model will instantly scan, verify its authenticity, and cross-match the category!</p>
+              </div>
+              
+              {/* Photo Upload Zone */}
+              <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                <p className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                   <Camera size={18} className="text-[var(--saffron)]" /> Visual Evidence
+                </p>
+                <ImageCapture 
+                  onImagesChange={(files) => {
+                    setFormData(prev => ({...prev, photos: files}));
+                    files.forEach(file => verifyImage(file));
+                  }} 
+                  maxImages={3} 
+                />
+              </div>
+
+              {/* Holographic AI Vision Scanning console */}
+              {formData.photos.length > 0 && (
+                <div className="bg-slate-900 text-slate-100 p-5 rounded-2xl border border-slate-800 relative overflow-hidden font-mono text-[11px] space-y-3.5 shadow-md">
+                  <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <span className="text-emerald-400 font-bold flex items-center gap-1">🤖 MCD CIVIC-VISION SYSTEM V2.4</span>
+                    <span className="text-slate-500">SECURE DISPATCH HANDSHAKE</span>
+                  </div>
+
+                  {formData.photos.some(f => imageValidations[`${f.name}-${f.size}`]?.analyzing) ? (
+                    <div className="space-y-3.5 py-2">
+                      <div className="flex items-center gap-2 text-blue-400">
+                        <Sparkles className="animate-spin shrink-0" size={14} />
+                        <span className="animate-pulse">SCANNERS ACTIVE: CHECKING INCIDENT ALIGNMENT...</span>
+                      </div>
+                      <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden relative">
+                        <div className="absolute top-0 bottom-0 left-0 bg-blue-500 animate-infinite-loading w-2/5 rounded-full" />
+                      </div>
+                      <div className="text-slate-400 leading-relaxed">
+                        &gt; Cross-matching pixel clusters with reported details...<br />
+                        &gt; Verifying category: {CATEGORY_LABELS[formData.category as NeedCategory] || 'Auto Detecting'}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {formData.photos.every(f => imageValidations[`${f.name}-${f.size}`]?.valid) ? (
+                        <>
+                          <div className="flex items-center gap-2 text-emerald-400 font-black">
+                            <Check size={16} className="bg-emerald-500/20 rounded-full p-0.5 shrink-0" />
+                            <span>✓ VISUAL INTEGRITY VERIFIED (AUTHENTIC FILTERS MATCHED)</span>
+                          </div>
+                          <p className="text-slate-400 leading-relaxed text-[10px]">
+                            &gt; Image matched category: <span className="text-blue-400 font-bold">{CATEGORY_LABELS[formData.category as NeedCategory]}</span><br />
+                            &gt; Geographic validation passed. Ready for dispatch authorization.
+                          </p>
+                        </>
+                      ) : (
+                        <div className="flex items-center gap-2 text-rose-400 font-bold">
+                          <TriangleAlert size={16} className="shrink-0" />
+                          <span>⚠️ WARNING: Image rejected or mismatch flagged. Please attach an authentic civic photo.</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              
+            </motion.div>
+          )}
+
+          {step === 2 && (
+            <motion.div key="step2" custom={1} variants={variants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3 }} className="space-y-8">
               <div>
                 <h2 className="text-2xl font-bold font-mukta text-slate-800 flex items-center gap-2">
                   🎙️ Speak or Type Your Problem
@@ -715,7 +792,7 @@ export default function ReportPage() {
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px] leading-relaxed text-slate-600">
                   <div className="p-3 bg-white rounded-xl border border-slate-200/60">
-                    <p className="font-black text-blue-600 mb-1 flex items-center gap-1">🏢 RMC Government Jurisdiction</p>
+                    <p className="font-black text-blue-600 mb-1 flex items-center gap-1">🏢 MCD Government Jurisdiction</p>
                     <p className="font-medium">Resolves all public infrastructure failures (road potholes, sewer spills, water supply pipeline leakage, public street lights).</p>
                     <p className="text-[10px] text-red-500 font-bold mt-1.5">* RMC does NOT resolve interior house lights, domestic switches, or private domestic plumbing.</p>
                   </div>
@@ -725,11 +802,78 @@ export default function ReportPage() {
                   </div>
                 </div>
               </div>
+            
+{/* Comprehensive AI Summary Card */}
+              <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col gap-3">
+                <div className="flex justify-between items-start border-b border-slate-200/60 pb-3">
+                  <div className="flex gap-2">
+                    <Sparkles className="text-[var(--saffron)] mt-0.5" size={20} />
+                    <div>
+                      <p className="text-sm font-black text-slate-900">AI Dispatch Analysis Summary</p>
+                      <p className="text-xs text-slate-500 mt-0.5">Assigned by AI, you can refine these final parameters if needed:</p>
+                    </div>
+                  </div>
+                  <span className="px-2.5 py-1 text-[10px] font-black rounded-full uppercase bg-blue-100 text-blue-700 border border-blue-200">
+                    Urgency: {formData.severity}/10
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-500 mb-1">Auto Assigned Title</label>
+                    <input type="text" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-blue-400 focus:ring-1 focus:ring-blue-100 outline-none font-bold" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-500 mb-1">Auto Routed Category</label>
+                    <span className="block px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 uppercase">
+                      {CATEGORY_LABELS[formData.category as NeedCategory] || 'Unassigned'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex gap-3 pt-2">
+                  <div className="shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-lg font-bold">
+                       👷
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-slate-600 leading-relaxed">
+                      {formData.assignment_type === 'government' ? (
+                        <>
+                          Assigned to MCD Municipal Officer: <span className="font-black text-blue-600 uppercase bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">{formData.assigned_worker_name || 'Department Engineer'}</span> - {formData.assigned_worker_title || 'Chief Super'}
+                        </>
+                      ) : (
+                        <>
+                          Assigned to volunteer grid: <span className="font-black text-orange-600 uppercase bg-orange-50 px-1.5 py-0.5 rounded border border-orange-100">NGO TASKFORCE</span>
+                        </>
+                      )}
+                    </p>
+                    {formData.routing_reason && (
+                      <p className="text-[11px] text-slate-500 italic mt-1.5">
+                        " {formData.routing_reason} "
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 mt-3">
+                  <div>
+                    <label className="block text-xs font-medium text-[var(--ink-muted)] mb-1">Your Name (Optional)</label>
+                    <input type="text" value={formData.reporterName} onChange={e => setFormData({...formData, reporterName: e.target.value})} className="w-full px-3 py-2 rounded-lg border focus:border-[var(--saffron)] outline-none text-xs" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[var(--ink-muted)] mb-1">Phone (Optional)</label>
+                    <input type="tel" value={formData.reporterPhone} onChange={e => setFormData({...formData, reporterPhone: e.target.value})} className="w-full px-3 py-2 rounded-lg border focus:border-[var(--saffron)] outline-none text-xs" />
+                  </div>
+                </div>
+              </div>
+            
             </motion.div>
           )}
 
-          {step === 2 && (
-            <motion.div key="step2" custom={1} variants={variants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3 }} className="space-y-6">
+          {step === 3 && (
+            <motion.div key="step3" custom={1} variants={variants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3 }} className="space-y-6">
               <div>
                 <h2 className="text-2xl font-bold font-mukta text-slate-800">📍 Verify Incident Location</h2>
                 <p className="text-slate-500 text-sm mt-1">If you mentioned a landmark, the map is centered on it! Drag the marker to pinpoint the exact location.</p>
@@ -784,141 +928,6 @@ export default function ReportPage() {
                 <div>
                   <label className="block text-xs font-semibold text-slate-500 mb-1">City</label>
                   <input type="text" value={formData.city} onChange={e => setFormData({...formData, city: e.target.value})} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-blue-400 focus:ring-1 focus:ring-blue-100 outline-none font-bold" />
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {step === 3 && (
-            <motion.div key="step3" custom={1} variants={variants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3 }} className="space-y-6">
-              <div>
-                <h2 className="text-2xl font-bold font-mukta text-slate-800">📸 AI Image Verification & Finalize</h2>
-                <p className="text-slate-500 text-sm mt-1">Upload a photo. The AI vision model will instantly scan, verify its authenticity, and cross-match the category!</p>
-              </div>
-              
-              {/* Photo Upload Zone */}
-              <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
-                <p className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-                   <Camera size={18} className="text-[var(--saffron)]" /> Visual Evidence
-                </p>
-                <ImageCapture 
-                  onImagesChange={(files) => {
-                    setFormData(prev => ({...prev, photos: files}));
-                    files.forEach(file => verifyImage(file));
-                  }} 
-                  maxImages={3} 
-                />
-              </div>
-
-              {/* Holographic AI Vision Scanning console */}
-              {formData.photos.length > 0 && (
-                <div className="bg-slate-900 text-slate-100 p-5 rounded-2xl border border-slate-800 relative overflow-hidden font-mono text-[11px] space-y-3.5 shadow-md">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                    <span className="text-emerald-400 font-bold flex items-center gap-1">🤖 RMC CIVIC-VISION SYSTEM V2.4</span>
-                    <span className="text-slate-500">SECURE DISPATCH HANDSHAKE</span>
-                  </div>
-
-                  {formData.photos.some(f => imageValidations[`${f.name}-${f.size}`]?.analyzing) ? (
-                    <div className="space-y-3.5 py-2">
-                      <div className="flex items-center gap-2 text-blue-400">
-                        <Sparkles className="animate-spin shrink-0" size={14} />
-                        <span className="animate-pulse">SCANNERS ACTIVE: CHECKING INCIDENT ALIGNMENT...</span>
-                      </div>
-                      <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden relative">
-                        <div className="absolute top-0 bottom-0 left-0 bg-blue-500 animate-infinite-loading w-2/5 rounded-full" />
-                      </div>
-                      <div className="text-slate-400 leading-relaxed">
-                        &gt; Cross-matching pixel clusters with reported details...<br />
-                        &gt; Verifying category: {CATEGORY_LABELS[formData.category as NeedCategory] || 'Auto Detecting'}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {formData.photos.every(f => imageValidations[`${f.name}-${f.size}`]?.valid) ? (
-                        <>
-                          <div className="flex items-center gap-2 text-emerald-400 font-black">
-                            <Check size={16} className="bg-emerald-500/20 rounded-full p-0.5 shrink-0" />
-                            <span>✓ VISUAL INTEGRITY VERIFIED (AUTHENTIC FILTERS MATCHED)</span>
-                          </div>
-                          <p className="text-slate-400 leading-relaxed text-[10px]">
-                            &gt; Image matched category: <span className="text-blue-400 font-bold">{CATEGORY_LABELS[formData.category as NeedCategory]}</span><br />
-                            &gt; Geographic validation passed. Ready for dispatch authorization.
-                          </p>
-                        </>
-                      ) : (
-                        <div className="flex items-center gap-2 text-rose-400 font-bold">
-                          <TriangleAlert size={16} className="shrink-0" />
-                          <span>⚠️ WARNING: Image rejected or mismatch flagged. Please attach an authentic civic photo.</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Comprehensive AI Summary Card */}
-              <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col gap-3">
-                <div className="flex justify-between items-start border-b border-slate-200/60 pb-3">
-                  <div className="flex gap-2">
-                    <Sparkles className="text-[var(--saffron)] mt-0.5" size={20} />
-                    <div>
-                      <p className="text-sm font-black text-slate-900">AI Dispatch Analysis Summary</p>
-                      <p className="text-xs text-slate-500 mt-0.5">Assigned by AI, you can refine these final parameters if needed:</p>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 text-[10px] font-black rounded-full uppercase bg-blue-100 text-blue-700 border border-blue-200">
-                    Urgency: {formData.severity}/10
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-2">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 mb-1">Auto Assigned Title</label>
-                    <input type="text" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-blue-400 focus:ring-1 focus:ring-blue-100 outline-none font-bold" />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 mb-1">Auto Routed Category</label>
-                    <span className="block px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 uppercase">
-                      {CATEGORY_LABELS[formData.category as NeedCategory] || 'Unassigned'}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex gap-3 pt-2">
-                  <div className="shrink-0">
-                    <div className="w-9 h-9 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-lg font-bold">
-                       👷
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-600 leading-relaxed">
-                      {formData.assignment_type === 'government' ? (
-                        <>
-                          Assigned to RMC Municipal Officer: <span className="font-black text-blue-600 uppercase bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">{formData.assigned_worker_name || 'Department Engineer'}</span> - {formData.assigned_worker_title || 'Chief Super'}
-                        </>
-                      ) : (
-                        <>
-                          Assigned to volunteer grid: <span className="font-black text-orange-600 uppercase bg-orange-50 px-1.5 py-0.5 rounded border border-orange-100">NGO TASKFORCE</span>
-                        </>
-                      )}
-                    </p>
-                    {formData.routing_reason && (
-                      <p className="text-[11px] text-slate-500 italic mt-1.5">
-                        " {formData.routing_reason} "
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 mt-3">
-                  <div>
-                    <label className="block text-xs font-medium text-[var(--ink-muted)] mb-1">Your Name (Optional)</label>
-                    <input type="text" value={formData.reporterName} onChange={e => setFormData({...formData, reporterName: e.target.value})} className="w-full px-3 py-2 rounded-lg border focus:border-[var(--saffron)] outline-none text-xs" />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-[var(--ink-muted)] mb-1">Phone (Optional)</label>
-                    <input type="tel" value={formData.reporterPhone} onChange={e => setFormData({...formData, reporterPhone: e.target.value})} className="w-full px-3 py-2 rounded-lg border focus:border-[var(--saffron)] outline-none text-xs" />
-                  </div>
                 </div>
               </div>
             </motion.div>

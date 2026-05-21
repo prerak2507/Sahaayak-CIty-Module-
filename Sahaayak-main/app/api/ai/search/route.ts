@@ -17,7 +17,7 @@ export async function POST(request: Request) {
       - min_urgency (number 0-10 or null)
       - is_urgent (boolean)
 
-      Example: "urgent food in rajkot" -> { "city": "Rajkot", "category": "food", "min_urgency": 7, "is_urgent": true }
+      Example: "urgent food in rajkot" -> { "city": "Delhi", "category": "food", "min_urgency": 7, "is_urgent": true }
     `;
 
     const result = await model.generateContent(prompt);

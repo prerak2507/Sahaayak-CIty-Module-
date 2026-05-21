@@ -37,10 +37,10 @@ export default function NgoTasks() {
     const unsubscribe = onSnapshot(q, (snapshot) => {
       if (snapshot.empty) {
         setLocalNeeds([
-          { id: 'kn-1', title: '50 Water bottles needed', category: 'water_sanitation', urgency_score: 8.2, status: 'reported', city: 'Rajkot', district: 'West', created_at: new Date().toISOString() },
-          { id: 'kn-2', title: 'O+ Blood required at Civil', category: 'medical', urgency_score: 9.5, status: 'verified', city: 'Rajkot', district: 'Central', created_at: new Date().toISOString() },
-          { id: 'kn-3', title: 'Food distribution drive', category: 'food', urgency_score: 7.1, status: 'in_progress', city: 'Rajkot', district: 'Saurashtra', created_at: new Date().toISOString() },
-          { id: 'kn-4', title: 'Mental health counseling', category: 'mental_health', urgency_score: 4.5, status: 'completed', city: 'Rajkot', district: 'South', created_at: new Date().toISOString() },
+          { id: 'kn-1', title: '50 Water bottles needed', category: 'water_sanitation', urgency_score: 8.2, status: 'reported', city: 'Delhi', district: 'West', created_at: new Date().toISOString() },
+          { id: 'kn-2', title: 'O+ Blood required at Civil', category: 'medical', urgency_score: 9.5, status: 'verified', city: 'Delhi', district: 'Central', created_at: new Date().toISOString() },
+          { id: 'kn-3', title: 'Food distribution drive', category: 'food', urgency_score: 7.1, status: 'in_progress', city: 'Delhi', district: 'Saurashtra', created_at: new Date().toISOString() },
+          { id: 'kn-4', title: 'Mental health counseling', category: 'mental_health', urgency_score: 4.5, status: 'completed', city: 'Delhi', district: 'South', created_at: new Date().toISOString() },
           { id: 'kn-5', title: '10 Volunteers for debris clearing', category: 'disaster_relief', urgency_score: 9.1, status: 'verified', city: 'Ahmedabad', district: 'Riverfront', created_at: new Date().toISOString() },
           { id: 'kn-6', title: 'Elderly checkup rounds', category: 'elderly_care', urgency_score: 6.2, status: 'reported', city: 'Surat', district: 'Adajan', created_at: new Date().toISOString() }
         ] as any[]);
@@ -95,7 +95,7 @@ export default function NgoTasks() {
             // 🚨 Route status change alert to Commissioner's Telemetry Notification Feed!
             const notifRef = doc(collection(db, 'notifications'));
             const userNgoName = user?.email?.includes('asha') ? 'Asha Relief Foundation' :
-                                user?.email?.includes('redcross') ? 'Red Cross Rajkot' :
+                                user?.email?.includes('redcross') ? 'Red Cross Delhi' :
                                 user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner NGO';
 
             await setDoc(notifRef, {
@@ -150,7 +150,7 @@ export default function NgoTasks() {
         // 🚨 Route archive audit request to Commissioner's Telemetry Notification Feed!
         const notifRef = doc(collection(db, 'notifications'));
         const userNgoName = user?.email?.includes('asha') ? 'Asha Relief Foundation' :
-                            user?.email?.includes('redcross') ? 'Red Cross Rajkot' :
+                            user?.email?.includes('redcross') ? 'Red Cross Delhi' :
                             user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner NGO';
 
         await setDoc(notifRef, {
@@ -205,7 +205,7 @@ export default function NgoTasks() {
       // 🚨 Route volunteer assignment alert to Commissioner's Telemetry Notification Feed!
       const notifRef = doc(collection(db, 'notifications'));
       const userNgoName = user?.email?.includes('asha') ? 'Asha Relief Foundation' :
-                          user?.email?.includes('redcross') ? 'Red Cross Rajkot' :
+                          user?.email?.includes('redcross') ? 'Red Cross Delhi' :
                           user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner NGO';
       
       const vName = volunteers.find(v => v.id === volunteerId)?.name || 'a volunteer';

@@ -89,14 +89,14 @@ export default function Page() {
     'emp-pwd-1': { lat: 22.2904, lng: 70.7749, landmark: 'Kalavad Road', status: 'DISPATCHED' },
     'emp-pwd-2': { lat: 22.2929, lng: 70.7687, landmark: 'University Road', status: 'STANDBY' },
     'emp-san-1': { lat: 22.2996, lng: 70.7974, landmark: 'Yagnik Road', status: 'DISPATCHED' },
-    'emp-san-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Rajkot', status: 'STANDBY' },
+    'emp-san-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' },
     'emp-water-1': { lat: 22.3278, lng: 70.7831, landmark: 'Madhapar', status: 'DISPATCHED' },
     'emp-water-2': { lat: 22.2929, lng: 70.7687, landmark: 'University Road', status: 'STANDBY' },
     'emp-drain-1': { lat: 22.2848, lng: 70.8038, landmark: 'Gondal Road', status: 'DISPATCHED' },
-    'emp-drain-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Rajkot', status: 'STANDBY' },
+    'emp-drain-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' },
     'emp-elec-1': { lat: 22.2929, lng: 70.7687, landmark: 'University Road', status: 'DISPATCHED' },
-    'emp-elec-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Rajkot', status: 'STANDBY' },
-    'emp-enc-1': { lat: 22.3039, lng: 70.8022, landmark: 'Central Rajkot', status: 'DISPATCHED' },
+    'emp-elec-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' },
+    'emp-enc-1': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'DISPATCHED' },
     'emp-fire-2': { lat: 22.2741, lng: 70.7915, landmark: 'Mavdi Area', status: 'DISPATCHED' }
   });
 
@@ -145,7 +145,7 @@ export default function Page() {
   // Dynamic seeding with multi-field (dual department collaboration) test cases
   const handleSeedSimulation = async () => {
     setIsSeeding(true);
-    const toastId = toast.loading("Connecting to RMC Command AI agent...");
+    const toastId = toast.loading("Connecting to MCD Command AI agent...");
     try {
       const seedData = [
         {
@@ -238,7 +238,7 @@ export default function Page() {
           status: "pending",
           latitude: 22.3039,
           longitude: 70.8022,
-          landmark: "Central Rajkot Market",
+          landmark: "Central Delhi Market",
           created_at: new Date().toISOString(),
           routing_reason: "AI Dual Routing: Primary Sewerage Drainage + Secondary Encroachment path clearance logged simultaneously."
         }
@@ -265,7 +265,7 @@ export default function Page() {
           
           status: matchedEmp ? "dispatched" : "pending",
           routing_reason: matchedEmp 
-            ? `Autonomously dispatched to HOD Specialist ${matchedEmp.name} (${matchedEmp.title})${secMatchedEmp ? ` with dual-field collaboration locked with ${secMatchedEmp.name} (${secMatchedEmp.title})` : ''} by RMC AI Command Optimizer.`
+            ? `Autonomously dispatched to HOD Specialist ${matchedEmp.name} (${matchedEmp.title})${secMatchedEmp ? ` with dual-field collaboration locked with ${secMatchedEmp.name} (${secMatchedEmp.title})` : ''} by MCD AI Command Optimizer.`
             : item.routing_reason
         };
         
@@ -551,7 +551,7 @@ export default function Page() {
               <div className="grid grid-cols-2 gap-3 text-[8px] font-mono bg-slate-950/60 p-2.5 rounded-xl border border-slate-850">
                 <div>
                   <span className="text-slate-500 uppercase block">Landmark</span>
-                  <span className="text-white font-extrabold">{selectedIncident.landmark || 'Rajkot'}</span>
+                  <span className="text-white font-extrabold">{selectedIncident.landmark || 'Delhi'}</span>
                 </div>
                 <div>
                   <span className="text-slate-500 uppercase block">Primary Dept</span>
@@ -662,7 +662,7 @@ export default function Page() {
                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Simulated Active Dispatcher</span>
              </div>
           </div>
-          <span className="text-[8px] font-mono text-slate-500">RMC SECURED TELEMETRY LOCKS</span>
+          <span className="text-[8px] font-mono text-slate-500">MCD SECURED TELEMETRY LOCKS</span>
         </div>
       </div>
     </div>
