@@ -80,11 +80,11 @@ export function StatsBar() {
   }, []);
 
   const statItems = [
-    { label: 'Total Volunteers', value: stats?.total_volunteers || 847 },
-    { label: 'NGOs Registered', value: stats?.ngos_registered || 34 },
-    { label: 'Needs Resolved', value: stats?.needs_resolved || 1240 },
+    { label: 'Active Municipal Field Crews', value: stats?.total_volunteers || 847 },
+    { label: 'Integrated Govt Departments', value: stats?.ngos_registered || 34 },
+    { label: 'Grievances Autonomously Resolved', value: stats?.needs_resolved || 1240 },
     { label: 'Cities Covered', value: stats?.cities_covered || 8 },
-    { label: 'Avg Response (mins)', value: stats?.avg_response_minutes || 14 },
+    { label: 'Avg Dispatch (mins)', value: stats?.avg_response_minutes || 14 },
   ];
 
   return (

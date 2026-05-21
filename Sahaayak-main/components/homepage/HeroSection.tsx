@@ -50,7 +50,7 @@ function HeroStatsDisplay() {
       <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 backdrop-blur-md mb-5 text-sm shadow-xl">
         <span className="live-dot" />
         <span className="text-white font-bold tracking-tight">
-          Live <span className="text-[var(--saffron)] ml-1">{currentStats.active_today}</span> volunteers active right now
+          Live <span className="text-[var(--saffron)] ml-1">{currentStats.active_today}</span> municipal field crews active right now
         </span>
       </div>
 
@@ -60,21 +60,21 @@ function HeroStatsDisplay() {
           <span className="text-3xl font-black text-white font-mukta tabular-nums group-hover:text-[var(--saffron)] transition-colors">
             {(currentStats.total_volunteers).toLocaleString()}
           </span>
-          <span className="text-[10px] uppercase tracking-[0.2em] text-gray-200 font-black mt-1">Volunteers</span>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-gray-200 font-black mt-1">Field Crews</span>
         </Link>
         <div className="h-10 w-px bg-white/20" />
         <Link href="/ngos" className="flex flex-col hover:opacity-80 transition-opacity group">
           <span className="text-3xl font-black text-white font-mukta tabular-nums group-hover:text-[var(--saffron)] transition-colors">
             {(currentStats.ngos_registered).toLocaleString()}
           </span>
-          <span className="text-[10px] uppercase tracking-[0.2em] text-gray-200 font-black mt-1">NGO Partners</span>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-gray-200 font-black mt-1">Govt Departments</span>
         </Link>
         <div className="h-10 w-px bg-white/20" />
         <div className="flex flex-col">
           <span className="text-3xl font-black text-white font-mukta tabular-nums">
             {(currentStats.needs_resolved).toLocaleString()}
           </span>
-          <span className="text-[10px] uppercase tracking-[0.2em] text-gray-200 font-black mt-1">Resolved</span>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-gray-200 font-black mt-1">Autonomously Resolved</span>
         </div>
       </div>
     </>
@@ -114,11 +114,11 @@ export function HeroSection() {
 
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-mukta leading-[1.1] tracking-tight !text-white mb-4 mt-6">
             <span className="block text-[var(--saffron)] drop-shadow-[0_0_40px_rgba(255,107,53,0.4)]">Sahaayak</span>
-            <span className="!text-white">Strategic Resource Hub</span>
+            <span className="!text-white">AI-Powered Civic Grievance Redressal</span>
           </h1>
 
           <p className="text-base md:text-lg text-gray-100 font-medium leading-relaxed mb-8 max-w-xl drop-shadow-sm">
-            AI-powered civic coordination. Instantly route community issues to the right Municipal Government Department or NGO task force. <span className="text-[var(--saffron)] font-bold">Built for India.</span>
+            Sahaayak bypasses clunky apps and government bureaucracies, using advanced AI to automate civic grievance intake from WhatsApp and dispatch professional municipal field crews in milliseconds, not days. We ensure rapid, transparent, and authoritative resolution for all civic infrastructure issues.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4">
@@ -126,7 +126,7 @@ export function HeroSection() {
               href="/report" 
               className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-mukta font-bold text-base bg-[var(--saffron)] text-white hover:bg-[var(--saffron-dark)] transition-transform hover:scale-105 active:scale-95 shadow-[0_4px_30px_var(--saffron-glow)]"
             >
-              Report a Problem
+              Report an Issue
               <ArrowRight size={20} />
             </Link>
             
@@ -134,7 +134,7 @@ export function HeroSection() {
               href="/map" 
               className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-mukta font-bold text-base bg-white/15 backdrop-blur-md text-white border border-white/30 hover:bg-white/25 transition-colors shadow-lg"
             >
-              Explore Needs Map
+              Active Civic Infrastructure Map
               <ArrowUpRight size={20} />
             </Link>
           </div>

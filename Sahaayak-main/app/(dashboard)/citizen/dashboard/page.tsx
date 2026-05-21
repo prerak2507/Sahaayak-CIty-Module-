@@ -42,7 +42,7 @@ export default function CitizenDashboard() {
           </div>
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <h1 className="text-2xl font-black text-slate-800 font-mukta">Hello, {user?.name || 'Citizen'}</h1>
+              <h1 className="text-2xl font-black text-slate-800 font-mukta">Hello, {user?.full_name || 'Citizen'}</h1>
               <span className="bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200">
                 <CheckCircle2 size={10} /> Aadhar Verified
               </span>
@@ -177,7 +177,7 @@ export default function CitizenDashboard() {
                 { rank: 1, name: 'Vikram Singh', reports: 42, score: 99, badge: '🥇' },
                 { rank: 2, name: 'Priya Sharma', reports: 38, score: 98, badge: '🥈' },
                 { rank: 3, name: 'Amit Patel', reports: 35, score: 96, badge: '🥉' },
-                { rank: 948, name: user?.name || 'You', reports: 1, score: stats.trustScore, badge: '🥉', isYou: true },
+                { rank: 948, name: user?.full_name || 'You', reports: 1, score: stats.trustScore, badge: '🥉', isYou: true },
               ].map((usr, i) => (
                 <div key={i} className={`flex items-center justify-between p-3 rounded-2xl border ${usr.isYou ? 'bg-blue-50 border-blue-200 shadow-sm' : 'bg-slate-50 border-slate-100'}`}>
                   <div className="flex items-center gap-3">

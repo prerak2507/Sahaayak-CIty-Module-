@@ -2,12 +2,12 @@ import { SDGBadge } from '../shared/SDGBadge';
 
 export function SDGSection() {
   const goals = [
-    { id: 'SDG2', desc: 'Distributing food to vulnerable communities and eliminating hunger.' },
-    { id: 'SDG3', desc: 'Providing emergency medical assistance and mental health support.' },
-    { id: 'SDG4', desc: 'Delivering educational resources and tutoring to children.' },
-    { id: 'SDG6', desc: 'Ensuring access to clean drinking water and sanitation facilities.' },
-    { id: 'SDG10', desc: 'Bridging the gap for marginalized groups and reducing inequalities.' },
-    { id: 'SDG11', desc: 'Building resilient cities through disaster relief and shelter.' },
+    { id: 'SDG2', desc: 'Eliminating hunger by securing resilient urban food supply chains and supporting community infrastructure.' },
+    { id: 'SDG3', desc: 'Maintaining critical municipal healthcare infrastructure and emergency responder access routes.' },
+    { id: 'SDG4', desc: 'Ensuring safe, well-maintained civic infrastructure surrounding public schools and educational districts.' },
+    { id: 'SDG6', desc: 'Rapidly resolving sewerage and pipeline blockages to secure clean urban water supply networks.' },
+    { id: 'SDG10', desc: 'Distributing municipal resources fairly through unbiased AI command dispatch across all neighborhoods.' },
+    { id: 'SDG11', desc: 'Building resilient, highly-responsive cities equipped for modern infrastructure maintenance and rapid disaster recovery.' },
   ];
 
   return (

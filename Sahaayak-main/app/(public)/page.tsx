@@ -34,8 +34,30 @@ export default async function HomePage() {
     <>
       <HeroSection />
       <StatsBar />
+
+      {/* Trusted By / Integration Partners */}
+      <section className="py-12 bg-white border-b border-[var(--border)] overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6 text-center">
+          <p className="text-sm font-bold text-[var(--ink-muted)] uppercase tracking-[0.2em]">Integrated with State Authorities</p>
+        </div>
+        <div className="relative flex overflow-hidden w-full group">
+          <div className="py-4 animate-marquee whitespace-nowrap flex items-center gap-16 md:gap-32 px-8">
+            <span className="text-2xl font-black text-slate-300 opacity-60 hover:opacity-100 transition-opacity cursor-default uppercase tracking-widest">Smart City Mission</span>
+            <span className="text-2xl font-black text-slate-300 opacity-60 hover:opacity-100 transition-opacity cursor-default uppercase tracking-widest">Swachh Bharat</span>
+            <span className="text-2xl font-black text-slate-300 opacity-60 hover:opacity-100 transition-opacity cursor-default uppercase tracking-widest">Municipal Corporation</span>
+            <span className="text-2xl font-black text-slate-300 opacity-60 hover:opacity-100 transition-opacity cursor-default uppercase tracking-widest">Urban Development</span>
+            <span className="text-2xl font-black text-slate-300 opacity-60 hover:opacity-100 transition-opacity cursor-default uppercase tracking-widest">Jal Board</span>
+            {/* Duplicate for infinite effect */}
+            <span className="text-2xl font-black text-slate-300 opacity-60 hover:opacity-100 transition-opacity cursor-default uppercase tracking-widest">Smart City Mission</span>
+            <span className="text-2xl font-black text-slate-300 opacity-60 hover:opacity-100 transition-opacity cursor-default uppercase tracking-widest">Swachh Bharat</span>
+            <span className="text-2xl font-black text-slate-300 opacity-60 hover:opacity-100 transition-opacity cursor-default uppercase tracking-widest">Municipal Corporation</span>
+            <span className="text-2xl font-black text-slate-300 opacity-60 hover:opacity-100 transition-opacity cursor-default uppercase tracking-widest">Urban Development</span>
+            <span className="text-2xl font-black text-slate-300 opacity-60 hover:opacity-100 transition-opacity cursor-default uppercase tracking-widest">Jal Board</span>
+          </div>
+        </div>
+      </section>
+
       <HowItWorks />
-      <LiveNeedsPreview />
       <SDGSection />
       <GovernmentSection />
 
@@ -79,10 +101,10 @@ export default async function HomePage() {
       <section className="py-24" style={{ background: 'linear-gradient(135deg, var(--saffron), #E85D04)' }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">
           <h2 className="text-4xl md:text-5xl font-bold font-mukta mb-6">
-            Report neighborhood issues, resolved in record time
+            Building Smarter, Faster Cities, Together.
           </h2>
           <p className="text-xl text-white/90 mb-10 max-w-2xl mx-auto">
-            Municipal government departments and local NGO taskforces instantly receive and resolve reports routed by AI. Transparent, fast, and completely accountable.
+            Instantly and autonomously resolve citizen grievances routed by AI. Transparent, accountable, and entirely authoritative.
           </p>
           <Link 
             href="/report" 
