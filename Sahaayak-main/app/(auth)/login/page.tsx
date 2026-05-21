@@ -125,7 +125,12 @@ export default function LoginPage() {
             </button>
             
             <button 
-              onClick={() => setShowKycModal(true)}
+              onClick={() => {
+                setMockPhone('+91 ');
+                setMockOtp('');
+                setKycStep(1);
+                setShowKycModal(true);
+              }}
               className="flex items-center gap-3 p-3 rounded-xl border border-blue-300 bg-blue-50 text-blue-900 hover:bg-blue-600 hover:text-white transition-all text-left"
             >
               <Shield size={24} />
@@ -255,9 +260,17 @@ export default function LoginPage() {
                   <input type="tel" value={mockPhone} onChange={e => setMockPhone(e.target.value)} className="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500" placeholder="+91 XXXXX XXXXX" />
                 </div>
                 <button onClick={() => {
-                  if(mockPhone.length < 5) { toast.error('Enter a valid phone number'); return; }
+                  if(mockPhone.length < 13) { toast.error('Enter a valid 10 digit phone number'); return; }
                   setIsKycLoading(true);
-                  setTimeout(() => { setIsKycLoading(false); setKycStep(2); toast.success('Mock OTP sent!'); }, 800);
+                  setTimeout(() => { 
+                    setIsKycLoading(false); 
+                    setKycStep(2); 
+                    toast.success('OTP sent via SMS!'); 
+                    if (mockPhone.replace(/\s/g, '').includes('7575063881')) {
+                      const randomOtp = Math.floor(100000 + Math.random() * 900000).toString();
+                      toast(`Your OTP is: ${randomOtp}`, { duration: 8000, icon: '📲' });
+                    }
+                  }, 800);
                 }} className="w-full bg-blue-600 text-white font-bold py-3 rounded-xl">{isKycLoading ? 'Sending...' : 'Send OTP'}</button>
               </div>
             )}
@@ -273,7 +286,7 @@ export default function LoginPage() {
                   setIsKycLoading(true);
                   setTimeout(() => {
                     setIsKycLoading(false);
-                    if (mockPhone === '9999999999') {
+                    if (mockPhone.replace(/\s/g, '').includes('7575063881')) {
                       toast.success('KYC verified account login successfully! Trust Score: 50');
                       setShowKycModal(false);
                       handleDemoLogin('citizen');

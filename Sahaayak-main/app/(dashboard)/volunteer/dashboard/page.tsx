@@ -20,7 +20,7 @@ export default function VolunteerDashboard() {
   const [stats, setStats] = useState({ hours: 42, tasks_completed: 18, rating: 4.8, streak: 5 });
   const statsLoading = false;
 
-  const [activeTask, setActiveTask] = useState<(Task & { need: Need }) | null>(null);
+  const [activeTasks, setActiveTasks] = useState<(Task & { need: Need })[]>([]);
   const [recommendedNeeds, setRecommendedNeeds] = useState<Need[]>([]);
   const [chats, setChats] = useState<any[]>([]);
   const [taskLoading, setTaskLoading] = useState(true);
@@ -35,23 +35,28 @@ export default function VolunteerDashboard() {
       tasksRef,
       where('volunteer_id', '==', user.id),
       where('status', 'in', ['accepted', 'matched', 'assigned']),
-      limit(1)
+      limit(10)
     );
 
     const unsubscribeTask = onSnapshot(q, async (snapshot) => {
       if (snapshot.empty) {
-        setActiveTask(null);
+        setActiveTasks([]);
         setTaskLoading(false);
         return;
       }
 
-      const taskData = snapshot.docs[0].data() as Task;
-      const taskId = snapshot.docs[0].id;
-      
-      const needDoc = await getDoc(doc(db, 'needs', taskData.need_id));
-      if (needDoc.exists()) {
-        setActiveTask({ ...taskData, id: taskId, need: { id: needDoc.id, ...needDoc.data() } as Need });
-      }
+      const tasksWithNeeds = await Promise.all(snapshot.docs.map(async (docSnapshot) => {
+        const taskData = docSnapshot.data() as Task;
+        const taskId = docSnapshot.id;
+        const needDoc = await getDoc(doc(db, 'needs', taskData.need_id));
+        if (needDoc.exists()) {
+          return { ...taskData, id: taskId, need: { id: needDoc.id, ...needDoc.data() } as Need };
+        }
+        return { ...taskData, id: taskId, need: null };
+      }));
+
+      // Filter out any where need was deleted or null
+      setActiveTasks(tasksWithNeeds.filter(t => t.need !== null) as (Task & { need: Need })[]);
       setTaskLoading(false);
     });
 
@@ -67,8 +72,8 @@ export default function VolunteerDashboard() {
       let allNeeds = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Need[];
       
       // 🛡️ CRITICAL FIX: Filter out any needs that are already assigned or currently active
-      // We also check local state to ensure immediate UI update
-      allNeeds = allNeeds.filter(n => n.id !== activeTask?.need_id && n.status === 'verified');
+      const activeNeedIds = activeTasks.map(t => t.need_id);
+      allNeeds = allNeeds.filter(n => !activeNeedIds.includes(n.id) && n.status === 'verified');
 
       // AI Matching Logic
       if (user?.skills && user.skills.length > 0) {
@@ -169,50 +174,75 @@ export default function VolunteerDashboard() {
             <h2 className="text-xl font-bold font-mukta">Current Assignment</h2>
           </div>
           
-          {activeTask ? (
-            <div className="card border-[var(--saffron)] shadow-md shadow-[var(--saffron-glow)]">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-bold px-2 py-1 bg-[var(--saffron)] text-white rounded">IN PROGRESS</span>
-                <span className="text-xs text-[var(--ink-muted)]">Assigned {timeAgo(activeTask.assigned_at || activeTask.created_at)}</span>
-              </div>
-              <h3 className="text-lg font-bold font-mukta mb-2">{activeTask.need.title}</h3>
-              <p className="text-[var(--ink-muted)] text-sm mb-6">{activeTask.need.description}</p>
-              
-              <div className="flex gap-3">
-                {activeTask.status === 'matched' ? (
-                  <button 
-                    onClick={async () => {
-                      try {
-                        await updateDoc(doc(db, 'tasks', activeTask.id), { status: 'accepted' });
-                        toast.success('Assignment accepted! On our way.');
-                      } catch (error: any) {
-                        toast.error('Failed to accept: ' + error.message);
-                      }
-                    }}
-                    className="btn-primary flex-1 justify-center bg-blue-600 hover:bg-blue-700"
-                  >
-                    Confirm AI Assignment
-                  </button>
-                ) : (
-                  <Link href={`/volunteer/tasks/${activeTask.id}`} className="btn-primary flex-1 justify-center">
-                    View Detail & Map
-                  </Link>
-                )}
-                <button 
-                  onClick={async () => {
-                    try {
-                      await updateDoc(doc(db, 'tasks', activeTask.id), { status: 'completed' });
-                      await updateDoc(doc(db, 'needs', activeTask.need.id), { status: 'completed' });
-                      toast.success('Task marked as completed! Well done.');
-                    } catch (error: any) {
-                      toast.error('Failed to update: ' + error.message);
-                    }
-                  }}
-                  className="btn-ghost flex-1"
-                >
-                  Mark as Completed
-                </button>
-              </div>
+          {activeTasks.length > 0 ? (
+            <div className="space-y-4">
+              {activeTasks.map(task => (
+                <div key={task.id} className="card border-[var(--saffron)] shadow-md shadow-[var(--saffron-glow)]">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-xs font-bold px-2 py-1 bg-[var(--saffron)] text-white rounded">
+                      {task.status === 'matched' ? 'PENDING MATCH' : 'IN PROGRESS'}
+                    </span>
+                    <span className="text-xs text-[var(--ink-muted)]">Assigned {timeAgo(task.assigned_at || task.created_at)}</span>
+                  </div>
+                  
+                  <div className="flex gap-4">
+                    {task.need.photo_urls?.[0] && (
+                      <img src={task.need.photo_urls[0]} alt="Report" className="w-24 h-24 object-cover rounded-xl border border-slate-200" />
+                    )}
+                    <div className="flex-1">
+                      <h3 className="text-lg font-bold font-mukta mb-1">{task.need.title}</h3>
+                      <p className="text-[var(--ink-muted)] text-sm mb-2">{task.need.description}</p>
+                      <div className="flex gap-2 text-xs font-medium text-slate-500 mb-4">
+                        <span className="px-2 py-1 bg-red-50 text-red-600 rounded">Severity: {task.need.severity_rating || task.need.urgency_score || 5}/10</span>
+                        <span className="px-2 py-1 bg-blue-50 text-blue-600 rounded">Reporter: {task.need.reported_by || 'Citizen'}</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex gap-3 mt-2">
+                    {task.status === 'matched' ? (
+                      <button 
+                        onClick={async () => {
+                          try {
+                            await updateDoc(doc(db, 'tasks', task.id), { status: 'accepted' });
+                            toast.success('Assignment accepted! On our way.');
+                          } catch (error: any) {
+                            toast.error('Failed to accept: ' + error.message);
+                          }
+                        }}
+                        className="btn-primary flex-1 justify-center bg-blue-600 hover:bg-blue-700"
+                      >
+                        Confirm AI Assignment
+                      </button>
+                    ) : (
+                      <Link href={`/volunteer/tasks/${task.id}`} className="btn-primary flex-1 justify-center">
+                        View Detail & Map
+                      </Link>
+                    )}
+                    <button 
+                      onClick={async () => {
+                        try {
+                          toast.loading('Marking as completed...', { id: 'complete-task' });
+                          const res = await fetch('/api/tasks/complete', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ taskId: task.id, needId: task.need.id })
+                          });
+                          
+                          if (!res.ok) throw new Error('Failed to complete task');
+                          
+                          toast.success('Task marked as completed! Points awarded to citizen.', { id: 'complete-task' });
+                        } catch (error: any) {
+                          toast.error('Failed to update: ' + error.message, { id: 'complete-task' });
+                        }
+                      }}
+                      className="btn-ghost flex-1"
+                    >
+                      Mark as Completed
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
             <div className="card bg-[var(--surface-2)] border-dashed border-2 flex flex-col items-center justify-center py-12 text-center">

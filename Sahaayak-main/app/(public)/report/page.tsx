@@ -40,6 +40,16 @@ const compressImage = (file: File, maxWidth: number, quality: number): Promise<s
   });
 };
 
+const fetchAddress = async (lat: number, lng: number): Promise<string> => {
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
+    const data = await res.json();
+    return data.display_name || "Unknown Location";
+  } catch (e) {
+    return `Coordinates: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+  }
+};
+
 export default function ReportPage() {
   const { user } = useAuthStore();
   const [step, setStep] = useState(1);
@@ -147,12 +157,11 @@ export default function ReportPage() {
         setStep(3);
         // Auto detect location
         if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition((pos) => {
-            setLocation({
-              lat: pos.coords.latitude,
-              lng: pos.coords.longitude,
-              address: "Auto-detected location"
-            });
+          navigator.geolocation.getCurrentPosition(async (pos) => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const address = await fetchAddress(lat, lng);
+            setLocation({ lat, lng, address });
           });
         }
       }
@@ -166,6 +175,15 @@ export default function ReportPage() {
   const handleSubmit = async () => {
     if (!location) {
       toast.error("Please set a location");
+      return;
+    }
+
+    // TODO: In Phase 2, this bounding box will be fetched dynamically from the Jury Control Panel Firebase config
+    const allowedRegion = { latMin: 28.40, latMax: 28.88, lngMin: 76.83, lngMax: 77.34 };
+    const isInsideRegion = location.lat >= allowedRegion.latMin && location.lat <= allowedRegion.latMax && location.lng >= allowedRegion.lngMin && location.lng <= allowedRegion.lngMax;
+    
+    if (!isInsideRegion) {
+      toast.error("Submissions are currently restricted to the Delhi NCR region.");
       return;
     }
 
@@ -225,10 +243,10 @@ export default function ReportPage() {
         {/* Steps Tracker */}
         <div className="flex justify-between items-center mb-8 px-4 relative">
           <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-200 -z-10" />
-          <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-blue-600 -z-10 transition-all duration-500" style={{ width: \`\${(step - 1) * 33}%\` }} />
+          <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-blue-600 -z-10 transition-all duration-500" style={{ width: `${(step - 1) * 33}%` }} />
           
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className={\`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 \${step >= i ? 'bg-blue-600 text-white shadow-md shadow-blue-200' : 'bg-slate-100 text-slate-400 border-2 border-white'}\`}>
+            <div key={i} className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 ${step >= i ? 'bg-blue-600 text-white shadow-md shadow-blue-200' : 'bg-slate-100 text-slate-400 border-2 border-white'}`}>
               {step > i ? <Check size={14} /> : i}
             </div>
           ))}
@@ -251,7 +269,7 @@ export default function ReportPage() {
                 
                 <div className="relative">
                   <input type="file" accept="image/*" capture="environment" onChange={handleImageUpload} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" disabled={isUploading} />
-                  <button className={\`w-full py-4 rounded-2xl font-bold text-white transition-all shadow-sm flex items-center justify-center gap-2 \${isUploading ? 'bg-slate-400' : 'bg-blue-600 hover:bg-blue-700 hover:shadow-md hover:-translate-y-0.5'}\`}>
+                  <button className={`w-full py-4 rounded-2xl font-bold text-white transition-all shadow-sm flex items-center justify-center gap-2 ${isUploading ? 'bg-slate-400' : 'bg-blue-600 hover:bg-blue-700 hover:shadow-md hover:-translate-y-0.5'}`}>
                     {isUploading ? (
                       <><span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> AI Analyzing Image...</>
                     ) : (
@@ -285,7 +303,7 @@ export default function ReportPage() {
                   />
                   <button 
                     onClick={toggleListening}
-                    className={\`absolute bottom-4 right-4 p-3 rounded-xl flex items-center gap-2 shadow-sm transition-all \${isListening ? 'bg-red-500 text-white animate-pulse' : 'bg-white text-slate-600 hover:bg-slate-100'}\`}
+                    className={`absolute bottom-4 right-4 p-3 rounded-xl flex items-center gap-2 shadow-sm transition-all ${isListening ? 'bg-red-500 text-white animate-pulse' : 'bg-white text-slate-600 hover:bg-slate-100'}`}
                   >
                     {isListening ? <MicOff size={18} /> : <Mic size={18} />}
                   </button>
@@ -324,8 +342,13 @@ export default function ReportPage() {
 
                 <div className="rounded-2xl overflow-hidden border border-slate-200 mb-6 relative z-0">
                   <LocationPicker
-                    initialPosition={location ? [location.lat, location.lng] : undefined}
-                    onLocationSelect={(lat, lng, address) => setLocation({ lat, lng, address: address || '' })}
+                    lat={location?.lat || 28.6139}
+                    lng={location?.lng || 77.2090}
+                    onChange={async (lat, lng) => {
+                      setLocation({ lat, lng, address: "Fetching address..." });
+                      const addr = await fetchAddress(lat, lng);
+                      setLocation({ lat, lng, address: addr });
+                    }}
                   />
                 </div>
 

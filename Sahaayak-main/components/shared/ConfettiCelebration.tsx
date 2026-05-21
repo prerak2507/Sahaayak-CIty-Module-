@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import confetti from 'canvas-confetti';
 
 interface ConfettiCelebrationProps {
@@ -8,7 +8,21 @@ interface ConfettiCelebrationProps {
   message?: string;
 }
 
-export function ConfettiCelebration({ onComplete, message = "You helped make a difference today!" }: ConfettiCelebrationProps) {
+const MOTIVATIONAL_QUOTES = [
+  "You helped make a difference today!",
+  "A cleaner city starts with you!",
+  "Your civic duty is much appreciated!",
+  "Every report brings us closer to a better tomorrow.",
+  "Thank you for being an active citizen!",
+  "Small actions lead to massive changes!"
+];
+
+export function ConfettiCelebration({ onComplete }: ConfettiCelebrationProps) {
+  const [quote, setQuote] = useState("You helped make a difference today!");
+
+  useEffect(() => {
+    setQuote(MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)]);
+  }, []);
   useEffect(() => {
     const duration = 2.5 * 1000;
     const animationEnd = Date.now() + duration;
@@ -47,7 +61,7 @@ export function ConfettiCelebration({ onComplete, message = "You helped make a d
           🎉
         </div>
         <h2 className="text-2xl font-bold mb-2 text-[var(--ink)]" style={{ fontFamily: 'var(--font-mukta)' }}>Awesome Job!</h2>
-        <p className="text-[var(--ink-muted)] mb-6">{message}</p>
+        <p className="text-[var(--ink-muted)] mb-6">{quote}</p>
         <button 
           onClick={onComplete}
           className="btn-primary w-full justify-center"

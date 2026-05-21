@@ -16,19 +16,56 @@ import {
 import { useAuthStore } from '@/stores/authStore';
 import Link from 'next/link';
 
+import { useState, useEffect } from 'react';
+import { db } from '@/lib/firebase/config';
+import { collection, query, where, orderBy, limit, onSnapshot, doc } from 'firebase/firestore';
+
 export default function CitizenDashboard() {
   const { user } = useAuthStore();
+  const [stats, setStats] = useState({ issuesReported: 0, resolved: 0, trustScore: 0, rank: 'Bronze Contributor (New)' });
+  const [recentIssues, setRecentIssues] = useState<any[]>([]);
 
-  const stats = {
-    issuesReported: 1,
-    resolved: 0,
-    trustScore: 50,
-    rank: 'Bronze Contributor (New)'
-  };
+  useEffect(() => {
+    if (!user?.id) return;
 
-  const recentIssues = [
-    { id: 'REP-101', title: 'Severe Water Logging', date: 'Today', status: 'Pending Verification', points: 'Pending' }
-  ];
+    // 1. Fetch Live User Gamification Stats
+    const unsubUser = onSnapshot(doc(db, 'users', user.id), (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        const score = data.trust_score || 0;
+        let rank = 'Bronze Contributor';
+        if (score > 500) rank = 'Gold Contributor';
+        else if (score > 200) rank = 'Silver Contributor';
+        
+        if (data.badges?.includes('Civic Guardian')) {
+          rank = 'Civic Guardian 🛡️';
+        }
+
+        setStats(prev => ({ ...prev, trustScore: score, rank }));
+      }
+    });
+
+    // 2. Fetch Recent Reports
+    const q = query(
+      collection(db, 'needs'),
+      where('reported_by', '==', user.id),
+      orderBy('created_at', 'desc'),
+      limit(5)
+    );
+
+    const unsubNeeds = onSnapshot(q, (snapshot) => {
+      const issues = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setRecentIssues(issues);
+      
+      const resolved = issues.filter(i => i.status === 'completed').length;
+      setStats(prev => ({ ...prev, issuesReported: issues.length, resolved }));
+    });
+
+    return () => {
+      unsubUser();
+      unsubNeeds();
+    };
+  }, [user?.id]);
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-500">
@@ -93,35 +130,31 @@ export default function CitizenDashboard() {
                 <div key={issue.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-blue-200 transition-colors cursor-pointer group">
                   <div className="flex items-center gap-4">
                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${
-                      issue.status === 'Resolved' ? 'bg-emerald-50 border-emerald-100 text-emerald-600' :
-                      issue.status === 'In Progress' ? 'bg-amber-50 border-amber-100 text-amber-600' :
+                      issue.status === 'completed' ? 'bg-emerald-50 border-emerald-100 text-emerald-600' :
+                      issue.status === 'in_progress' || issue.status === 'assigned' ? 'bg-amber-50 border-amber-100 text-amber-600' :
                       'bg-blue-50 border-blue-100 text-blue-600'
                     }`}>
-                      {issue.status === 'Resolved' ? <CheckCircle2 size={18} /> : <Clock size={18} />}
+                      {issue.status === 'completed' ? <CheckCircle2 size={18} /> : <Clock size={18} />}
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-slate-800 group-hover:text-blue-600 transition-colors">{issue.title}</h4>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] font-mono text-slate-400">{issue.id}</span>
-                        <span className="text-[10px] text-slate-400">•</span>
-                        <span className="text-[10px] font-bold text-slate-500">{issue.date}</span>
-                      </div>
+                      <h4 className="font-bold text-slate-800 font-mukta text-sm mb-0.5 group-hover:text-blue-600 transition-colors">{issue.title}</h4>
+                      <p className="text-[10px] font-semibold text-slate-400">
+                        {issue.created_at ? new Date(issue.created_at).toLocaleDateString() : 'Today'} • <span className={
+                          issue.status === 'completed' ? 'text-emerald-500' :
+                          issue.status === 'in_progress' || issue.status === 'assigned' ? 'text-amber-500' :
+                          'text-blue-500'
+                        }>{issue.status.replace('_', ' ').toUpperCase()}</span>
+                      </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md border ${
-                      issue.status === 'Resolved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                      issue.status === 'In Progress' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                      'bg-blue-50 text-blue-700 border-blue-200'
-                    }`}>
-                      {issue.status}
-                    </span>
-                    <div className="mt-1.5">
-                      <span className="text-[10px] font-bold text-slate-400">{issue.points} XP</span>
-                    </div>
+                    <p className="text-xs font-black text-slate-800">{issue.status === 'completed' ? `+${(issue.severity_rating || 5) * 15} PTS` : 'Pending'}</p>
                   </div>
                 </div>
               ))}
+              {recentIssues.length === 0 && (
+                <div className="p-4 text-center text-slate-500 text-sm">No reports yet. Start reporting to earn points!</div>
+              )}
             </div>
           </div>
           
