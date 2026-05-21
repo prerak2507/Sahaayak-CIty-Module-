@@ -54,7 +54,7 @@ export default function CitizenDashboard() {
     );
 
     const unsubNeeds = onSnapshot(q, (snapshot) => {
-      const issues = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const issues = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as any));
       setRecentIssues(issues);
       
       const resolved = issues.filter(i => i.status === 'completed').length;
