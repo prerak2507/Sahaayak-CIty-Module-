@@ -85,7 +85,7 @@ export default function CriticalAlertsPage() {
     loading: boolean;
   } | null>(null);
 
-
+  const [aiReport, setAiReport] = useState<string | null>(null);
 
   // Fetch real-time Open-Meteo weather when incident selection shifts
   useEffect(() => {
