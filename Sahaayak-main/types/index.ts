@@ -155,6 +155,7 @@ export interface Need {
   city: string;
   state: string;
   urgency_score: number;
+  upvotes?: number;
   severity_rating: number;
   population_count: number;
   is_time_sensitive: boolean;
