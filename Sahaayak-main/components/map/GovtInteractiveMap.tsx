@@ -5,6 +5,7 @@ import { MapContainer, TileLayer, Polygon, Circle, Polyline, Marker, Tooltip, us
 import L from 'leaflet';
 import { Activity, Shield } from 'lucide-react';
 import toast from 'react-hot-toast';
+import 'leaflet/dist/leaflet.css';
 
 // 🗺️ Geographical Path Vectors for Delhi
 const rmcBoundaryPoints: [number, number][] = [
@@ -175,13 +176,16 @@ export default function GovtInteractiveMap({
       <MapContainer
         center={[28.6139, 77.2090]}
         zoom={12}
-        zoomControl={false}
+        zoomControl={true}
         className="w-full h-full z-0 bg-slate-950"
       >
-        {/* Sleek Dark CartoDB Tiles */}
+        {/* Esri World Imagery Satellite Base Layer */}
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          attribution='&copy; <a href="https://www.esri.com/">Esri</a>, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EAW, and the GIS User Community'
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+          keepBuffer={10}
+          updateWhenZooming={false}
+          updateWhenIdle={true}
         />
 
         {/* Center the map if an incident is selected */}

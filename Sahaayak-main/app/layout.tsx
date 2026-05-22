@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Providers } from './providers';
 import { SuperAdminListener } from '@/components/shared/SuperAdminListener';
+import { GlobalCitySync } from '@/components/shared/GlobalCitySync';
 
 
 export const metadata: Metadata = {
@@ -32,6 +33,7 @@ export default function RootLayout({
         <Providers>
           {children}
           <SuperAdminListener />
+          <GlobalCitySync />
         </Providers>
       </body>
     </html>

@@ -1,53 +1,139 @@
 'use client';
-import React from 'react';
-import { AreaChart, BarChart4, TrendingUp, TrendingDown, Target, Clock, Zap } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { TrendingUp, Target, Clock, Zap, BarChart4, PieChart } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useGovtStore } from '@/stores/govtStore';
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer,
+  LineChart, Line, AreaChart, Area
+} from 'recharts';
 
 export default function Page() {
+  const { cityWards } = useGovtStore();
+
+  // Aggregate ward data for charts
+  const chartData = useMemo(() => {
+    const wards = cityWards['Delhi'] || [];
+    return wards.map(w => ({
+      name: w.name,
+      SLA_Compliance: w.sla,
+      Open_Issues: w.open,
+      Critical_Issues: w.red,
+      Resolved_Issues: w.green
+    }));
+  }, [cityWards]);
+
+  const globalStats = useMemo(() => {
+    const wards = cityWards['Delhi'] || [];
+    const totalOpen = wards.reduce((sum, w) => sum + w.open, 0);
+    const avgSla = wards.reduce((sum, w) => sum + w.sla, 0) / (wards.length || 1);
+    const totalCritical = wards.reduce((sum, w) => sum + w.red, 0);
+    
+    return {
+      totalOpen,
+      avgSla: Math.round(avgSla),
+      totalCritical
+    };
+  }, [cityWards]);
+
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-8 fade-in min-h-screen">
-      <div className="flex justify-between items-center">
-        <div><h1 className="text-3xl font-bold font-mukta text-[var(--ink)]">District Benchmarks</h1><p className="text-[var(--ink-muted)]">Official fulfillment velocity and resource gap analysis.</p></div>
-        <button onClick={() => toast.success('Recalculating district growth index...')} className="btn-primary flex items-center gap-2"><AreaChart size={18} /> Performance Audit</button>
+    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500 min-h-[calc(100vh-80px)]">
+      
+      {/* Header */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+        <div>
+          <span className="text-[9px] font-mono text-indigo-600 font-extrabold uppercase tracking-widest flex items-center gap-1 mb-1">
+            <BarChart4 size={12} className="text-indigo-600" /> Executive Analytics Engine
+          </span>
+          <h1 className="text-3xl font-black font-mukta text-slate-800 tracking-tight">District Benchmarks</h1>
+          <p className="text-slate-500 text-xs mt-1">Real-time data visualization driven by live ward metrics.</p>
+        </div>
+        <button 
+          onClick={() => toast.success('Recalculating district growth index...')} 
+          className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-2 transition-all shadow-md shadow-indigo-600/20 active:scale-95"
+        >
+          <TrendingUp size={14} /> Run Performance Audit
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-         <div className="card md:col-span-2 p-8 h-[400px] flex flex-col bg-white">
-            <div className="flex justify-between items-center mb-8">
-               <h3 className="font-bold flex items-center gap-2"><TrendingUp size={20} className="text-blue-600" /> Response Velocity Audit</h3>
-               <select className="input w-36 py-1 h-auto text-xs"><option>Last Quarter</option><option>Last Year</option></select>
-            </div>
-            <div className="flex-1 w-full bg-[var(--surface-2)] rounded-3xl relative overflow-hidden flex items-end p-4">
-                {[20, 30, 45, 10, 60, 40, 85, 30, 90].map((h, i) => (
-                   <div key={i} className="flex-1 px-1 group relative">
-                      <div className="w-full bg-blue-600 opacity-20 group-hover:opacity-60 transition-all rounded-t-lg" style={{ height: `${h}%` }} />
-                      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-8 bg-blue-900 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">Idx: {h}</div>
-                   </div>
-                ))}
-            </div>
-         </div>
-
-         <div className="card p-8 bg-blue-900 text-white flex flex-col justify-center items-center text-center border-none shadow-2xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500 opacity-20 rotate-45 rounded-full translate-x-16 -translate-y-16" />
-            <div className="w-16 h-16 bg-white/10 rounded-3xl flex items-center justify-center mb-6"><Target size={32} /></div>
-            <h3 className="text-2xl font-bold font-mukta mb-2">District Goal Meta</h3>
-            <p className="text-xs text-blue-200 mb-8 px-4 font-medium opacity-80">Currently at 92% of the mandatory resource allocation target for the current session.</p>
-            <div className="w-full h-1 bg-blue-800 rounded-full mb-2"><div className="h-full bg-yellow-400 w-[92%]" /></div>
-            <p className="text-[10px] font-bold text-yellow-400 uppercase tracking-widest">Progress: 92%</p>
-         </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* KPI Ribbons */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
          {[
-           { l: 'Fulfillment Delta', v: '+12%', i: <TrendingUp size={24} />, c: 'text-green-500' },
-           { l: 'Avg Latency', v: '14.2m', i: <Clock size={24} />, c: 'text-orange-500' },
-           { l: 'Energy Spent', v: '4.2 GW', i: <Zap size={24} />, c: 'text-blue-500' },
+           { l: 'Total Open Issues', v: globalStats.totalOpen, i: <Clock size={24} />, c: 'text-amber-500 bg-amber-50 border-amber-100' },
+           { l: 'Critical Red Alerts', v: globalStats.totalCritical, i: <Zap size={24} />, c: 'text-red-500 bg-red-50 border-red-100' },
+           { l: 'Avg SLA Compliance', v: `${globalStats.avgSla}%`, i: <Target size={24} />, c: 'text-emerald-500 bg-emerald-50 border-emerald-100' },
+           { l: 'Resolution Velocity', v: '+12.4%', i: <TrendingUp size={24} />, c: 'text-blue-500 bg-blue-50 border-blue-100' },
          ].map((s, i) => (
-            <div key={i} className="card p-6 flex items-center gap-4">
-               <div className={`w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center ${s.c}`}>{s.i}</div>
-               <div><p className="text-2xl font-bold text-[var(--ink)]">{s.v}</p><p className="text-[10px] font-bold text-gray-600 uppercase tracking-widest">{s.l}</p></div>
+            <div key={i} className="bg-white p-6 rounded-3xl border border-slate-100 flex items-center gap-5 shadow-sm hover:shadow-md transition-all">
+               <div className={`w-14 h-14 rounded-2xl flex items-center justify-center border ${s.c}`}>
+                 {s.i}
+               </div>
+               <div>
+                 <p className="text-3xl font-black text-slate-800 tracking-tight leading-none">{s.v}</p>
+                 <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-2">{s.l}</p>
+               </div>
             </div>
          ))}
+      </div>
+
+      {/* Charts Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+         
+         {/* Chart 1: SLA Compliance by Ward */}
+         <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col h-[400px]">
+            <div className="flex justify-between items-center mb-6">
+               <h3 className="font-extrabold text-slate-700 text-sm flex items-center gap-2 uppercase tracking-wider">
+                 <Target size={16} className="text-indigo-500" /> SLA Compliance by Ward
+               </h3>
+            </div>
+            <div className="flex-1 w-full min-h-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} domain={[0, 100]} />
+                  <RechartsTooltip 
+                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                    cursor={{ fill: '#f8fafc' }}
+                  />
+                  <Bar dataKey="SLA_Compliance" fill="#4f46e5" radius={[6, 6, 0, 0]} maxBarSize={50} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+         </div>
+
+         {/* Chart 2: Incident Volume Spread */}
+         <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col h-[400px]">
+            <div className="flex justify-between items-center mb-6">
+               <h3 className="font-extrabold text-slate-700 text-sm flex items-center gap-2 uppercase tracking-wider">
+                 <PieChart size={16} className="text-rose-500" /> Incident Volume Spread
+               </h3>
+            </div>
+            <div className="flex-1 w-full min-h-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="colorOpen" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="#f43f5e" stopOpacity={0}/>
+                    </linearGradient>
+                    <linearGradient id="colorResolved" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} />
+                  <RechartsTooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />
+                  <Area type="monotone" dataKey="Open_Issues" stroke="#f43f5e" strokeWidth={3} fillOpacity={1} fill="url(#colorOpen)" />
+                  <Area type="monotone" dataKey="Resolved_Issues" stroke="#10b981" strokeWidth={3} fillOpacity={1} fill="url(#colorResolved)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+         </div>
+
       </div>
     </div>
   );

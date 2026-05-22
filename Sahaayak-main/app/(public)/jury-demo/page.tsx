@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
-import { collection, query, orderBy, onSnapshot, where, doc } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot, where, doc, updateDoc } from 'firebase/firestore';
 
 interface ChatMessage {
   id: string;
@@ -51,33 +51,39 @@ export default function StandaloneJuryPage() {
   const SCENARIOS = [
     {
       id: 'waterlogging',
-      title: "Minto Bridge Underpass Waterlogging",
-      department: "Drainage (Primary) & PWD (Secondary)",
+      title: activeGeofenceSector === 'rajkot' ? "Massive Potholes & Waterlogging on Mavdi" : "Two-Wheelers Skidding at Minto Bridge",
+      department: activeGeofenceSector === 'rajkot' ? "RMC Drainage & Roads" : "Drainage & PWD",
       color: "from-blue-600/30 to-sky-600/10 border-blue-500/40 hover:border-blue-400/80",
       icon: "🌧️",
-      description: "Simulates monsoon stormwater blockages flooding the low-lying underpass. Dispatches PWD road inspections and sewerage jetting pumps in real time.",
-      coords: "28.6329° N, 77.2238° E",
-      assignedWorker: "Sohan Prasad (Sewer Lead)"
+      description: activeGeofenceSector === 'rajkot' 
+        ? "Simulates severe waterlogging hiding deep potholes after heavy rains. Two-wheelers are falling, and traffic is completely jammed near Mavdi bypass."
+        : "Simulates sudden monsoon downpours flooding the underpass. Commuters are stuck, and bikes are skidding on hidden potholes under the murky water.",
+      coords: activeGeofenceSector === 'rajkot' ? "22.2612° N, 70.7811° E" : "28.6329° N, 77.2238° E",
+      assignedWorker: activeGeofenceSector === 'rajkot' ? "Ritesh Vala (Drainage)" : "Sohan Prasad (Sewer Lead)"
     },
     {
       id: 'aqi',
-      title: "Anand Vihar ISBT Severe AQI Spike",
-      department: "Sanitation (Primary) & PWD (Secondary)",
+      title: activeGeofenceSector === 'rajkot' ? "Stray Cattle & Dust Storm on Kalavad Rd" : "Choking Smog & Dust at Anand Vihar",
+      department: activeGeofenceSector === 'rajkot' ? "RMC Solid Waste & Roads" : "Sanitation & PWD",
       color: "from-amber-600/30 to-yellow-600/10 border-amber-500/40 hover:border-amber-400/80",
       icon: "🌫️",
-      description: "Simulates a massive spike in air pollutants breaching 'Severe+' index (488+). Dispatches high-pressure dust suppressors & anti-smog mist sprayers.",
-      coords: "28.6468° N, 77.3160° E",
-      assignedWorker: "Ramesh Koli (Sanitation Inspector)"
+      description: activeGeofenceSector === 'rajkot'
+        ? "Simulates extreme traffic gridlock due to stray cattle sitting on the main Kalavad road, combined with thick road dust causing breathing issues for pedestrians."
+        : "Simulates an unbearable spike in pollution and road dust. People at the bus stand are coughing, eyes are burning, and visibility is almost zero.",
+      coords: activeGeofenceSector === 'rajkot' ? "22.2904° N, 70.7749° E" : "28.6468° N, 77.3160° E",
+      assignedWorker: activeGeofenceSector === 'rajkot' ? "Mukesh Chudasama (SWM)" : "Ramesh Koli (Sanitation)"
     },
     {
       id: 'frothing',
-      title: "Yamuna Frothing / Toxic Discharge",
-      department: "Water Works (Primary) & Drainage (Secondary)",
+      title: activeGeofenceSector === 'rajkot' ? "Irregular Water Cut & Pipeline Burst" : "Toxic Foam Floating on Yamuna",
+      department: activeGeofenceSector === 'rajkot' ? "RMC Water & Drainage" : "Water Works & Drainage",
       color: "from-teal-600/30 to-cyan-600/10 border-teal-500/40 hover:border-teal-400/80",
       icon: "🧪",
-      description: "Simulates untreated surfactant frothing near Kalindi Kunj Barrage, triggering immediate raw water intake quality filters and sewage diversion valves.",
-      coords: "28.5462° N, 77.3160° E",
-      assignedWorker: "Tushar Trivedi (Pipeline Assistant)"
+      description: activeGeofenceSector === 'rajkot'
+        ? "Simulates a massive drinking water pipeline burst near Aji Dam, causing sudden water cuts for thousands of households and flooding the local streets."
+        : "Simulates thick, foul-smelling chemical foam covering the river. It's threatening the city's drinking water supply and causing severe skin irritation to locals.",
+      coords: activeGeofenceSector === 'rajkot' ? "22.2610° N, 70.8242° E" : "28.5462° N, 77.3160° E",
+      assignedWorker: activeGeofenceSector === 'rajkot' ? "Bharat Makwana (Water)" : "Tushar Trivedi (Water)"
     }
   ];
 
@@ -147,7 +153,7 @@ export default function StandaloneJuryPage() {
       const res = await fetch('/api/govt/jury-demo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scenario: scenarioId })
+        body: JSON.stringify({ scenario: scenarioId, activeCity: activeGeofenceSector })
       });
       const data = await res.json();
       
@@ -157,6 +163,23 @@ export default function StandaloneJuryPage() {
       
       setRawJsonResponse(JSON.stringify(data.incident, null, 2));
       toast.success(`Coordinates Locked on Delhi ${data.incident.landmark}!`, { id: toastId, icon: '📍' });
+
+      // Staggered 8-second visual auto-progression for the demonstration
+      if (data.documentId) {
+        setTimeout(async () => {
+          try {
+            await updateDoc(doc(db, 'needs', data.documentId), { status: 'verified' });
+            toast('AI validated incident and mapped context', { icon: '🤖' });
+          } catch (e) { }
+        }, 4000);
+
+        setTimeout(async () => {
+          try {
+            await updateDoc(doc(db, 'needs', data.documentId), { status: 'in_progress' });
+            toast.success('AI autonomously dispatched the best field engineer!', { icon: '⚡' });
+          } catch (e) { }
+        }, 8000);
+      }
     } catch (err: any) {
       console.error(err);
       toast.error(err.message || "Simulation trigger failed.", { id: toastId });
@@ -194,7 +217,7 @@ export default function StandaloneJuryPage() {
       const res = await fetch('/api/govt/jury-demo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, scenario })
+        body: JSON.stringify({ action, scenario, activeCity: activeGeofenceSector })
       });
       const data = await res.json();
 
@@ -405,7 +428,7 @@ export default function StandaloneJuryPage() {
                   className="w-full bg-slate-900 border border-slate-850 hover:border-slate-700 text-xs text-slate-200 py-1.5 px-2.5 rounded-lg outline-none cursor-pointer focus:ring-1 focus:ring-emerald-500/30"
                 >
                   <option value="delhi">Delhi NCR (Turf.js Polygon)</option>
-                  <option value="mumbai">Mumbai Zonal (Strict Bounding Box)</option>
+                  <option value="rajkot">Rajkot Saurashtra (Strict Bounding Box)</option>
                   <option value="disabled">Global Bypass (Developer Mode)</option>
                 </select>
               </div>
@@ -418,7 +441,7 @@ export default function StandaloneJuryPage() {
                 className="p-3 bg-slate-950/60 border border-slate-850 hover:border-emerald-500/30 hover:bg-emerald-950/5 text-left rounded-xl transition-all space-y-1 group disabled:opacity-50 cursor-pointer active:scale-[0.99]"
               >
                 <h3 className="font-extrabold text-xs text-white group-hover:text-emerald-400 transition-all">
-                  Spoof Citizen Location: {activeGeofenceSector === 'mumbai' ? 'Inside Mumbai (Gateway)' : activeGeofenceSector === 'disabled' ? 'Inside Bounds (Delhi)' : 'Inside Delhi (Minto Bridge)'}
+                  Spoof Citizen Location: {activeGeofenceSector === 'rajkot' ? 'Inside Rajkot (Kalavad Rd)' : activeGeofenceSector === 'disabled' ? 'Inside Bounds (Delhi)' : 'Inside Delhi (Minto Bridge)'}
                 </h3>
                 <p className="text-[9px] text-slate-400 leading-normal">
                   Mocks coordinates inside active sector, passes geofence check, resolves address via OSM Nominatim API, and registers success to telemetry.
@@ -434,7 +457,7 @@ export default function StandaloneJuryPage() {
                 className="p-3 bg-slate-950/60 border border-slate-850 hover:border-red-500/30 hover:bg-red-950/5 text-left rounded-xl transition-all space-y-1 group disabled:opacity-50 cursor-pointer active:scale-[0.99]"
               >
                 <h3 className="font-extrabold text-xs text-white group-hover:text-red-400 transition-all">
-                  Spoof Citizen Location: {activeGeofenceSector === 'mumbai' ? 'Outside Mumbai (Pune)' : activeGeofenceSector === 'disabled' ? 'Outside Bounds (Gurugram Bypass)' : 'Outside Delhi (Gurugram)'}
+                  Spoof Citizen Location: {activeGeofenceSector === 'rajkot' ? 'Outside Rajkot (Ahmedabad)' : activeGeofenceSector === 'disabled' ? 'Outside Bounds (Gurugram Bypass)' : 'Outside Delhi (Gurugram)'}
                 </h3>
                 <p className="text-[9px] text-slate-400 leading-normal">
                   Mocks coordinates outside active boundary, triggers geofence block, prevents dispatch queueing, and logs warning to telemetry.

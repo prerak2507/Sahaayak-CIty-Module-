@@ -4,7 +4,8 @@ import { db } from '@/lib/firebase/config';
 import { collection, query, onSnapshot, doc, updateDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { AlertCircle, Clock, CheckCircle2, UserPlus, MoreVertical, X, Check, Trash2, Building2, Sliders, RefreshCw, Send, Sparkles, Filter } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { DEPARTMENTS } from '@/lib/data/govt-data';
+import { ALL_DEPARTMENTS, ALL_DEPARTMENT_EMPLOYEES } from '@/lib/data/govt-data';
+import { useGovtStore } from '@/stores/govtStore';
 
 type Column = 'reported' | 'verified' | 'in_progress' | 'completed';
 
@@ -21,6 +22,10 @@ export default function GovernmentTasks() {
   const [volunteers, setVolunteers] = useState<any[]>([]);
   const [selectedNeedForAssign, setSelectedNeedForAssign] = useState<any | null>(null);
   const [draggedNeed, setDraggedNeed] = useState<any | null>(null);
+  
+  const { activeCity } = useGovtStore();
+  const DEPARTMENTS = ALL_DEPARTMENTS[activeCity] || ALL_DEPARTMENTS['delhi'];
+  const DEPARTMENT_EMPLOYEES = ALL_DEPARTMENT_EMPLOYEES[activeCity] || ALL_DEPARTMENT_EMPLOYEES['delhi'];
   
   // MCD compliance audit logger
   const [auditLogs, setAuditLogs] = useState<Array<{ time: string; text: string }>>([]);
@@ -46,16 +51,16 @@ export default function GovernmentTasks() {
     const unsubscribe = onSnapshot(q, (snapshot) => {
       if (snapshot.empty) {
         setLocalNeeds([
-          { id: 'kn-1', title: '50 Water bottles needed', category: 'water_sanitation', urgency_score: 8.2, status: 'reported', city: 'Delhi', assignment_type: 'ngo', assigned_ngo_name: 'Red Cross Delhi' },
-          { id: 'kn-2', title: 'O+ Blood required at Civil', category: 'medical', urgency_score: 9.5, status: 'verified', city: 'Delhi', assignment_type: 'ngo', assigned_ngo_name: 'Red Cross Delhi' },
-          { id: 'kn-3', title: 'Food distribution drive', category: 'food', urgency_score: 7.1, status: 'in_progress', city: 'Delhi', assignment_type: 'ngo', assigned_ngo_name: 'Asha Relief Foundation' },
-          { id: 'kn-4', title: 'Severe drainage leak on Mavdi', category: 'drainage', urgency_score: 8.8, status: 'in_progress', city: 'Delhi', assignment_type: 'government', assigned_department: 'drainage', assigned_worker_name: 'Sohan Prasad' },
-          { id: 'kn-5', title: 'High voltage spark at Kalavad', category: 'electricity', urgency_score: 9.2, status: 'verified', city: 'Delhi', assignment_type: 'government', assigned_department: 'electricity', assigned_worker_name: 'Vijay Parmar' }
+          { id: 'kn-1', title: '50 Water bottles needed', category: 'water_sanitation', urgency_score: 8.2, status: 'reported', city: activeCity === 'rajkot' ? 'Rajkot' : 'Delhi', assignment_type: 'ngo', assigned_ngo_name: 'Red Cross' },
+          { id: 'kn-2', title: 'O+ Blood required', category: 'medical', urgency_score: 9.5, status: 'verified', city: activeCity === 'rajkot' ? 'Rajkot' : 'Delhi', assignment_type: 'ngo', assigned_ngo_name: 'Red Cross' },
+          { id: 'kn-3', title: 'Food distribution drive', category: 'food', urgency_score: 7.1, status: 'in_progress', city: activeCity === 'rajkot' ? 'Rajkot' : 'Delhi', assignment_type: 'ngo', assigned_ngo_name: 'Asha Relief Foundation' },
+          { id: 'kn-4', title: activeCity === 'rajkot' ? 'Severe drainage leak on Mavdi' : 'Severe drainage leak in ITO', category: 'drainage', urgency_score: 8.8, status: 'in_progress', city: activeCity === 'rajkot' ? 'Rajkot' : 'Delhi', assignment_type: 'government', assigned_department: 'drainage', assigned_worker_name: activeCity === 'rajkot' ? 'Ritesh Vala' : 'Sohan Prasad' },
+          { id: 'kn-5', title: activeCity === 'rajkot' ? 'High voltage spark at Kalavad' : 'High voltage spark in CP', category: 'electricity', urgency_score: 9.2, status: 'verified', city: activeCity === 'rajkot' ? 'Rajkot' : 'Delhi', assignment_type: 'government', assigned_department: 'electricity', assigned_worker_name: activeCity === 'rajkot' ? 'Arvind Vaghela' : 'Vijay Parmar' }
         ] as any[]);
       } else {
         const allNeeds = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as any[];
-        // Filter out unverified NGO csv uploads
-        setLocalNeeds(allNeeds.filter(n => !n.pending_verification && n.assignment_type !== 'pending_verification'));
+        // Filter out unverified NGO csv uploads and archived tasks
+        setLocalNeeds(allNeeds.filter(n => !n.pending_verification && n.assignment_type !== 'pending_verification' && !n.is_archived));
       }
       setLoading(false);
     }, (error) => {
@@ -95,42 +100,55 @@ export default function GovernmentTasks() {
         // Skip mock tasks
         if (need.id.startsWith('kn-')) continue;
 
-        // Rule 1: Auto-Progress for assigned tasks
-        const hasAssignment = need.assigned_volunteer_id || need.assigned_volunteer_name || need.assigned_worker_name || need.assigned_department;
-        if (hasAssignment && (need.status === 'reported' || need.status === 'verified')) {
-          const needRef = doc(db, 'needs', need.id);
-          await updateDoc(needRef, { 
-            status: 'in_progress',
-            ai_progress: 15,
-            routing_reason: 'AI Engine: Auto-advanced to IN_PROGRESS upon active deployment.'
-          });
-          addAuditLog(`🤖 AI Engine: Auto-advanced "${need.title.slice(0, 20)}..." to IN PROGRESS (Assignment detected)`);
-          updatesMade = true;
-          break; // process one at a time to prevent write collision
+        const needRef = doc(db, 'needs', need.id);
+
+        // Rule 1: Auto-Archival (Clean up tasks completed > 3 hours ago)
+        if (need.status === 'completed' && need.completed_at) {
+          const completedTime = new Date(need.completed_at).getTime();
+          const threeHoursAgo = Date.now() - (3 * 60 * 60 * 1000);
+          if (completedTime < threeHoursAgo) {
+            await updateDoc(needRef, { is_archived: true });
+            addAuditLog(`🤖 AI Engine: Auto-archived old completed task "${need.title.slice(0, 20)}..."`);
+            updatesMade = true;
+            continue;
+          }
         }
 
-        // Rule 2: Auto-Resolve simulation for active (in_progress) tasks
-        if (need.status === 'in_progress') {
-          const currentProgress = need.ai_progress || 0;
-          const needRef = doc(db, 'needs', need.id);
+        // Rule 2: AI Auto-Assignment
+        if (need.status === 'reported' && (!need.assignment_type || need.assignment_type === 'government') && !need.assigned_worker_name) {
+          // Identify the department
+          const deptId = need.assigned_department || 'pwd'; // fallback to pwd
+          const availableWorkers = DEPARTMENT_EMPLOYEES[deptId] || [];
           
-          if (currentProgress < 100) {
-            const nextProgress = Math.min(100, currentProgress + 20);
-            const isFinished = nextProgress >= 100;
-            
-            await updateDoc(needRef, {
-              ai_progress: nextProgress,
-              status: isFinished ? 'completed' : 'in_progress',
-              routing_reason: isFinished ? 'AI Engine: Auto-resolved simulated telemetry completion.' : 'AI Engine: Operational progression simulated.'
-            });
-
-            if (isFinished) {
-              addAuditLog(`🤖 AI Engine: Task "${need.title.slice(0, 20)}..." fully completed (100% telemetry resolution).`);
-            } else {
-              addAuditLog(`🤖 AI Engine: Simulated work progress for "${need.title.slice(0, 20)}..." (${nextProgress}%).`);
+          if (availableWorkers.length > 0) {
+            // Find a worker with less than 10 active tickets
+            let selectedWorker = null;
+            for (const worker of availableWorkers) {
+              const workerActiveTickets = localNeeds.filter(n => 
+                n.assigned_worker_name === worker.name && 
+                (n.status === 'verified' || n.status === 'in_progress')
+              ).length;
+              
+              if (workerActiveTickets < 10) {
+                selectedWorker = worker;
+                break;
+              }
             }
-            updatesMade = true;
-            break;
+
+            if (selectedWorker) {
+              await updateDoc(needRef, {
+                status: 'verified',
+                assignment_type: 'government',
+                assigned_department: deptId,
+                assigned_worker_name: selectedWorker.name,
+                routing_reason: `AI Auto-Assigned to ${selectedWorker.title} (Current Active Load: Low).`
+              });
+              addAuditLog(`🤖 AI Engine: Auto-routed "${need.title.slice(0, 15)}..." to ${selectedWorker.name}`);
+              updatesMade = true;
+              break; // Prevent database write collision
+            } else {
+              addAuditLog(`🤖 AI Engine: Cannot route "${need.title.slice(0, 15)}...". All workers in ${deptId} at maximum capacity (10+ tickets).`);
+            }
           }
         }
       }
@@ -410,13 +428,13 @@ export default function GovernmentTasks() {
 
                     {/* Routing State Indicator Badge */}
                     <div className="flex flex-wrap items-center gap-2 mb-3.5 pt-2 border-t border-slate-100">
-                      {need.assignment_type === 'government' ? (
+                      {(need.assignment_type === 'government' || need.category === 'government') ? (
                         <div className="flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded text-[8px] font-black uppercase border border-blue-200">
-                          <span>DEPT: {need.assigned_department?.toUpperCase()}</span>
+                          <span>DEPT: {need.assigned_department?.toUpperCase() || 'UNASSIGNED'}</span>
                         </div>
                       ) : (
                         <div className="flex items-center gap-1 bg-teal-50 text-teal-700 px-2 py-0.5 rounded text-[8px] font-black uppercase border border-teal-200">
-                          <span>NGO: {need.assigned_ngo_name}</span>
+                          <span>NGO: {need.assigned_ngo_name || 'PENDING ASSIGNMENT'}</span>
                         </div>
                       )}
                       {need.assigned_worker_name && (

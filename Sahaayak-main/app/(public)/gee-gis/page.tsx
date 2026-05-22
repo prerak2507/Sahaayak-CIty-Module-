@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Eye, Map, RefreshCw, Layers, ShieldCheck, Activity, Zap, Cpu, MapPin } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import 'leaflet/dist/leaflet.css';
 
 const MapContainer = dynamic(() => import('react-leaflet').then(mod => mod.MapContainer), { ssr: false });
 const TileLayer = dynamic(() => import('react-leaflet').then(mod => mod.TileLayer), { ssr: false });
@@ -130,17 +131,17 @@ export default function GeeGisPage() {
           <div className="md:col-span-2 bg-white rounded-[2rem] border border-slate-200 shadow-sm overflow-hidden min-h-[500px] relative">
             {isSyncing || syncProgress > 0 ? (
               <div className="absolute inset-0 z-0">
-                <MapContainer 
+                  <MapContainer 
                   center={userLocation} 
-                  zoom={12} 
-                  zoomControl={false}
-                  scrollWheelZoom={false}
+                  zoom={14} 
+                  zoomControl={true}
+                  scrollWheelZoom={true}
                   className="w-full h-full"
                 >
-                  <MapPanTo lat={userLocation[0]} lng={userLocation[1]} zoom={13} />
+                  <MapPanTo lat={userLocation[0]} lng={userLocation[1]} zoom={14} />
                   <TileLayer
-                    attribution='&copy; Google Satellite'
-                    url="https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}&key=AIzaSyCn3DdnI_54i-9DQl77kBewgbka2-6jL1g"
+                    attribution='&copy; <a href="https://www.esri.com/">Esri</a>, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EAW, and the GIS User Community'
+                    url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
                   />
                   {syncProgress === 100 && (
                     <Circle 

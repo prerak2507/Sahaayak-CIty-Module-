@@ -260,15 +260,16 @@ export default function LoginPage() {
                   <input type="tel" value={mockPhone} onChange={e => setMockPhone(e.target.value)} className="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500" placeholder="+91 XXXXX XXXXX" />
                 </div>
                 <button onClick={() => {
-                  if(mockPhone.length < 13) { toast.error('Enter a valid 10 digit phone number'); return; }
+                  const digits = mockPhone.replace(/\D/g, '');
+                  if(digits.length < 10) { toast.error('Enter a valid 10 digit phone number'); return; }
                   setIsKycLoading(true);
                   setTimeout(() => { 
                     setIsKycLoading(false); 
                     setKycStep(2); 
                     toast.success('OTP sent via SMS!'); 
-                    if (mockPhone.replace(/\s/g, '').includes('7575063881')) {
+                    if (digits.includes('7575063881')) {
                       const randomOtp = Math.floor(100000 + Math.random() * 900000).toString();
-                      toast(`Your OTP is: ${randomOtp}`, { duration: 8000, icon: '📲' });
+                      toast(`Your OTP is: ${randomOtp}`, { duration: 15000, icon: '📲', style: { border: '2px solid #3b82f6', padding: '16px', fontWeight: 'bold' } });
                     }
                   }, 800);
                 }} className="w-full bg-blue-600 text-white font-bold py-3 rounded-xl">{isKycLoading ? 'Sending...' : 'Send OTP'}</button>
@@ -286,7 +287,8 @@ export default function LoginPage() {
                   setIsKycLoading(true);
                   setTimeout(() => {
                     setIsKycLoading(false);
-                    if (mockPhone.replace(/\s/g, '').includes('7575063881')) {
+                    const cleanPhone = mockPhone.replace(/\D/g, '');
+                    if (cleanPhone.includes('7575063881')) {
                       toast.success('KYC verified account login successfully! Trust Score: 50');
                       setShowKycModal(false);
                       handleDemoLogin('citizen');

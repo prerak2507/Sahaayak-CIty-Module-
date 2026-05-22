@@ -12,9 +12,10 @@ import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
 import { collection, onSnapshot, doc, updateDoc } from 'firebase/firestore';
 import { useAuthStore } from '@/stores/authStore';
-import { DEPARTMENTS, getDeptIcon, DEPARTMENT_EMPLOYEES } from '@/lib/data/govt-data';
+import { ALL_DEPARTMENTS, getDeptIcon, ALL_DEPARTMENT_EMPLOYEES } from '@/lib/data/govt-data';
+import { useGovtStore } from '@/stores/govtStore';
 
-// DEPARTMENTS, DEPARTMENT_EMPLOYEES, getDeptIcon imported from @/lib/data/govt-data
+// ALL_DEPARTMENTS, ALL_DEPARTMENT_EMPLOYEES, getDeptIcon imported from @/lib/data/govt-data
 
 export default function Page() {
   const { user, loginAsDemo } = useAuthStore();
@@ -22,6 +23,10 @@ export default function Page() {
   const [activeDeptFilter, setActiveDeptFilter] = useState<string | null>(null);
   const [isAssigningTaskForEmp, setIsAssigningTaskForEmp] = useState<string | null>(null);
   
+  const { activeCity, employeePositions, updateEmployeeStatus, simulateEmployeeGPS } = useGovtStore();
+  const DEPARTMENTS = ALL_DEPARTMENTS[activeCity] || ALL_DEPARTMENTS['delhi'];
+  const DEPARTMENT_EMPLOYEES = ALL_DEPARTMENT_EMPLOYEES[activeCity] || ALL_DEPARTMENT_EMPLOYEES['delhi'];
+
   // Custom smart-city telemetry console state
   const [deptBroadcastMessage, setDeptBroadcastMessage] = useState('');
   const [selectedEmpId, setSelectedEmpId] = useState<string | null>(null);
@@ -51,34 +56,9 @@ export default function Page() {
     setSystemLogs(prev => [{ time, text, category }, ...prev].slice(0, 30));
   };
   
-  // Real-time simulated positions of employee personnel
-  const [employeePositions, setEmployeePositions] = useState<Record<string, { lat: number; lng: number; landmark: string; status: string }>>({
-    'emp-pwd-1': { lat: 22.2904, lng: 70.7749, landmark: 'Kalavad Road', status: 'DISPATCHED' },
-    'emp-pwd-2': { lat: 22.2929, lng: 70.7687, landmark: 'University Road', status: 'STANDBY' },
-    'emp-pwd-3': { lat: 22.2848, lng: 70.8038, landmark: 'Gondal Road', status: 'ON LEAVE' },
-    'emp-san-1': { lat: 22.2996, lng: 70.7974, landmark: 'Yagnik Road', status: 'DISPATCHED' },
-    'emp-san-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' },
-    'emp-san-3': { lat: 22.2741, lng: 70.7915, landmark: 'Mavdi Area', status: 'DISPATCHED' },
-    'emp-water-1': { lat: 22.3278, lng: 70.7831, landmark: 'Madhapar', status: 'DISPATCHED' },
-    'emp-water-2': { lat: 22.2929, lng: 70.7687, landmark: 'University Road', status: 'STANDBY' },
-    'emp-drain-1': { lat: 22.2848, lng: 70.8038, landmark: 'Gondal Road', status: 'DISPATCHED' },
-    'emp-drain-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' },
-    'emp-elec-1': { lat: 22.2904, lng: 70.7749, landmark: 'Kalavad Road', status: 'DISPATCHED' },
-    'emp-elec-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' },
-    'emp-enc-1': { lat: 22.2996, lng: 70.7974, landmark: 'Yagnik Road', status: 'DISPATCHED' },
-    'emp-enc-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' },
-    'emp-fire-1': { lat: 22.2929, lng: 70.7687, landmark: 'University Road', status: 'STANDBY' },
-    'emp-fire-2': { lat: 22.2741, lng: 70.7915, landmark: 'Mavdi Area', status: 'DISPATCHED' }
-  });
-
+  // Real-time simulated positions of employee personnel from global store
   const handleUpdateWorkerStatus = (empId: string, newStatus: string) => {
-    setEmployeePositions(prev => {
-      const current = prev[empId] || { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' };
-      return {
-        ...prev,
-        [empId]: { ...current, status: newStatus }
-      };
-    });
+    updateEmployeeStatus(empId, newStatus as any);
     
     // Find employee details for logging
     let foundName = empId;
@@ -92,13 +72,7 @@ export default function Page() {
   };
 
   const handleSimulatePosition = (empId: string, landmark: string, lat: number, lng: number) => {
-    setEmployeePositions(prev => {
-      const current = prev[empId] || { lat, lng, landmark, status: 'STANDBY' };
-      return {
-        ...prev,
-        [empId]: { ...current, lat, lng, landmark }
-      };
-    });
+    simulateEmployeeGPS(empId, landmark, lat, lng);
 
     let foundName = empId;
     Object.values(DEPARTMENT_EMPLOYEES).forEach(arr => {
@@ -548,16 +522,16 @@ export default function Page() {
                                 </p>
                                 <div className="grid grid-cols-2 gap-2">
                                   <button 
-                                    onClick={() => handleSimulatePosition(emp.id, 'Kalavad Road', 22.2904, 70.7749)}
+                                    onClick={() => handleSimulatePosition(emp.id, activeCity === 'rajkot' ? 'Kalavad Road' : 'Connaught Place', activeCity === 'rajkot' ? 22.2904 : 28.6315, activeCity === 'rajkot' ? 70.7749 : 77.2167)}
                                     className="bg-white hover:bg-slate-100 border border-slate-200 hover:border-slate-300 py-1.5 px-2 rounded-xl text-[8px] text-slate-700 font-black uppercase shadow-xs transition-all"
                                   >
-                                    📍 Kalavad Rd
+                                    📍 {activeCity === 'rajkot' ? 'Kalavad Rd' : 'Connaught Pl'}
                                   </button>
                                   <button 
-                                    onClick={() => handleSimulatePosition(emp.id, 'University Road', 22.2929, 70.7687)}
+                                    onClick={() => handleSimulatePosition(emp.id, activeCity === 'rajkot' ? 'University Road' : 'ITO', activeCity === 'rajkot' ? 22.2929 : 28.6276, activeCity === 'rajkot' ? 70.7687 : 77.2411)}
                                     className="bg-white hover:bg-slate-100 border border-slate-200 hover:border-slate-300 py-1.5 px-2 rounded-xl text-[8px] text-slate-700 font-black uppercase shadow-xs transition-all"
                                   >
-                                    📍 University Rd
+                                    📍 {activeCity === 'rajkot' ? 'University Rd' : 'ITO Intersec'}
                                   </button>
                                 </div>
                               </div>

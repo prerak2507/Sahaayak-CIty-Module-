@@ -1,18 +1,23 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Sparkles, RefreshCw, FileText, TrendingDown, ShieldAlert,
-  CheckCircle2, Target, Zap, BookOpen, BarChart3, Layers, Activity
+  CheckCircle2, Target, Zap, BookOpen, BarChart3, Layers, Download
 } from 'lucide-react';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
 import { collection, onSnapshot } from 'firebase/firestore';
-import { DEPARTMENTS, getDeptIcon } from '@/lib/data/govt-data';
+import { ALL_DEPARTMENTS, getDeptIcon } from '@/lib/data/govt-data';
+import { useGovtStore } from '@/stores/govtStore';
 
 export default function SchemeGapAnalysisPage() {
   const [needs, setNeeds] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const { activeCity } = useGovtStore();
+  const DEPARTMENTS = ALL_DEPARTMENTS[activeCity] || ALL_DEPARTMENTS['delhi'];
 
   // AI Analysis states
   const [analysisResult, setAnalysisResult] = useState<any>(null);
@@ -22,6 +27,8 @@ export default function SchemeGapAnalysisPage() {
   // Policy Draft states
   const [policyDraft, setPolicyDraft] = useState<any>(null);
   const [isDraftingPolicy, setIsDraftingPolicy] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const policyDraftRef = useRef<HTMLDivElement>(null);
 
   // Sync needs from Firestore
   useEffect(() => {
@@ -36,16 +43,20 @@ export default function SchemeGapAnalysisPage() {
     return () => unsub();
   }, []);
 
+  // Filter strictly for government needs
+  const govtNeeds = needs.filter((n: any) => n.category === 'government');
+
   // Compute category distribution from live needs
   const categoryDistribution: Record<string, number> = {};
-  needs.forEach((n: any) => {
-    const cat = n.category || 'other';
-    categoryDistribution[cat] = (categoryDistribution[cat] || 0) + 1;
+  govtNeeds.forEach((n: any) => {
+    const deptId = n.assigned_department || 'unknown';
+    const catName = DEPARTMENTS.find(d => d.id === deptId)?.name || 'General Municipal Work';
+    categoryDistribution[catName] = (categoryDistribution[catName] || 0) + 1;
   });
 
   // Compute department load distribution
   const departmentLoad: Record<string, number> = {};
-  needs.filter((n: any) => n.assignment_type === 'government').forEach((n: any) => {
+  govtNeeds.forEach((n: any) => {
     const dept = n.assigned_department || 'unknown';
     departmentLoad[dept] = (departmentLoad[dept] || 0) + 1;
   });
@@ -81,7 +92,7 @@ export default function SchemeGapAnalysisPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           needsDistribution: categoryDistribution,
-          totalNeeds: needs.length
+          totalNeeds: govtNeeds.length
         })
       });
 
@@ -127,7 +138,7 @@ export default function SchemeGapAnalysisPage() {
           { action: "Launch vernacular mental health helpline", impact: "Covers 85% of underserved population", timeline: "60-90 days" }
         ],
         policy_recommendation: "Establishing a rapid-disbursement fund utilizing the existing NGO network could reduce fulfillment delays by 4.2 days.",
-        data_summary: `Analysis across ${needs.length} active needs in ${Object.keys(categoryDistribution).length} categories.`
+        data_summary: `Analysis across ${govtNeeds.length} active needs in ${Object.keys(categoryDistribution).length} categories.`
       });
     } finally {
       setIsAnalyzing(false);
@@ -171,6 +182,31 @@ export default function SchemeGapAnalysisPage() {
     }
   };
 
+  const handleDownloadPDF = async () => {
+    if (!policyDraftRef.current) return;
+    setIsDownloading(true);
+    toast.loading("Generating High-Resolution PDF...", { id: "pdf-download" });
+
+    try {
+      const canvas = await html2canvas(policyDraftRef.current, { scale: 2, useCORS: true });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      pdf.save(`MCD_Policy_Brief_${new Date().toISOString().split('T')[0]}.pdf`);
+      
+      toast.success("PDF Downloaded Successfully!", { id: "pdf-download", icon: "📥" });
+    } catch (error) {
+      console.error("PDF Generation failed:", error);
+      toast.error("Failed to generate PDF.", { id: "pdf-download" });
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   const getSeverityStyle = (severity: string) => {
     switch (severity) {
       case 'critical': return 'text-red-600 bg-red-50 border-red-200';
@@ -191,17 +227,17 @@ export default function SchemeGapAnalysisPage() {
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
 
       {/* Page Header */}
-      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6 bg-slate-950 p-8 rounded-[2.5rem] border border-slate-900 shadow-2xl relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-violet-500/10 via-transparent to-transparent pointer-events-none" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-violet-500/5 rounded-full blur-[100px] pointer-events-none" />
+      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6 bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-violet-50 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-violet-100/40 rounded-full blur-[80px] pointer-events-none" />
 
         <div className="space-y-1 relative z-10">
-          <span className="text-[9px] font-mono text-violet-400 font-extrabold uppercase tracking-widest flex items-center gap-1.5 mb-1 bg-violet-950/40 border border-violet-900/50 px-2.5 py-0.5 rounded-full w-max">
-            <Sparkles size={10} className="text-violet-400 animate-pulse" /> Gemini 2.5 Flash Powered
+          <span className="text-[9px] font-mono text-violet-600 font-extrabold uppercase tracking-widest flex items-center gap-1.5 mb-1 bg-violet-50 border border-violet-100 px-2.5 py-0.5 rounded-full w-max">
+            <Sparkles size={10} className="text-violet-600 animate-pulse" /> Gemini 2.5 Flash Powered
           </span>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight font-mukta">Scheme Gap Analysis (AI)</h1>
-          <p className="text-xs text-slate-400 font-semibold">
-            {needs.length} live community needs ready for cross-referencing against 12 central government schemes
+          <h1 className="text-3xl font-extrabold text-slate-800 tracking-tight font-mukta">Scheme Gap Analysis (AI)</h1>
+          <p className="text-xs text-slate-500 font-semibold">
+            {govtNeeds.length} live community needs ready for cross-referencing against 12 central government schemes
           </p>
         </div>
 
@@ -222,17 +258,18 @@ export default function SchemeGapAnalysisPage() {
 
       {/* Loading State */}
       {isAnalyzing && (
-        <div className="bg-slate-950 border border-slate-800 rounded-[2.5rem] p-10 text-center space-y-5 animate-in fade-in duration-300">
-          <div className="w-16 h-16 mx-auto bg-violet-500/10 border border-violet-900 rounded-2xl flex items-center justify-center">
-            <Sparkles size={28} className="text-violet-400 animate-pulse" />
+        <div className="bg-white border border-violet-100 rounded-[2.5rem] p-10 text-center space-y-5 shadow-sm relative overflow-hidden animate-in fade-in duration-300">
+          <div className="absolute inset-0 bg-gradient-to-b from-violet-50/50 to-transparent pointer-events-none" />
+          <div className="relative z-10 w-16 h-16 mx-auto bg-violet-50 border border-violet-200 rounded-2xl flex items-center justify-center">
+            <Sparkles size={28} className="text-violet-600 animate-pulse" />
           </div>
-          <div>
-            <h3 className="text-white font-black text-sm">Gemini 2.5 Flash Vision Processing</h3>
-            <p className="text-violet-400 text-[10px] font-mono font-bold mt-2 animate-pulse">{analyzePhase}</p>
+          <div className="relative z-10">
+            <h3 className="text-slate-800 font-black text-sm">Gemini 2.5 Flash Vision Processing</h3>
+            <p className="text-violet-600 text-[10px] font-mono font-bold mt-2 animate-pulse">{analyzePhase}</p>
           </div>
-          <div className="max-w-xs mx-auto">
-            <div className="w-full h-1 bg-slate-800 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-violet-600 to-fuchsia-600 rounded-full animate-pulse" style={{ width: '65%' }} />
+          <div className="relative z-10 max-w-xs mx-auto">
+            <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 rounded-full animate-pulse" style={{ width: '65%' }} />
             </div>
           </div>
         </div>
@@ -249,8 +286,8 @@ export default function SchemeGapAnalysisPage() {
               </div>
               <div>
                 <h4 className="text-sm font-black text-slate-500 uppercase tracking-widest">AI Analysis Awaiting</h4>
-                <p className="text-[11px] text-slate-400 mt-2 max-w-md mx-auto leading-relaxed">
-                  Click <strong>"Run AI Gap Analysis"</strong> to have Gemini 2.5 Flash cross-reference <strong>{needs.length}</strong> live community needs against <strong>12 central government schemes</strong> and generate a complete coverage matrix, gap identification, priority actions, and policy recommendations.
+                <p className="text-[11px] text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
+                  Click <strong>"Run AI Gap Analysis"</strong> to have Gemini 2.5 Flash cross-reference <strong>{govtNeeds.length}</strong> live community needs against <strong>12 central government schemes</strong> and generate a complete coverage matrix, gap identification, priority actions, and policy recommendations.
                 </p>
               </div>
               <button
@@ -266,11 +303,11 @@ export default function SchemeGapAnalysisPage() {
           {/* Right: Live stats from Firestore (not static) */}
           <div className="lg:col-span-5 space-y-4">
             {/* Department Heatmap — real Firestore data */}
-            <div className="bg-white border border-slate-200 rounded-[2rem] p-5 shadow-sm">
-              <h4 className="text-[10px] font-black text-slate-800 uppercase tracking-widest flex items-center gap-1.5 mb-3">
-                <Layers size={14} className="text-slate-500" /> Live Department Load (Firestore)
+            <div className="bg-white/80 backdrop-blur-xl border border-slate-200/60 rounded-[2rem] p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all">
+              <h4 className="text-[10px] font-black text-slate-800 uppercase tracking-widest flex items-center gap-1.5 mb-4 border-b border-slate-100 pb-3">
+                <Layers size={14} className="text-indigo-500" /> Live Department Load (Firestore)
               </h4>
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {DEPARTMENTS.map((dept) => {
                   const load = departmentLoad[dept.id] || 0;
                   const maxLoad = Math.max(...Object.values(departmentLoad), 1);
@@ -300,19 +337,21 @@ export default function SchemeGapAnalysisPage() {
 
             {/* Quick stats tiles — real Firestore data */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm text-center">
-                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Total Needs</p>
-                <h3 className="text-2xl font-black text-slate-800 font-mukta">{needs.length}</h3>
+              <div className="bg-white/90 backdrop-blur border border-slate-200/60 rounded-2xl p-5 shadow-[0_4px_20px_rgb(0,0,0,0.03)] text-center transform transition-transform hover:-translate-y-1">
+                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Needs</p>
+                <h3 className="text-3xl font-black text-slate-800 font-mukta">{needs.length}</h3>
               </div>
-              <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm text-center">
-                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Govt Routed</p>
-                <h3 className="text-2xl font-black text-blue-600 font-mukta">
-                  {needs.filter((n: any) => n.assignment_type === 'government').length}
+              <div className="bg-white/90 backdrop-blur border border-blue-100 rounded-2xl p-5 shadow-[0_4px_20px_rgb(59,130,246,0.08)] text-center transform transition-transform hover:-translate-y-1 relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-1 bg-blue-500" />
+                <p className="text-[8px] font-black text-blue-400 uppercase tracking-widest mb-1">Govt Routed</p>
+                <h3 className="text-3xl font-black text-blue-600 font-mukta">
+                  {govtNeeds.length}
                 </h3>
               </div>
-              <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm text-center">
-                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Categories</p>
-                <h3 className="text-2xl font-black text-violet-600 font-mukta">{Object.keys(categoryDistribution).length}</h3>
+              <div className="bg-white/90 backdrop-blur border border-violet-100 rounded-2xl p-5 shadow-[0_4px_20px_rgb(139,92,246,0.08)] text-center transform transition-transform hover:-translate-y-1 relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-1 bg-violet-500" />
+                <p className="text-[8px] font-black text-violet-400 uppercase tracking-widest mb-1">Categories</p>
+                <h3 className="text-3xl font-black text-violet-600 font-mukta">{Object.keys(categoryDistribution).length}</h3>
               </div>
             </div>
           </div>
@@ -431,8 +470,8 @@ export default function SchemeGapAnalysisPage() {
                         <span className="text-[10px] font-black text-slate-700 shrink-0">{scheme.coverage_percent}%</span>
                       </div>
 
-                      <div className="flex justify-between items-center">
-                        <p className="text-[8px] text-slate-400 italic truncate flex-1">{scheme.weakness}</p>
+                      <div className="flex justify-between items-center mt-2">
+                        <p className="text-[9px] text-slate-600 font-medium truncate flex-1">{scheme.weakness}</p>
                         <span className="text-[8px] font-mono text-slate-500 shrink-0 ml-2">{scheme.needs_addressed} needs</span>
                       </div>
                     </div>
@@ -477,7 +516,7 @@ export default function SchemeGapAnalysisPage() {
                     </div>
                     <div className="flex items-start gap-1.5">
                       <span className="text-[8px] font-black text-red-400 uppercase tracking-wider shrink-0 mt-0.5">Gap:</span>
-                      <span className="text-[10px] text-slate-500 leading-relaxed">{gap.scheme_weakness}</span>
+                      <span className="text-[10px] text-slate-700 font-medium leading-relaxed">{gap.scheme_weakness}</span>
                     </div>
                   </div>
                 </div>
@@ -499,7 +538,7 @@ export default function SchemeGapAnalysisPage() {
                     <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{action.timeline}</span>
                   </div>
                   <p className="text-[11px] font-bold text-slate-800 leading-relaxed">{action.action}</p>
-                  <p className="text-[9px] text-emerald-600 font-bold flex items-center gap-1">
+                  <p className="text-[9px] text-emerald-700 font-extrabold flex items-center gap-1">
                     <CheckCircle2 size={10} /> {action.impact}
                   </p>
                 </div>
@@ -530,16 +569,32 @@ export default function SchemeGapAnalysisPage() {
 
       {/* Policy Draft Output */}
       {policyDraft && (
-        <div className="bg-white border-2 border-indigo-200 rounded-[2.5rem] p-8 shadow-lg relative overflow-hidden animate-in slide-in-from-bottom duration-500">
+        <div 
+          ref={policyDraftRef}
+          className="bg-white border-2 border-indigo-200 rounded-[2.5rem] p-8 shadow-lg relative overflow-hidden animate-in slide-in-from-bottom duration-500"
+        >
           <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-indigo-600 to-violet-600" />
-          <div className="absolute top-4 right-6 text-[8px] font-mono text-slate-400 uppercase tracking-wider">
-            Official Draft — AI Generated
+          
+          <div className="flex justify-between items-start mb-4">
+            <span className="text-[9px] font-black text-indigo-600 uppercase tracking-widest">📋 Municipal Policy Brief</span>
+            <div className="flex items-center gap-3">
+              <span className="text-[8px] font-mono text-slate-400 uppercase tracking-wider">
+                Official Draft — AI Generated
+              </span>
+              <button
+                onClick={handleDownloadPDF}
+                disabled={isDownloading}
+                className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-lg text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all active:scale-95"
+              >
+                {isDownloading ? <RefreshCw className="animate-spin" size={12} /> : <Download size={12} />}
+                Download PDF
+              </button>
+            </div>
           </div>
 
           <div className="space-y-4">
             <div>
-              <span className="text-[9px] font-black text-indigo-600 uppercase tracking-widest">📋 Municipal Policy Brief</span>
-              <h2 className="text-lg font-black text-slate-800 font-mukta mt-1">{policyDraft.title}</h2>
+              <h2 className="text-xl font-black text-slate-800 font-mukta">{policyDraft.title}</h2>
             </div>
 
             <div className="text-sm text-slate-700 leading-[1.8] whitespace-pre-line border-t border-slate-100 pt-4">

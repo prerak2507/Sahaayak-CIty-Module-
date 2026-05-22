@@ -31,7 +31,8 @@ Expected JSON Structure: {
   "priority_actions": [{ "action": "String", "impact": "String", "timeline": "String" }],
   "policy_recommendation": "String",
   "data_summary": "String"
-}`
+}`,
+        generationConfig: { responseMimeType: "application/json" }
       });
     };
 
@@ -133,7 +134,8 @@ async function handlePolicyDraft(body: any) {
       model: modelName,
       systemInstruction: `Role: You are a senior policy writer for the Municipal Corporation of Delhi. 
 Task: Generate a formal, executive-level policy brief based on AI scheme gap analysis data.
-Constraint: You MUST respond ONLY in valid JSON: { "title": "String", "brief": "String (3-4 paragraphs, formal policy language)", "key_directives": ["String", "String", "String"] }`
+Constraint: You MUST respond ONLY in valid JSON: { "title": "String", "brief": "String (3-4 paragraphs, formal policy language)", "key_directives": ["String", "String", "String"] }`,
+      generationConfig: { responseMimeType: "application/json" }
     });
   };
 
@@ -198,18 +200,18 @@ function getFallbackAnalysis(needsDistribution: any, totalNeeds: number) {
   return {
     overall_coverage_score: 58,
     scheme_coverage: [
-      { scheme_name: "PM Gram Sadak Yojana", description: "Rural road connectivity", coverage_percent: 35, needs_addressed: Math.round((dist['roads_potholes'] || 2) * 0.35), status: "critical", weakness: "Rural-only mandate excludes all urban pothole and road repair needs" },
-      { scheme_name: "AMRUT 2.0", description: "Urban water & sewerage transformation", coverage_percent: 52, needs_addressed: Math.round((dist['drainage_sewerage'] || 1) * 0.52), status: "strained", weakness: "Focused on new infrastructure build — maintenance of existing drains uncovered" },
-      { scheme_name: "Jal Jeevan Mission", description: "Tap water to all households", coverage_percent: 68, needs_addressed: Math.round((dist['water_supply'] || 1) * 0.68), status: "adequate", weakness: "Last-mile delivery gaps in dense urban slum clusters" },
-      { scheme_name: "Saubhagya Yojana", description: "Household electrification", coverage_percent: 44, needs_addressed: Math.round((dist['electricity_streetlights'] || 1) * 0.44), status: "strained", weakness: "Household-focused — public streetlight and grid maintenance gap" },
-      { scheme_name: "Swachh Bharat Mission 2.0", description: "Solid waste management", coverage_percent: 61, needs_addressed: Math.round((dist['garbage_sanitation'] || 1) * 0.61), status: "adequate", weakness: "Waste processing infrastructure shortfall in peripheral wards" },
-      { scheme_name: "PM Garib Kalyan Ann Yojana", description: "Free food grain distribution", coverage_percent: 48, needs_addressed: Math.round((dist['food'] || 1) * 0.48), status: "strained", weakness: "Grain distribution model — no rapid pre-cooked meal kits for emergencies" },
-      { scheme_name: "Ayushman Bharat", description: "Health insurance coverage", coverage_percent: 72, needs_addressed: Math.round((dist['medical'] || 1) * 0.72), status: "adequate", weakness: "Insurance-based — does not cover immediate emergency medical response" },
-      { scheme_name: "Tele MANAS", description: "Tele mental health assistance", coverage_percent: 29, needs_addressed: Math.round((dist['mental_health'] || 0) * 0.29), status: "critical", weakness: "High wait times; no local-language Gujarati counselling infrastructure" },
-      { scheme_name: "PM Awas Yojana (Urban)", description: "Affordable housing construction", coverage_percent: 55, needs_addressed: Math.round((dist['shelter'] || 1) * 0.55), status: "strained", weakness: "Construction delays; no temporary shelter allocation during disasters" },
-      { scheme_name: "Smart Cities Mission", description: "Urban modernization & enforcement", coverage_percent: 60, needs_addressed: Math.round((dist['encroachment'] || 0) * 0.6), status: "adequate", weakness: "Enforcement capacity varies by municipal ward size" },
-      { scheme_name: "NDRF / SDRF", description: "Disaster response forces", coverage_percent: 38, needs_addressed: Math.round((dist['disaster_relief'] || 0) * 0.38), status: "critical", weakness: "Post-disaster microloans not tailored for rapid urban reconstruction" },
-      { scheme_name: "National Fire Service", description: "Emergency fire response", coverage_percent: 74, needs_addressed: Math.round((dist['fire_safety'] || 0) * 0.74), status: "adequate", weakness: "Reactive-only — no proactive fire safety audit infrastructure" }
+      { scheme_name: "PM Gram Sadak Yojana", description: "Rural road connectivity", coverage_percent: 35, needs_addressed: Math.round((dist['PWD Roads'] || 2) * 0.35), status: "critical", weakness: "Rural-only mandate excludes urban pothole and road repair needs" },
+      { scheme_name: "AMRUT 2.0", description: "Urban water & sewerage transformation", coverage_percent: 52, needs_addressed: Math.round((dist['Sewerage & Drainage'] || 1) * 0.52), status: "strained", weakness: "Focused on new infrastructure build — maintenance of existing drains uncovered" },
+      { scheme_name: "Jal Jeevan Mission", description: "Tap water to all households", coverage_percent: 68, needs_addressed: Math.round((dist['Water Works'] || 1) * 0.68), status: "adequate", weakness: "Last-mile delivery gaps in dense urban slum clusters" },
+      { scheme_name: "Saubhagya Yojana", description: "Household electrification", coverage_percent: 44, needs_addressed: Math.round((dist['Power & Grid'] || 1) * 0.44), status: "strained", weakness: "Household-focused — public streetlight and grid maintenance gap" },
+      { scheme_name: "Swachh Bharat Mission 2.0", description: "Solid waste management", coverage_percent: 61, needs_addressed: Math.round((dist['Sanitation'] || 1) * 0.61), status: "adequate", weakness: "Waste processing infrastructure shortfall in peripheral wards" },
+      { scheme_name: "PM Garib Kalyan Ann Yojana", description: "Free food grain distribution", coverage_percent: 48, needs_addressed: Math.round((dist['General Municipal Work'] || 1) * 0.48), status: "strained", weakness: "Grain distribution model — no rapid pre-cooked meal kits for emergencies" },
+      { scheme_name: "Ayushman Bharat", description: "Health insurance coverage", coverage_percent: 72, needs_addressed: Math.round((dist['Medical'] || 1) * 0.72), status: "adequate", weakness: "Insurance-based — does not cover immediate emergency medical response" },
+      { scheme_name: "Tele MANAS", description: "Tele mental health assistance", coverage_percent: 29, needs_addressed: Math.round((dist['Mental Health'] || 0) * 0.29), status: "critical", weakness: "High wait times; no local-language Gujarati counselling infrastructure" },
+      { scheme_name: "PM Awas Yojana (Urban)", description: "Affordable housing construction", coverage_percent: 55, needs_addressed: Math.round((dist['Encroachment'] || 1) * 0.55), status: "strained", weakness: "Construction delays; no temporary shelter allocation during disasters" },
+      { scheme_name: "Smart Cities Mission", description: "Urban modernization & enforcement", coverage_percent: 60, needs_addressed: Math.round((dist['General Municipal Work'] || 0) * 0.6), status: "adequate", weakness: "Enforcement capacity varies by municipal ward size" },
+      { scheme_name: "NDRF / SDRF", description: "Disaster response forces", coverage_percent: 38, needs_addressed: Math.round((dist['General Municipal Work'] || 0) * 0.38), status: "critical", weakness: "Post-disaster microloans not tailored for rapid urban reconstruction" },
+      { scheme_name: "National Fire Service", description: "Emergency fire response", coverage_percent: 74, needs_addressed: Math.round((dist['Fire Safety'] || 0) * 0.74), status: "adequate", weakness: "Reactive-only — no proactive fire safety audit infrastructure" }
     ],
     gaps: [
       { category: "Post-Disaster Microloans", gap_percent: 82, existing_scheme: "PM SVANidhi", scheme_weakness: "Not tailored for rapid disaster reconstruction in urban areas", severity: "critical" },

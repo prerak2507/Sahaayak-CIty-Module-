@@ -2,42 +2,78 @@ import { NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { db } from '@/lib/firebase/config';
 import { collection, addDoc, query, where, getDocs, deleteDoc, doc } from 'firebase/firestore';
-import { DEPARTMENT_EMPLOYEES } from '@/lib/data/govt-data';
+import { ALL_DEPARTMENT_EMPLOYEES } from '@/lib/data/govt-data';
 
-// 🏢 Fail-Safe High-Fidelity New Delhi Fallbacks for 100% Demo Resilience
-const FALLBACKS: Record<string, any> = {
-  waterlogging: {
-    title: "Minto Bridge Underpass Monsoon Waterlogging Alert",
-    description: "Severe waterlogging has flooded the Minto Bridge underpass to a depth of 4.5 feet following a heavy monsoon downpour. Drainage pumps are completely submerged and inoperable, resulting in a total traffic gridlock across Connaught Place Outer Circle, Deen Dayal Upadhyaya Marg, and ITO intersection. Dynamic PWD traffic diversions have been initiated.",
-    assigned_department: "drainage",
-    secondary_department: "pwd",
-    urgency_score: 10,
-    latitude: 28.6329,
-    longitude: 77.2238,
-    landmark: "Minto Bridge Underpass",
-    routing_reason: "AI autonomous dispatch routed to Sewerage & Drainage (Primary) for pump extraction operations and PWD Roads (Secondary) for structural underpass inspection and traffic barricading."
+const FALLBACKS: Record<string, Record<string, any>> = {
+  delhi: {
+    waterlogging: {
+      title: "Two-Wheelers Skidding at Minto Bridge",
+      description: "Simulates sudden monsoon downpours flooding the underpass. Commuters are stuck, and bikes are skidding on hidden potholes under the murky water.",
+      assigned_department: "drainage",
+      secondary_department: "pwd",
+      urgency_score: 8,
+      latitude: 28.6329,
+      longitude: 77.2238,
+      landmark: "Minto Bridge Underpass",
+      routing_reason: "AI autonomous dispatch routed to Sewerage & Drainage (Primary) for pump extraction operations and PWD Roads (Secondary) for structural underpass inspection and traffic barricading."
+    },
+    aqi: {
+      title: "Choking Smog & Dust at Anand Vihar",
+      description: "Simulates an unbearable spike in pollution and road dust. People at the bus stand are coughing, eyes are burning, and visibility is almost zero.",
+      assigned_department: "health_sanitation",
+      secondary_department: "pwd",
+      urgency_score: 9,
+      latitude: 28.6468,
+      longitude: 77.3160,
+      landmark: "Anand Vihar ISBT & Metro Hub",
+      routing_reason: "AI autonomous dispatch routed to Sanitation (Primary) for urgent deployment of high-pressure anti-smog water sprayers and vacuum sweepers, and PWD (Secondary) to manage vehicular dust suppression."
+    },
+    frothing: {
+      title: "Toxic Foam Floating on Yamuna",
+      description: "Simulates thick, foul-smelling chemical foam covering the river. It's threatening the city's drinking water supply and causing severe skin irritation to locals.",
+      assigned_department: "water_works",
+      secondary_department: "drainage",
+      urgency_score: 6,
+      latitude: 28.5462,
+      longitude: 77.3160,
+      landmark: "Kalindi Kunj Yamuna Barrage",
+      routing_reason: "AI autonomous dispatch routed to Water Works (Primary) to implement immediate filtration counter-measures and raw water quality tests, and Drainage (Secondary) to seal chemical industrial sewerage inflows upstream."
+    }
   },
-  aqi: {
-    title: "Severe AQI Spike & Smog Gridlock at Anand Vihar ISBT",
-    description: "The ambient air quality index (AQI) has breached the critical threshold of 488+ ('Severe+') at Anand Vihar ISBT and Maharajpur border. Extreme particulate concentration (PM2.5 & PM10) aggravated by municipal road dust, local crop residue, and low boundary layer heights. Commuters are experiencing acute breathing issues and severely degraded visibility.",
-    assigned_department: "health_sanitation",
-    secondary_department: "pwd",
-    urgency_score: 9,
-    latitude: 28.6468,
-    longitude: 77.3160,
-    landmark: "Anand Vihar ISBT & Metro Hub",
-    routing_reason: "AI autonomous dispatch routed to Sanitation (Primary) for urgent deployment of high-pressure anti-smog water sprayers and vacuum sweepers, and PWD (Secondary) to manage vehicular dust suppression."
-  },
-  frothing: {
-    title: "Toxic Chemical Frothing & Industrial Spill in Yamuna River",
-    description: "A thick blanket of toxic white foam (surfactants and phosphates) has covered the surface of the Yamuna River near the Kalindi Kunj Barrage. Industrial waste discharges and untreated municipal sewer outfalls upstream are causing extreme eutrophication, threatening raw water intake at the downstream Okhla Water Filtration Plant.",
-    assigned_department: "water_works",
-    secondary_department: "drainage",
-    urgency_score: 9,
-    latitude: 28.5462,
-    longitude: 77.3160,
-    landmark: "Kalindi Kunj Yamuna Barrage",
-    routing_reason: "AI autonomous dispatch routed to Water Works (Primary) to implement immediate filtration counter-measures and raw water quality tests, and Drainage (Secondary) to seal chemical industrial sewerage inflows upstream."
+  rajkot: {
+    waterlogging: {
+      title: "Massive Potholes & Waterlogging on Mavdi",
+      description: "Simulates severe waterlogging hiding deep potholes after heavy rains. Two-wheelers are falling, and traffic is completely jammed near Mavdi bypass.",
+      assigned_department: "rmc_drainage",
+      secondary_department: "rmc_roads",
+      urgency_score: 10,
+      latitude: 22.2612,
+      longitude: 70.7811,
+      landmark: "Mavdi Bypass",
+      routing_reason: "AI autonomous dispatch routed to RMC Drainage and RMC Roads."
+    },
+    aqi: {
+      title: "Stray Cattle & Dust Storm on Kalavad Rd",
+      description: "Simulates extreme traffic gridlock due to stray cattle sitting on the main Kalavad road, combined with thick road dust causing breathing issues for pedestrians.",
+      assigned_department: "rmc_solid_waste",
+      secondary_department: "rmc_roads",
+      urgency_score: 9,
+      latitude: 22.2904,
+      longitude: 70.7749,
+      landmark: "Kalavad Road",
+      routing_reason: "AI autonomous dispatch routed to RMC Solid Waste and RMC Roads."
+    },
+    frothing: {
+      title: "Irregular Water Cut & Pipeline Burst",
+      description: "Simulates a massive drinking water pipeline burst near Aji Dam, causing sudden water cuts for thousands of households and flooding the local streets.",
+      assigned_department: "rmc_water",
+      secondary_department: "rmc_drainage",
+      urgency_score: 9,
+      latitude: 22.2610,
+      longitude: 70.8242,
+      landmark: "Aji Dam",
+      routing_reason: "AI autonomous dispatch routed to RMC Water and RMC Drainage."
+    }
   }
 };
 
@@ -47,7 +83,7 @@ export async function POST(request: Request) {
   
   try {
     const body = await request.json();
-    const { scenario, action } = body;
+    const { scenario, action, activeCity = 'delhi' } = body;
     
     if (action === 'simulate_sos') {
       const docRef = await addDoc(collection(db, 'needs'), {
@@ -101,24 +137,32 @@ export async function POST(request: Request) {
       executionLogs.push(`[${new Date().toISOString()}] [AI ENGINE] Secure API Key detected. Initializing Gemini 2.5 Flash...`);
       try {
         const genAI = new GoogleGenerativeAI(apiKey);
-        const systemInstruction = `Role: You are an emergency municipal dispatcher for New Delhi, India. 
-Task: Generate a hyper-realistic infrastructure crisis JSON payload. 
-GEOGRAPHIC CONSTRAINT: You MUST use real, accurate coordinates (Latitude/Longitude) and exact famous street/landmark names in Delhi that correspond to the crisis. 
-- If waterlogging: use coordinates for Minto Bridge or ITO. 
-- If severe pollution: use coordinates for Anand Vihar or Bawana. 
-- If traffic gridlock: use coordinates for Ashram Chowk or DND Flyway. 
-Do not use generic addresses. The data must perfectly map to a real Delhi location.`;
+        const systemInstruction = `Role: You are an emergency municipal dispatcher for ${activeCity === 'rajkot' ? 'Rajkot' : 'New Delhi'}, India. 
+Task: Generate a hyper-realistic infrastructure crisis JSON payload based on relatable everyday citizen complaints (e.g. stray cattle, potholes, broken roads, sudden water cuts, uncollected garbage).
+GEOGRAPHIC CONSTRAINT: You MUST use real, accurate coordinates (Latitude/Longitude) and exact famous street/landmark names in ${activeCity === 'rajkot' ? 'Rajkot' : 'Delhi'} that correspond to the crisis. 
+- If waterlogging: use coordinates for ${activeCity === 'rajkot' ? 'Mavdi Bypass or 150ft Ring Road' : 'Minto Bridge or ITO'}. Focus on broken roads, potholes, and skidding two-wheelers.
+- If severe pollution / aqi: use coordinates for ${activeCity === 'rajkot' ? 'Kalavad Road or Yagnik Road' : 'Anand Vihar or Bawana'}. Focus on stray cattle blocking traffic, road dust, and breathing issues.
+- If frothing / water issues: use coordinates for ${activeCity === 'rajkot' ? 'Aji Dam or Nyari Dam' : 'Kalindi Kunj Yamuna Barrage or Okhla'}. Focus on sudden water cuts, pipeline bursts, or toxic foam affecting daily life.
+Do not use generic addresses. The data must perfectly map to a real ${activeCity === 'rajkot' ? 'Rajkot' : 'Delhi'} location. Make the descriptions sound like relatable civic complaints rather than highly technical engineering language. Ensure the exact details, names of streets (within the area), and phrasing of the complaint are completely UNIQUE and different every time. Be creative! 
+
+CRITICAL SEVERITY ANALYSIS:
+DO NOT make every incident a maximum 10 urgency. You MUST calculate the \`urgency_score\` (3 to 10) by internally analyzing 4 factors: 
+1. Crowd Density (Is this a major hub or a quiet street?)
+2. Scale of Hazard (How deep is the pothole? How toxic is the foam?)
+3. Traffic Impact (Is it causing a 5km gridlock?)
+4. Upvote Velocity (e.g., "Received 450 citizen upvotes in the last 15 minutes").
+Briefly mention these analytical factors in the \`description\` or \`routing_reason\` so the jury can see the AI's logic!`;
 
         const model = genAI.getGenerativeModel({ 
           model: "gemini-1.5-flash",
           systemInstruction: systemInstruction,
           generationConfig: {
-            temperature: 0.1,
+            temperature: 0.85,
             responseMimeType: "application/json"
           }
         });
 
-        const prompt = `Generate a hyper-realistic, highly detailed incident report in JSON format representing the following Delhi crisis scenario: "${scenario}".
+        const prompt = `Generate a hyper-realistic, highly detailed UNIQUE incident report in JSON format representing the following ${activeCity === 'rajkot' ? 'Rajkot' : 'Delhi'} crisis scenario: "${scenario}".
 Your response MUST be a single valid JSON object matching the following structure:
 {
   "title": "Highly descriptive, specific title in English mentioning the landmark and the emergency",
@@ -157,13 +201,13 @@ Specific rules for the JSON:
       } catch (aiErr: any) {
         executionLogs.push(`[${new Date().toISOString()}] [WARNING] Gemini API invocation/parsing failed: ${aiErr.message}`);
         executionLogs.push(`[${new Date().toISOString()}] [FIRESHELD-RESOLVER] Activating high-fidelity geodetic offline fallback...`);
-        generatedData = FALLBACKS[scenario];
+        generatedData = FALLBACKS[activeCity][scenario];
         methodUsed = "OFFLINE_FALLBACK";
       }
     } else {
       executionLogs.push(`[${new Date().toISOString()}] [WARNING] process.env.GEMINI_API_KEY is not defined in system environment.`);
       executionLogs.push(`[${new Date().toISOString()}] [FIRESHELD-RESOLVER] Activating high-fidelity geodetic offline fallback...`);
-      generatedData = FALLBACKS[scenario];
+      generatedData = FALLBACKS[activeCity][scenario];
       methodUsed = "OFFLINE_FALLBACK";
     }
 
@@ -171,6 +215,7 @@ Specific rules for the JSON:
     const primaryDept = generatedData.assigned_department || "pwd";
     const secondaryDept = generatedData.secondary_department || null;
 
+    const DEPARTMENT_EMPLOYEES = ALL_DEPARTMENT_EMPLOYEES[activeCity] || ALL_DEPARTMENT_EMPLOYEES['delhi'];
     const primaryEmployees = DEPARTMENT_EMPLOYEES[primaryDept] || [];
     const matchedPrimaryEmp = primaryEmployees[0] || null;
 
@@ -202,7 +247,7 @@ Specific rules for the JSON:
       routing_reason: matchedPrimaryEmp
         ? `Autonomously dispatched to Primary HOD Specialist ${matchedPrimaryEmp.name} (${matchedPrimaryEmp.title})${matchedSecondaryEmp ? ` in dual-field collaboration with ${matchedSecondaryEmp.name} (${matchedSecondaryEmp.title})` : ''} via Delhi Command AI Optimizer.`
         : generatedData.routing_reason,
-      status: matchedPrimaryEmp ? "dispatched" : "pending",
+      status: "reported",
       created_at: new Date().toISOString(),
 
       // Primary Dispatch Employee details

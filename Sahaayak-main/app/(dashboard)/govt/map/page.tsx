@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
 import { collection, onSnapshot, addDoc, doc, updateDoc, getDocs, deleteDoc, query, where } from 'firebase/firestore';
 import { useAuthStore } from '@/stores/authStore';
+import { useGovtStore } from '@/stores/govtStore';
 import dynamic from 'next/dynamic';
 
 const GovtInteractiveMap = dynamic(
@@ -27,45 +28,73 @@ const GovtInteractiveMap = dynamic(
 );
 
 
-const DEPARTMENTS = [
-  { id: 'pwd', name: 'PWD Roads', icon: '🛣️', color: 'text-blue-400 border-blue-900/30 bg-blue-950/20' },
-  { id: 'health_sanitation', name: 'Sanitation', icon: '🧹', color: 'text-teal-400 border-teal-900/30 bg-teal-950/20' },
-  { id: 'water_works', name: 'Water Works', icon: '🚰', color: 'text-sky-400 border-sky-900/30 bg-sky-950/20' },
-  { id: 'drainage', name: 'Sewerage & Drainage', icon: '💩', color: 'text-amber-400 border-amber-900/30 bg-amber-950/20' },
-  { id: 'electricity', name: 'Power & Grid', icon: '⚡', color: 'text-yellow-400 border-yellow-900/30 bg-yellow-950/20' },
-  { id: 'encroachment', name: 'Encroachment', icon: '🚧', color: 'text-rose-455 border-rose-900/30 bg-rose-950/20' },
-  { id: 'fire_safety', name: 'Fire Safety', icon: '🔥', color: 'text-red-500 border-red-900/30 bg-red-950/20' }
-];
-
-const DEPARTMENT_EMPLOYEES: Record<string, Array<{ id: string; name: string; title: string; defaultStatus: string; avatar: string }>> = {
-  pwd: [
-    { id: 'emp-pwd-1', name: 'Jayesh Rathod', title: 'Asphalt Maintenance Lead', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1' },
-    { id: 'emp-pwd-2', name: 'Amrit Parmar', title: 'Road Maintenance Assistant', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-2' }
+const ALL_DEPARTMENTS_UI: Record<string, any[]> = {
+  delhi: [
+    { id: 'pwd', name: 'PWD Roads', icon: '🛣️', color: 'text-blue-400 border-blue-900/30 bg-blue-950/20' },
+    { id: 'health_sanitation', name: 'Sanitation', icon: '🧹', color: 'text-teal-400 border-teal-900/30 bg-teal-950/20' },
+    { id: 'water_works', name: 'Water Works', icon: '🚰', color: 'text-sky-400 border-sky-900/30 bg-sky-950/20' },
+    { id: 'drainage', name: 'Sewerage & Drainage', icon: '💩', color: 'text-amber-400 border-amber-900/30 bg-amber-950/20' },
+    { id: 'electricity', name: 'Power & Grid', icon: '⚡', color: 'text-yellow-400 border-yellow-900/30 bg-yellow-950/20' },
+    { id: 'encroachment', name: 'Encroachment', icon: '🚧', color: 'text-rose-455 border-rose-900/30 bg-rose-950/20' },
+    { id: 'fire_safety', name: 'Fire Safety', icon: '🔥', color: 'text-red-500 border-red-900/30 bg-red-950/20' }
   ],
-  health_sanitation: [
-    { id: 'emp-san-1', name: 'Ramesh Koli', title: 'Ward 7 Sanitation Inspector', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-san-1' },
-    { id: 'emp-san-2', name: 'Hasmukh Vora', title: 'Solid Waste Supervisor', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-san-2' }
-  ],
-  water_works: [
-    { id: 'emp-water-1', name: 'Tushar Trivedi', title: 'Pipeline Field Assistant', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-water-1' },
-    { id: 'emp-water-2', name: 'Mansukh Koli', title: 'Pump Station Valve Operator', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-water-2' }
-  ],
-  drainage: [
-    { id: 'emp-drain-1', name: 'Sohan Prasad', title: 'Sewer Jetting Operator', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-drain-1' },
-    { id: 'emp-drain-2', name: 'Manu Rabari', title: 'Drainage Network Inspector', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-drain-2' }
-  ],
-  electricity: [
-    { id: 'emp-elec-1', name: 'Vijay Parmar', title: 'High Voltage Lineman', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-elec-1' },
-    { id: 'emp-elec-2', name: 'Haresh Solanki', title: 'Substation Technician', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-elec-2' }
-  ],
-  encroachment: [
-    { id: 'emp-enc-1', name: 'Ketan Chawda', title: 'Field Demolition Officer', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-enc-1' },
-    { id: 'emp-enc-2', name: 'Kanti Bhai', title: 'Estate Encroachment Surveyor', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-enc-2' }
-  ],
-  fire_safety: [
-    { id: 'emp-fire-1', name: 'Arjan Kher', title: 'Senior Fire Rescue Lead', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-fire-1' },
-    { id: 'emp-fire-2', name: 'Pravin Solanki', title: 'Emergency Rescue Driver', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-fire-2' }
+  rajkot: [
+    { id: 'rmc_roads', name: 'RMC Roads', icon: '🛣️', color: 'text-blue-400 border-blue-900/30 bg-blue-950/20' },
+    { id: 'rmc_solid_waste', name: 'Solid Waste', icon: '🧹', color: 'text-teal-400 border-teal-900/30 bg-teal-950/20' },
+    { id: 'rmc_water', name: 'Water Distribution', icon: '🚰', color: 'text-sky-400 border-sky-900/30 bg-sky-950/20' },
+    { id: 'rmc_drainage', name: 'Drainage', icon: '💩', color: 'text-amber-400 border-amber-900/30 bg-amber-950/20' },
+    { id: 'pgvcl', name: 'PGVCL Power', icon: '⚡', color: 'text-yellow-400 border-yellow-900/30 bg-yellow-950/20' }
   ]
+};
+
+const ALL_DEPARTMENT_EMPLOYEES_UI: Record<string, Record<string, any[]>> = {
+  delhi: {
+    pwd: [
+      { id: 'emp-pwd-1', name: 'Jayesh Rathod', title: 'Asphalt Maintenance Lead', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1' },
+      { id: 'emp-pwd-2', name: 'Amrit Parmar', title: 'Road Maintenance Assistant', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-2' }
+    ],
+    health_sanitation: [
+      { id: 'emp-san-1', name: 'Ramesh Koli', title: 'Ward 7 Sanitation Inspector', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-san-1' },
+      { id: 'emp-san-2', name: 'Hasmukh Vora', title: 'Solid Waste Supervisor', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-san-2' }
+    ],
+    water_works: [
+      { id: 'emp-water-1', name: 'Tushar Trivedi', title: 'Pipeline Field Assistant', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-water-1' },
+      { id: 'emp-water-2', name: 'Mansukh Koli', title: 'Pump Station Valve Operator', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-water-2' }
+    ],
+    drainage: [
+      { id: 'emp-drain-1', name: 'Sohan Prasad', title: 'Sewer Jetting Operator', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-drain-1' },
+      { id: 'emp-drain-2', name: 'Manu Rabari', title: 'Drainage Network Inspector', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-drain-2' }
+    ],
+    electricity: [
+      { id: 'emp-elec-1', name: 'Vijay Parmar', title: 'High Voltage Lineman', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-elec-1' },
+      { id: 'emp-elec-2', name: 'Haresh Solanki', title: 'Substation Technician', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-elec-2' }
+    ],
+    encroachment: [
+      { id: 'emp-enc-1', name: 'Ketan Chawda', title: 'Field Demolition Officer', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-enc-1' },
+      { id: 'emp-enc-2', name: 'Kanti Bhai', title: 'Estate Encroachment Surveyor', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-enc-2' }
+    ],
+    fire_safety: [
+      { id: 'emp-fire-1', name: 'Arjan Kher', title: 'Senior Fire Rescue Lead', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-fire-1' },
+      { id: 'emp-fire-2', name: 'Pravin Solanki', title: 'Emergency Rescue Driver', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-fire-2' }
+    ]
+  },
+  rajkot: {
+    rmc_roads: [
+      { id: 'emp-raj-roads-1', name: 'Bhupendra Chauhan', title: 'Patchwork Lead', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=raj-r-1' }
+    ],
+    rmc_solid_waste: [
+      { id: 'emp-raj-swm-1', name: 'Mukesh Chudasama', title: 'Garbage Collection Driver', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=raj-s-1' }
+    ],
+    rmc_water: [
+      { id: 'emp-raj-water-1', name: 'Bharat Makwana', title: 'Aji Dam Operator', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=raj-w-1' }
+    ],
+    rmc_drainage: [
+      { id: 'emp-raj-drain-1', name: 'Ritesh Vala', title: 'Sewer Inspector', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=raj-d-1' }
+    ],
+    pgvcl: [
+      { id: 'emp-raj-pgvcl-1', name: 'Arvind Vaghela', title: 'Feeder Technician', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=raj-p-1' }
+    ]
+  }
 };
 
 // Coordinates mapping and municipal GIS datasets are encapsulated inside GovtInteractiveMap.tsx
@@ -84,43 +113,11 @@ export default function Page() {
   const userDept = user?.department || null;
   const activeFilterDept = isScoped ? userDept : filterDept;
 
-  // Dynamic employee simulated live locations
-  const [employeePositions, setEmployeePositions] = useState<Record<string, { lat: number; lng: number; landmark: string; status: string }>>({
-    'emp-pwd-1': { lat: 22.2904, lng: 70.7749, landmark: 'Kalavad Road', status: 'DISPATCHED' },
-    'emp-pwd-2': { lat: 22.2929, lng: 70.7687, landmark: 'University Road', status: 'STANDBY' },
-    'emp-san-1': { lat: 22.2996, lng: 70.7974, landmark: 'Yagnik Road', status: 'DISPATCHED' },
-    'emp-san-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' },
-    'emp-water-1': { lat: 22.3278, lng: 70.7831, landmark: 'Madhapar', status: 'DISPATCHED' },
-    'emp-water-2': { lat: 22.2929, lng: 70.7687, landmark: 'University Road', status: 'STANDBY' },
-    'emp-drain-1': { lat: 22.2848, lng: 70.8038, landmark: 'Gondal Road', status: 'DISPATCHED' },
-    'emp-drain-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' },
-    'emp-elec-1': { lat: 22.2929, lng: 70.7687, landmark: 'University Road', status: 'DISPATCHED' },
-    'emp-elec-2': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'STANDBY' },
-    'emp-enc-1': { lat: 22.3039, lng: 70.8022, landmark: 'Central Delhi', status: 'DISPATCHED' },
-    'emp-fire-2': { lat: 22.2741, lng: 70.7915, landmark: 'Mavdi Area', status: 'DISPATCHED' }
-  });
+  // Dynamic employee simulated live locations from global store
+  const { activeCity, employeePositions } = useGovtStore();
 
-  // Sync simulated crew positions in real-time from Firestore telemetry
-  useEffect(() => {
-    const unsub = onSnapshot(collection(db, 'crew_telemetry'), (snapshot) => {
-      const livePositions: any = {};
-      snapshot.forEach(docSnap => {
-        const d = docSnap.data();
-        if (d.lat && d.lng && d.landmark && d.status) {
-          livePositions[docSnap.id] = {
-            lat: d.lat,
-            lng: d.lng,
-            landmark: d.landmark,
-            status: d.status
-          };
-        }
-      });
-      if (Object.keys(livePositions).length > 0) {
-        setEmployeePositions(prev => ({ ...prev, ...livePositions }));
-      }
-    });
-    return () => unsub();
-  }, []);
+  const DEPARTMENTS = ALL_DEPARTMENTS_UI[activeCity] || ALL_DEPARTMENTS_UI['delhi'];
+  const DEPARTMENT_EMPLOYEES = ALL_DEPARTMENT_EMPLOYEES_UI[activeCity] || ALL_DEPARTMENT_EMPLOYEES_UI['delhi'];
 
   // Real-time Firestore sync
   useEffect(() => {
@@ -150,81 +147,81 @@ export default function Page() {
       const seedData = [
         {
           title: "Major Pothole Cluster",
-          description: "Multiple deep potholes reported near the main Kalavad Road intersection, posing high risk to two-wheelers.",
+          description: "Multiple deep potholes reported near the main Connaught Place intersection, posing high risk to two-wheelers.",
           category: "government",
           assigned_department: "pwd",
           urgency_score: 8,
-          status: "pending",
-          latitude: 22.2904,
-          longitude: 70.7749,
-          landmark: "Kalavad Road Intersection",
+          status: "assigned",
+          latitude: 28.6315,
+          longitude: 77.2167,
+          landmark: "Connaught Place Intersection",
           created_at: new Date().toISOString(),
-          routing_reason: "AI classified under PWD Roads due to keyword match 'pothole', 'Kalavad Road'."
+          routing_reason: "AI classified under PWD Roads due to keyword match 'pothole', 'Connaught Place'."
         },
         {
           title: "Garbage Pile Overflow",
-          description: "Overflowing commercial garbage bins behind Yagnik Road market causing severe odor and blocking pedestrian pathways.",
+          description: "Overflowing commercial garbage bins behind Karol Bagh market causing severe odor and blocking pedestrian pathways.",
           category: "government",
           assigned_department: "health_sanitation",
           urgency_score: 5,
-          status: "pending",
-          latitude: 22.2996,
-          longitude: 70.7974,
-          landmark: "Yagnik Road Market",
+          status: "assigned",
+          latitude: 28.6538,
+          longitude: 77.1888,
+          landmark: "Karol Bagh Market",
           created_at: new Date().toISOString(),
           routing_reason: "AI routed to Sanitation due to keyword match 'garbage bins', 'odor'."
         },
         {
           title: "Main Water Pipeline Leakage",
-          description: "Pressurized drinking water leak from the municipal connection near Madhapar main road, flooding nearby shops.",
+          description: "Pressurized drinking water leak from the municipal connection near Civil Lines, flooding nearby shops.",
           category: "government",
           assigned_department: "water_works",
           urgency_score: 9,
-          status: "pending",
-          latitude: 22.3278,
-          longitude: 70.7831,
-          landmark: "Madhapar Main Road",
+          status: "assigned",
+          latitude: 28.6692,
+          longitude: 77.2273,
+          landmark: "Civil Lines Road",
           created_at: new Date().toISOString(),
           routing_reason: "AI critical alert flagged for Water Works due to 'pipeline leak' keyword."
         },
         {
           title: "Sewer Line Choke-up",
-          description: "Blocked sewerage line causing dirty water back-flow into residents basements near Gondal Road.",
+          description: "Blocked sewerage line causing dirty water back-flow into residents basements near ITO.",
           category: "government",
           assigned_department: "drainage",
           urgency_score: 8,
-          status: "pending",
-          latitude: 22.2848,
-          longitude: 70.8038,
-          landmark: "Gondal Road Sub-Sewer",
+          status: "assigned",
+          latitude: 28.6280,
+          longitude: 77.2433,
+          landmark: "ITO Sub-Sewer",
           created_at: new Date().toISOString(),
           routing_reason: "Drainage blockage identified. Immediate suction machine deployment required."
         },
         {
           title: "Broken Streetlight Mast",
-          description: "High mast streetlight pole leaning dangerously with dangling high voltage wires near University Road.",
+          description: "High mast streetlight pole leaning dangerously with dangling high voltage wires near India Gate.",
           category: "government",
           assigned_department: "electricity",
           urgency_score: 9,
-          status: "pending",
-          latitude: 22.2929,
-          longitude: 70.7687,
-          landmark: "University Road Campus",
+          status: "assigned",
+          latitude: 28.6129,
+          longitude: 77.2295,
+          landmark: "India Gate Central",
           created_at: new Date().toISOString(),
           routing_reason: "Electrical hazard detected. Urgent crew dispatched to secure high mast."
         },
         // 🚨 Dual department / 2 field collaboration incident report
         {
           title: "Water Rupture on Asphalt Pavement",
-          description: "Pressurized main water connection split near the main PWD Kalavad Road grid. Expanding water flooding has completely eroded the road surface, creating hazardous sinkholes.",
+          description: "Pressurized main water connection split near the main PWD Connaught Place grid. Expanding water flooding has completely eroded the road surface, creating hazardous sinkholes.",
           category: "government",
           assigned_department: "water_works",
           secondary_department: "pwd",
           urgency_score: 9,
-          status: "pending",
-          latitude: 22.2904,
-          longitude: 70.7749,
-          landmark: "Kalavad Road Grid",
+          status: "assigned",
+          latitude: 28.6315,
+          longitude: 77.2167,
+          landmark: "Connaught Place Grid",
           created_at: new Date().toISOString(),
           routing_reason: "AI Dual Routing: Primary Water Works (Pipeline Rupture) + Secondary PWD Roads (Pavement Erosion) dispatched dynamically."
         },
@@ -235,10 +232,10 @@ export default function Page() {
           assigned_department: "drainage",
           secondary_department: "encroachment",
           urgency_score: 8,
-          status: "pending",
-          latitude: 22.3039,
-          longitude: 70.8022,
-          landmark: "Central Delhi Market",
+          status: "assigned",
+          latitude: 28.6448,
+          longitude: 77.2167,
+          landmark: "Paharganj Market",
           created_at: new Date().toISOString(),
           routing_reason: "AI Dual Routing: Primary Sewerage Drainage + Secondary Encroachment path clearance logged simultaneously."
         }
@@ -247,11 +244,11 @@ export default function Page() {
       for (const item of seedData) {
         const deptId = item.assigned_department;
         const employees = DEPARTMENT_EMPLOYEES[deptId] || [];
-        const matchedEmp = employees[0] || null;
+        const matchedEmp = employees[0] || { name: 'AI Auto-Volunteer', title: 'Task Force Volunteer', avatar: `https://i.pravatar.cc/150?u=rand-${Math.random()}` };
         
         const secDeptId = (item as any).secondary_department;
         const secEmployees = secDeptId ? (DEPARTMENT_EMPLOYEES[secDeptId] || []) : [];
-        const secMatchedEmp = secEmployees[0] || null;
+        const secMatchedEmp = secEmployees.length > 0 ? secEmployees[0] : (secDeptId ? { name: 'Field Assistant', title: 'Secondary Volunteer', avatar: `https://i.pravatar.cc/150?u=rand2-${Math.random()}` } : null);
         
         const finalDoc = {
           ...item,
@@ -263,9 +260,9 @@ export default function Page() {
           secondary_worker_title: secMatchedEmp ? secMatchedEmp.title : null,
           secondary_worker_avatar: secMatchedEmp ? secMatchedEmp.avatar : null,
           
-          status: matchedEmp ? "dispatched" : "pending",
+          status: "in_progress",
           routing_reason: matchedEmp 
-            ? `Autonomously dispatched to HOD Specialist ${matchedEmp.name} (${matchedEmp.title})${secMatchedEmp ? ` with dual-field collaboration locked with ${secMatchedEmp.name} (${secMatchedEmp.title})` : ''} by MCD AI Command Optimizer.`
+            ? `Autonomously dispatched to ${matchedEmp.name} (${matchedEmp.title})${secMatchedEmp ? ` with dual-field collaboration locked with ${secMatchedEmp.name} (${secMatchedEmp.title})` : ''} by MCD AI Command Optimizer.`
             : item.routing_reason
         };
         

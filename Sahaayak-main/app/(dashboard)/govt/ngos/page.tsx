@@ -25,7 +25,7 @@ interface NGOData {
 export default function Page() {
   const [selectedNgo, setSelectedNgo] = useState<NGOData | null>(null);
 
-  const ngos = [
+  const [ngoList, setNgoList] = useState<NGOData[]>([
     { 
         id: 1, name: 'Red Cross Delhi', type: 'Medical / Disaster', d: 'District Zone 1', 
         s: 'Verified', h: '98%', reg: 'FCRA-94827-GJ', contact: 'Dr. Ramesh Shah',
@@ -58,7 +58,7 @@ export default function Page() {
         bio: 'Providing livelihood support and legal counsel to women in underserved urban clusters.',
         audits: 'Pass (Q3 2025)'
     },
-  ];
+  ]);
 
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-8 fade-in min-h-screen">
@@ -77,7 +77,7 @@ export default function Page() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-         {ngos.map((n, i) => (
+         {ngoList.map((n, i) => (
             <div key={i} className="card p-8 flex flex-col group hover:shadow-2xl transition-all relative overflow-hidden bg-white">
                <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 opacity-10 rotate-45 translate-x-10 -translate-y-10 group-hover:bg-blue-600 transition-all" />
                <div className="flex justify-between items-start mb-6">
@@ -94,7 +94,10 @@ export default function Page() {
 
                <div className="flex gap-2">
                   <button onClick={() => setSelectedNgo(n)} className="flex-1 py-3 bg-[var(--surface)] text-[var(--ink)] rounded-xl text-xs font-bold border border-[var(--border)] hover:bg-[var(--surface-2)] transition-colors flex items-center justify-center gap-2 shadow-sm"><ExternalLink size={14} /> View Profile</button>
-                  <button onClick={() => toast.success(`Official Audit Request sent to ${n.name}`)} className="px-6 py-3 bg-blue-600 text-white rounded-xl text-xs font-bold shadow-lg hover:bg-blue-700 transition-all">Audit</button>
+                  <button onClick={() => {
+                      setNgoList(prev => prev.map(item => item.id === n.id ? { ...item, s: 'Auditing...', audits: 'Audit Initiated' } : item));
+                      toast.success(`Official Audit Request sent to ${n.name}`);
+                  }} className="px-6 py-3 bg-blue-600 text-white rounded-xl text-xs font-bold shadow-lg hover:bg-blue-700 transition-all">Audit</button>
                </div>
             </div>
          ))}
@@ -141,7 +144,7 @@ export default function Page() {
                         </div>
                         <div className="space-y-1 p-4 bg-gray-50 rounded-2xl">
                             <h4 className="text-[10px] font-bold text-gray-600 uppercase tracking-widest flex items-center gap-1"><Globe size={10} /> Compliance</h4>
-                            <p className="text-xs font-bold text-green-600">STATE VERIFIED</p>
+                            <p className={`text-xs font-bold ${selectedNgo.s === 'Verified' ? 'text-green-600' : selectedNgo.s === 'Auditing...' ? 'text-amber-600 animate-pulse' : 'text-blue-600'}`}>{selectedNgo.s === 'Verified' ? 'STATE VERIFIED' : selectedNgo.s === 'Auditing...' ? 'AUDIT IN PROGRESS' : 'PENDING APPROVAL'}</p>
                         </div>
                     </section>
 
@@ -176,8 +179,17 @@ export default function Page() {
                  </div>
 
                  <div className="mt-8 pt-8 border-t flex gap-3">
-                    <button onClick={() => { setSelectedNgo(null); toast.success('Institutional Audit initiated via Government Portal.'); }} className="flex-1 py-4 bg-blue-600 text-white rounded-2xl font-bold shadow-xl hover:bg-blue-700 transition-all">Mandatory Audit</button>
-                    <button onClick={() => { setSelectedNgo(null); toast.success('Registry record updated.'); }} className="px-6 py-4 bg-gray-50 text-gray-500 rounded-2xl font-bold hover:bg-gray-100 transition-colors">Close</button>
+                    <button onClick={() => { 
+                        setNgoList(prev => prev.map(item => item.id === selectedNgo.id ? { ...item, s: 'Auditing...', audits: 'Audit in progress via Government Portal.' } : item));
+                        setSelectedNgo(null); 
+                        toast.success('Institutional Audit initiated via Government Portal. Scanning compliance...'); 
+                        
+                        setTimeout(() => {
+                            setNgoList(prev => prev.map(item => item.id === selectedNgo.id ? { ...item, s: 'Verified', audits: 'Pass (Just Now)' } : item));
+                            toast.success(`Audit complete for ${selectedNgo.name}: State Compliance Verified!`, { icon: '✅' });
+                        }, 4000);
+                    }} className="flex-1 py-4 bg-blue-600 text-white rounded-2xl font-bold shadow-xl hover:bg-blue-700 transition-all">Mandatory Audit</button>
+                    <button onClick={() => { setSelectedNgo(null); }} className="px-6 py-4 bg-gray-50 text-gray-500 rounded-2xl font-bold hover:bg-gray-100 transition-colors">Close</button>
                  </div>
               </div>
 

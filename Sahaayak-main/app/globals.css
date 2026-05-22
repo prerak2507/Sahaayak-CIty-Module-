@@ -450,3 +450,8 @@ h1, h2, h3, h4, h5, h6 {
   display: flex; 
   width: max-content; 
 }
+
+/* Fast Dark Mode Map Tiles */
+.dark-tiles {
+  filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7);
+}

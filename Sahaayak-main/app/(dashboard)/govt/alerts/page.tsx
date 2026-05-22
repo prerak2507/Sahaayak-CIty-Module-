@@ -8,9 +8,11 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
-import { collection, onSnapshot, doc, updateDoc, setDoc, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, doc, updateDoc, setDoc, addDoc, query, where, limit } from 'firebase/firestore';
+import { useAuthStore } from '@/stores/authStore';
 import dynamic from 'next/dynamic';
-import { CITY_COORDINATES } from '@/lib/data/govt-data';
+import 'leaflet/dist/leaflet.css';
+import { CITY_COORDINATES, ALL_DEPARTMENTS, getDeptIcon, ALL_DEPARTMENT_EMPLOYEES } from '@/lib/data/govt-data';
 
 const MapContainer = dynamic(() => import('react-leaflet').then(mod => mod.MapContainer), { ssr: false });
 const TileLayer = dynamic(() => import('react-leaflet').then(mod => mod.TileLayer), { ssr: false });
@@ -804,14 +806,14 @@ export default function CriticalAlertsPage() {
                   <MapContainer 
                     key={`${selectedAlert.id}-${selectedAlert.lat}-${selectedAlert.lng}`}
                     center={[selectedAlert.lat, selectedAlert.lng]} 
-                    zoom={13} 
-                    zoomControl={false}
-                    scrollWheelZoom={false}
+                    zoom={15} 
+                    zoomControl={true}
+                    scrollWheelZoom={true}
                     className="w-full h-full"
                   >
                     <TileLayer
-                      attribution='&copy; Google Satellite'
-                      url="https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&key=AIzaSyCn3DdnI_54i-9DQl77kBewgbka2-6jL1g"
+                      attribution='&copy; <a href="https://www.esri.com/">Esri</a>, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EAW, and the GIS User Community'
+                      url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
                     />
                     <Circle 
                       center={[selectedAlert.lat, selectedAlert.lng]} 

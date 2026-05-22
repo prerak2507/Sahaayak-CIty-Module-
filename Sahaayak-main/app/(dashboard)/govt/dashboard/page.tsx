@@ -10,15 +10,18 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
-import { collection, onSnapshot, doc, updateDoc, setDoc, query, where, limit } from 'firebase/firestore';
+import { collection, onSnapshot, doc, updateDoc, setDoc, addDoc, query, where, limit } from 'firebase/firestore';
 import { useAuthStore } from '@/stores/authStore';
 import dynamic from 'next/dynamic';
-import { CITY_COORDINATES, DEPARTMENTS, getDeptIcon, DEPARTMENT_EMPLOYEES } from '@/lib/data/govt-data';
+import { CITY_COORDINATES, ALL_DEPARTMENTS, getDeptIcon, ALL_DEPARTMENT_EMPLOYEES } from '@/lib/data/govt-data';
+import { useGovtStore } from '@/stores/govtStore';
 
 const MapContainer = dynamic(() => import('react-leaflet').then(mod => mod.MapContainer), { ssr: false });
 const TileLayer = dynamic(() => import('react-leaflet').then(mod => mod.TileLayer), { ssr: false });
 
-// DEPARTMENTS, DEPARTMENT_EMPLOYEES, getDeptIcon, CITY_COORDINATES imported from @/lib/data/govt-data
+// ALL_DEPARTMENTS, ALL_DEPARTMENT_EMPLOYEES, getDeptIcon, CITY_COORDINATES imported from @/lib/data/govt-data
+
+import GovtEmployeeDashboard from '@/components/dashboard/GovtEmployeeDashboard';
 
 export const initialCityData = {
   Delhi: [
@@ -47,6 +50,14 @@ const wardIssues: Record<string, Array<{ id: string; title: string; category: st
 
 export default function Page() {
   const { user } = useAuthStore();
+  const { 
+    activeCity,
+    cityWards, updateWardMetric, isEditingMetrics, toggleEditingMetrics,
+    employeePositions, updateEmployeeStatus, simulateEmployeeGPS,
+    forecastData, deployPreventiveUnit,
+    sentimentScore, sentimentFeed, issuePRStatement,
+    emergencyState, triggerEmergency, revokeEmergency
+  } = useGovtStore();
   const [allGovtNeeds, setAllGovtNeeds] = useState<any[]>([]);
   const [globalBroadcastMessage, setGlobalBroadcastMessage] = useState('');
   const [isSyncingNodes, setIsSyncingNodes] = useState(false);
@@ -54,8 +65,9 @@ export default function Page() {
   const [systemLogs, setSystemLogs] = useState<Array<{ time: string; text: string; category: string }>>([]);
   const [liveTelemetry, setLiveTelemetry] = useState<Record<string, any>>({});
 
+  const DEPARTMENTS = ALL_DEPARTMENTS[activeCity] || ALL_DEPARTMENTS['delhi'];
+  const DEPARTMENT_EMPLOYEES = ALL_DEPARTMENT_EMPLOYEES[activeCity] || ALL_DEPARTMENT_EMPLOYEES['delhi'];
   // Wards and City configurations inside dashboard Page
-  const [selectedCity, setSelectedCity] = useState('Delhi');
   const [selectedWard, setSelectedWard] = useState<string | null>(null);
   const [isSlideOpen, setIsSlideOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('all');
@@ -71,28 +83,7 @@ export default function Page() {
   } | null>(null);
   const [auditError, setAuditError] = useState<string | null>(null);
 
-  const [cityWards, setCityWards] = useState<Record<string, Array<{ id: string; name: string; open: number; red: number; amber: number; green: number; sla: number; top: string }>>>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('sahaayak_city_wards');
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed['Delhi']) {
-            return parsed;
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      }
-    }
-    return initialCityData;
-  });
-
-  useEffect(() => {
-    localStorage.setItem('sahaayak_city_wards', JSON.stringify(cityWards));
-  }, [cityWards]);
-
-  const currentWards = cityWards[selectedCity as keyof typeof cityWards] || cityWards['Delhi'];
+  const currentWards = cityWards[activeCity === 'rajkot' ? 'Rajkot' : 'Delhi'] || cityWards['Delhi'];
 
   const [editingWard, setEditingWard] = useState<any | null>(null);
   const [editOpen, setEditOpen] = useState(0);
@@ -113,31 +104,20 @@ export default function Page() {
     }
   }, [editingWard]);
 
+  if (user?.role === 'govt_employee') {
+    return <GovtEmployeeDashboard />;
+  }
+
   const handleSaveWard = () => {
     if (!editingWard) return;
-    const updated = {
-      ...editingWard,
+    updateWardMetric(activeCity === 'rajkot' ? 'Rajkot' : 'Delhi', editingWard.id, {
       open: editOpen,
       red: editRed,
       amber: editAmber,
       green: editGreen,
       sla: editSla,
       top: editTop
-    };
-
-    setCityWards(prev => {
-      const list = prev[selectedCity as keyof typeof prev] || [];
-      const updatedList = list.map(w => w.id === editingWard.id ? updated : w);
-      const newCityWards = {
-        ...prev,
-        [selectedCity]: updatedList
-      };
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('sahaayak_city_wards', JSON.stringify(newCityWards));
-      }
-      return newCityWards;
     });
-
     setEditingWard(null);
     toast.success(`Updated ${editingWard.name} successfully!`, { icon: '📝' });
   };
@@ -210,7 +190,7 @@ export default function Page() {
   // Sync basic statistics
   useEffect(() => {
     // 🚀 OPTIMIZATION: Bounded queries prevent large collections from freezing the main thread
-    const ngosQuery = query(collection(db, 'ngos'), where('verification_status', '==', 'verified'), limit(100));
+    const ngosQuery = query(collection(db, 'ngos'), limit(100));
     const unsubNgos = onSnapshot(ngosQuery, (snap) => {
       setStats(prev => ({ ...prev, ngos: snap.size }));
     });
@@ -393,7 +373,7 @@ export default function Page() {
         status: status,
         lat: liveTelemetry[user.id]?.lat || 22.2904,
         lng: liveTelemetry[user.id]?.lng || 70.7749,
-        landmark: liveTelemetry[user.id]?.landmark || 'Kalavad Road',
+        landmark: liveTelemetry[user.id]?.landmark || (activeCity === 'rajkot' ? 'Kalavad Road' : 'Connaught Place'),
         updated_at: new Date().toISOString()
       }, { merge: true });
       addSystemLog(`Field Crew Status Update: ${user.full_name} is now ${status}`, 'status');
@@ -441,7 +421,7 @@ export default function Page() {
     // Get live status & coordinates from Firestore crew_telemetry
     const myTelemetry = liveTelemetry[user.id] || {
       status: 'STANDBY',
-      landmark: 'Kalavad Road',
+      landmark: activeCity === 'rajkot' ? 'Kalavad Road' : 'Connaught Place',
       lat: 22.2904,
       lng: 70.7749
     };
@@ -547,12 +527,17 @@ export default function Page() {
             <div className="space-y-1.5 pt-2">
               <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest block">Simulate Geodetic Relocation:</span>
               <div className="grid grid-cols-2 gap-1.5">
-                {[
+                {(activeCity === 'rajkot' ? [
                   { name: 'Kalavad Road', lat: 22.2904, lng: 70.7749 },
                   { name: 'University Road', lat: 22.2929, lng: 70.7687 },
                   { name: 'Yagnik Road', lat: 22.2996, lng: 70.7974 },
                   { name: 'Madhapar Junction', lat: 22.3278, lng: 70.7831 }
-                ].map((loc) => {
+                ] : [
+                  { name: 'Connaught Place', lat: 28.6315, lng: 77.2167 },
+                  { name: 'ITO', lat: 28.6276, lng: 77.2411 },
+                  { name: 'Karol Bagh', lat: 28.6510, lng: 77.1903 },
+                  { name: 'AIIMS', lat: 28.5672, lng: 77.2100 }
+                ]).map((loc) => {
                   const isCurrent = myTelemetry.landmark === loc.name;
                   return (
                     <button
@@ -671,7 +656,10 @@ export default function Page() {
     const activeCrew = DEPARTMENT_EMPLOYEES[deptId] || [];
 
     return (
-      <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
+      <div className={`p-4 md:p-8 max-w-7xl mx-auto space-y-8 fade-in min-h-screen relative transition-colors duration-1000 ${emergencyState ? 'bg-red-950/20' : ''}`}>
+        {emergencyState && (
+          <div className="fixed inset-0 pointer-events-none z-0 border-[16px] border-red-600/20 animate-pulse" />
+        )}
         
         {/* HOD Header Banner */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-100 p-6 rounded-[2.5rem] border border-slate-200/80 shadow-sm relative overflow-hidden">
@@ -712,7 +700,7 @@ export default function Page() {
             <div className="space-y-4">
               {activeCrew.map((emp) => {
                 const assignedJobCount = deptTasks.filter(t => t.assigned_worker_name === emp.name && t.status !== 'completed').length;
-                const empLive = liveTelemetry[emp.id] || { status: emp.defaultStatus, landmark: 'Kalavad Road' };
+                const empLive = liveTelemetry[emp.id] || { status: emp.defaultStatus, landmark: activeCity === 'rajkot' ? 'Kalavad Road' : 'Connaught Place' };
                 return (
                   <div key={emp.id} className="flex justify-between items-center p-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-xs">
                     <div className="flex items-center gap-2.5">
@@ -841,15 +829,15 @@ export default function Page() {
               <span className="text-[8.5px] font-black text-slate-500 uppercase tracking-wider block">Target City Node</span>
               <div className="relative">
                 <select 
-                  value={selectedCity} 
-                  onChange={(e) => setSelectedCity(e.target.value)}
-                  className="bg-slate-900 border border-slate-800 text-blue-400 font-extrabold text-xs px-4 py-2.5 rounded-xl appearance-none pr-8 cursor-pointer focus:outline-none focus:border-blue-500 transition-colors"
+                  value={activeCity === 'rajkot' ? 'Rajkot' : 'Delhi'} 
+                  disabled
+                  className="bg-slate-900 border border-slate-800 text-blue-400 font-extrabold text-xs px-4 py-2.5 rounded-xl appearance-none pr-8 cursor-not-allowed opacity-80"
                 >
                   <option value="Ahmedabad">Ahmedabad Hub</option>
                   <option value="Delhi">Delhi MCD</option>
+                  <option value="Rajkot">Rajkot RMC</option>
                   <option value="Surat">Surat Hub</option>
                   <option value="Vadodara">Vadodara Hub</option>
-                  <option value="Gandhinagar">Gandhinagar Hub</option>
                 </select>
                 <ChevronDown size={14} className="text-blue-400 absolute right-3 top-3.5 pointer-events-none" />
               </div>
@@ -917,7 +905,7 @@ export default function Page() {
         <div className="flex justify-between items-center mb-8">
           <div>
             <h2 className="text-xl font-extrabold font-mukta text-white flex items-center gap-2">
-              <Building2 size={20} className="text-blue-400" /> Municipal Ward Nodes — {selectedCity}
+              <Building2 size={20} className="text-blue-400" /> Municipal Ward Nodes — {activeCity === 'rajkot' ? 'Rajkot' : 'Delhi'}
             </h2>
             <p className="text-xs text-slate-400 font-semibold mt-0.5">
               Live operational health and Service Level Agreement status per ward node
@@ -931,74 +919,251 @@ export default function Page() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {currentWards.map((ward) => (
-            <div 
-              key={ward.id}
-              className="bg-slate-900/60 border border-slate-850 hover:border-blue-500/20 rounded-3xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-            >
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <h3 className="font-extrabold text-sm text-slate-200">{ward.name}</h3>
-                  <span className={`text-2xl font-black ${ward.open < 5 ? 'text-emerald-400' : ward.open <= 10 ? 'text-amber-400' : 'text-rose-500'}`}>
-                    {ward.open}
-                  </span>
-                </div>
+          {(() => {
+            // Dynamically calculate ward metrics from actual AI incidents
+            const wardStats = [
+              { id: 'W1', name: 'Central Node (Zone A)', open: 0, red: 0, amber: 0, green: 0, sla: 100, incidents: [] as any[] },
+              { id: 'W2', name: 'Peripheral Grid (Zone B)', open: 0, red: 0, amber: 0, green: 0, sla: 100, incidents: [] as any[] },
+              { id: 'W3', name: 'Suburban Sector (Zone C)', open: 0, red: 0, amber: 0, green: 0, sla: 100, incidents: [] as any[] }
+            ];
 
-                <div className="flex gap-2">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Severity:</span>
-                  <div className="flex gap-1.5 items-center">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500 flex items-center justify-center text-[7px] text-white font-black">{ward.red}</span>
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500 flex items-center justify-center text-[7px] text-white font-black">{ward.amber}</span>
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex items-center justify-center text-[7px] text-white font-black">{ward.green}</span>
+            allGovtNeeds.forEach(need => {
+              const urgency = need.urgency_score || 0;
+              // Distribute deterministically based on ID length so it's consistent
+              const wardIndex = need.id.length % 3;
+              const ward = wardStats[wardIndex];
+              
+              ward.open++;
+              ward.incidents.push(need);
+              
+              if (urgency >= 8) ward.red++;
+              else if (urgency >= 5) ward.amber++;
+              else ward.green++;
+            });
+
+            return wardStats.map(ward => {
+              // Calculate dynamic SLA based on open high-urgency issues
+              const slaImpact = (ward.red * 5) + (ward.amber * 2);
+              const dynamicSla = Math.max(0, 100 - slaImpact);
+              
+              // Get most common top incident or latest high urgency
+              const topIncident = ward.incidents.sort((a, b) => (b.urgency_score || 0) - (a.urgency_score || 0))[0]?.title || 'System nominal';
+
+              return (
+                <div key={ward.id} className="bg-white border border-slate-200 rounded-3xl p-6 flex flex-col justify-between shadow-sm hover:shadow-md hover:-translate-y-1 transition-all relative overflow-hidden group">
+                  <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
+                    <Activity size={80} />
+                  </div>
+                  <div className="space-y-4 relative z-10">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h3 className="font-extrabold text-slate-800 text-lg">{ward.name}</h3>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Ward ID: {ward.id}</p>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-2xl font-black text-slate-800">{ward.open}</span>
+                        <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest leading-tight">Open<br/>Issues</p>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-2">
+                      <div className="flex-1 bg-red-50 text-red-600 rounded-xl py-2 flex flex-col items-center justify-center border border-red-100 relative overflow-hidden">
+                        <span className="text-sm font-black">{ward.red}</span>
+                        <span className="text-[8px] font-bold uppercase tracking-widest">High</span>
+                        {ward.red > 0 && <div className="absolute bottom-0 w-full h-0.5 bg-red-500 animate-pulse" />}
+                      </div>
+                      <div className="flex-1 bg-amber-50 text-amber-600 rounded-xl py-2 flex flex-col items-center justify-center border border-amber-100">
+                        <span className="text-sm font-black">{ward.amber}</span>
+                        <span className="text-[8px] font-bold uppercase tracking-widest">Med</span>
+                      </div>
+                      <div className="flex-1 bg-emerald-50 text-emerald-600 rounded-xl py-2 flex flex-col items-center justify-center border border-emerald-100">
+                        <span className="text-sm font-black">{ward.green}</span>
+                        <span className="text-[8px] font-bold uppercase tracking-widest">Low</span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-[10px] font-bold text-slate-500">
+                        <span>AI Calculated SLA</span>
+                        <span className={dynamicSla < 60 ? 'text-red-500' : 'text-emerald-500'}>{dynamicSla}%</span>
+                      </div>
+                      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div 
+                          className={`h-full rounded-full transition-all duration-1000 ${dynamicSla < 60 ? 'bg-red-500' : 'bg-emerald-500'}`} 
+                          style={{ width: `${dynamicSla}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100">
+                      <p className="text-[9px] font-bold text-blue-500 uppercase tracking-widest mb-1">AI Detected Critical Thread</p>
+                      <p className="text-xs text-slate-700 font-semibold truncate" title={topIncident}>{topIncident}</p>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-4 pt-4 border-t border-slate-100 flex gap-2">
+                    <button className="flex-1 py-2 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl text-xs font-bold transition-colors">
+                      View Diagnostics
+                    </button>
+                    <button disabled className="px-4 py-2 bg-blue-50 text-blue-400 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-not-allowed">
+                      <Sparkles size={12} className="animate-pulse" /> Auto-Managed
+                    </button>
                   </div>
                 </div>
-
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[10px] font-bold text-slate-400">
-                    <span>SLA Compliance</span>
-                    <span className={ward.sla < 60 ? 'text-rose-400' : 'text-blue-400'}>{ward.sla}%</span>
-                  </div>
-                  <div className="h-1 bg-slate-800 rounded-full overflow-hidden">
-                    <div 
-                      className={`h-full ${ward.sla < 65 ? 'bg-rose-500' : 'bg-blue-500'}`} 
-                      style={{ width: `${ward.sla}%` }} 
-                    />
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-slate-800/80">
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Top Incident</p>
-                  <p className="text-xs text-slate-300 font-semibold truncate mt-1">{ward.top}</p>
-                </div>
-              </div>
-
-              <div className="mt-6 flex gap-3">
-                <button 
-                  onClick={() => {
-                    setSelectedWard(ward.name);
-                    setIsSlideOpen(true);
-                  }}
-                  className="flex-1 py-2.5 bg-slate-950 hover:bg-blue-950 border border-slate-800 hover:border-blue-500/20 text-slate-300 hover:text-blue-400 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1"
-                >
-                  View Ward <ChevronRight size={14} />
-                </button>
-                <button 
-                  onClick={() => setEditingWard(ward)}
-                  className="px-3.5 py-2.5 bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-400 hover:text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center"
-                  title="Edit Ward Data"
-                >
-                  ✏️
-                </button>
-              </div>
-            </div>
-          ))}
+              );
+            });
+          })()}
         </div>
       </section>
 
+      {/* ========================================================================= */}
+      {/* 👑 COMMISSIONER STRATEGIC POWER FEATURES (NEW) */}
+      {/* ========================================================================= */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10 mt-8">
+        
+        {/* 1. Predictive AI Forecasting Widget */}
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Sparkles size={16} className="text-indigo-600" />
+              <h3 className="font-extrabold text-slate-800 text-lg">AI Disaster Forecast</h3>
+            </div>
+            <div className="space-y-3">
+              {forecastData.map(f => (
+                <div key={f.id} className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
+                  <div className="flex justify-between items-start mb-1">
+                    <span className="text-[10px] font-black uppercase text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">{f.ward}</span>
+                    <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${f.risk > 70 ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600'}`}>
+                      {f.risk}% Risk
+                    </span>
+                  </div>
+                  <p className="text-xs font-bold text-slate-700">{f.type}</p>
+                  <div className="flex justify-between items-center mt-2 pt-2 border-t border-slate-200/50">
+                    <span className="text-[9px] text-slate-500 font-bold uppercase">{f.timeframe}</span>
+                    <button 
+                      onClick={async () => {
+                        deployPreventiveUnit(f.id);
+                        toast.success(`Preventive unit deployed to ${f.ward}. Risk dropping!`, { icon: '🛡️' });
+                        addSystemLog(`PRE-DEPLOYMENT: Unit dispatched to ${f.ward} for ${f.type}`, 'broadcast');
+                        
+                        try {
+                          await addDoc(collection(db, 'needs'), {
+                            title: `PREVENTIVE: ${f.type} risk lowered`,
+                            category: 'Emergency Response',
+                            urgency_score: 9.5,
+                            status: 'in_progress',
+                            city: 'Delhi',
+                            assignment_type: 'government',
+                            assigned_department: 'disaster_management',
+                            assigned_worker_name: 'AI Auto-Response Unit',
+                            routing_reason: `Pre-deployed based on ${f.risk}% risk forecast for ${f.ward}.`,
+                            timestamp: new Date().toISOString()
+                          });
+                        } catch(e) { console.error(e) }
+                      }}
+                      className="text-[9px] font-black bg-indigo-600 hover:bg-indigo-700 text-white px-2 py-1 rounded transition-colors"
+                    >
+                      Pre-Deploy Unit
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
 
+        {/* 2. Public Sentiment Monitor */}
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div className="flex justify-between items-center mb-4">
+              <div className="flex items-center gap-2">
+                <Globe size={16} className="text-blue-500" />
+                <h3 className="font-extrabold text-slate-800 text-lg">Public Sentiment</h3>
+              </div>
+              <div className={`text-2xl font-black ${sentimentScore > 50 ? 'text-emerald-500' : 'text-amber-500'}`}>
+                {sentimentScore}<span className="text-xs text-slate-400">/100</span>
+              </div>
+            </div>
+            
+            <div className="space-y-3 h-48 overflow-y-auto pr-2 custom-scrollbar">
+              {sentimentFeed.map(post => (
+                <div key={post.id} className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="text-[10px] font-bold text-slate-600">{post.user}</span>
+                    <span className="text-[8px] text-slate-400">{post.time}</span>
+                  </div>
+                  <p className="text-[11px] text-slate-700 leading-snug">"{post.text}"</p>
+                  <div className="mt-1 flex">
+                    <span className={`w-2 h-2 rounded-full ${post.sentiment === 'positive' ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <button 
+            onClick={() => {
+              toast.success("Official PR Statement broadcasted. Auto-reply sequence initiated.");
+              issuePRStatement("🚨 General Alert: MCD Response teams have been activated city-wide. Avoid waterlogged areas.");
+              
+              setTimeout(() => {
+                issuePRStatement("Replying to @DelhiCitizen99: We have dispatched PWD electricians to Paharganj. ETA 15 mins. Please stay safe.");
+              }, 2500);
+              
+              setTimeout(() => {
+                issuePRStatement("Replying to @AngryCommuter: Traffic police and suction pumps are at ITO now. Please use alternate routes.");
+              }, 5000);
+            }}
+            className="w-full mt-4 py-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[10px] font-black uppercase rounded-xl transition-colors"
+          >
+            Deploy Assurance Sequence
+          </button>
+        </div>
+
+        {/* 3. National Escalation (Red Button) */}
+        <div className={`border rounded-3xl p-6 shadow-sm flex flex-col justify-between transition-colors duration-500 ${emergencyState ? 'bg-red-950 border-red-900 shadow-red-900/50 shadow-2xl' : 'bg-white border-slate-200'}`}>
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <AlertTriangle size={16} className={emergencyState ? 'text-red-400 animate-pulse' : 'text-rose-500'} />
+              <h3 className={`font-extrabold text-lg ${emergencyState ? 'text-red-100' : 'text-slate-800'}`}>National Escalation</h3>
+            </div>
+            <p className={`text-xs leading-relaxed ${emergencyState ? 'text-red-300' : 'text-slate-500'}`}>
+              Triggering a State of Emergency will immediately notify the NDRF (National Disaster Response Force) and override all municipal command channels to high-alert status.
+            </p>
+            {emergencyState && (
+              <div className="mt-4 p-3 bg-red-900/50 border border-red-500/30 rounded-xl text-center">
+                <span className="text-[10px] font-black text-red-400 uppercase tracking-widest animate-pulse">
+                  🚨 NDRF UNITS DISPATCHED TO CITY PERIMETER
+                </span>
+              </div>
+            )}
+          </div>
+          <button 
+            onClick={() => {
+              if (emergencyState) {
+                revokeEmergency();
+                toast.success("State of Emergency revoked. City returning to normal operations.");
+              } else {
+                if (window.confirm("CRITICAL WARNING: Are you sure you want to declare a State of Emergency and request NDRF intervention?")) {
+                  triggerEmergency();
+                  addSystemLog("🚨 STATE OF EMERGENCY DECLARED BY COMMISSIONER. NDRF DEPLOYED.", "broadcast");
+                  toast.error("STATE OF EMERGENCY DECLARED", { icon: '🚨', duration: 5000 });
+                }
+              }
+            }}
+            className={`w-full mt-4 py-3.5 text-xs font-black uppercase tracking-wider rounded-xl transition-all ${
+              emergencyState 
+                ? 'bg-red-500 hover:bg-red-400 text-white shadow-[0_0_15px_rgba(239,68,68,0.5)]' 
+                : 'bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700'
+            }`}
+          >
+            {emergencyState ? 'REVOKE EMERGENCY STATUS' : 'DECLARE STATE OF EMERGENCY'}
+          </button>
+        </div>
+
+      </section>
 
       {/* OPERATIONS CONSOLE CONTAINER ROW */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch relative z-10 mt-8">
         
         {/* LEFT COLUMN: GLOBAL COMMAND AUDIT STREAM */}
         <div className="lg:col-span-8 bg-slate-900/5 backdrop-blur-sm border border-slate-200 rounded-[2.5rem] p-8 shadow-xl flex flex-col justify-between space-y-6 relative overflow-hidden bg-white">
@@ -1297,96 +1462,96 @@ export default function Page() {
       {/* ✏️ COMMISSIONER WARD DATA EDIT MODAL */}
       {/* ========================================================================= */}
       {editingWard && (
-        <div className="fixed inset-0 z-[3000] flex items-center justify-center p-4 text-white">
-          <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={() => setEditingWard(null)} />
-          <div className="relative bg-slate-900 border border-slate-800 w-full max-w-lg rounded-[2.5rem] p-8 flex flex-col shadow-2xl animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-[3000] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setEditingWard(null)} />
+          <div className="relative bg-white border border-slate-100 w-full max-w-lg rounded-[2.5rem] p-8 flex flex-col shadow-2xl animate-in zoom-in-95 duration-200">
             
-            <div className="flex justify-between items-start mb-6 pb-4 border-b border-slate-800">
+            <div className="flex justify-between items-start mb-6 pb-4 border-b border-slate-100">
               <div>
-                <h3 className="text-lg font-extrabold font-mukta text-white">Edit Ward Node Parameters</h3>
-                <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">{selectedCity} Commissioner overrides</p>
+                <h3 className="text-lg font-extrabold font-mukta text-slate-800">Edit Ward Node Parameters</h3>
+                <p className="text-[9px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">{activeCity === 'rajkot' ? 'Rajkot' : 'Delhi'} Commissioner overrides</p>
               </div>
               <button 
                 onClick={() => setEditingWard(null)}
-                className="w-8 h-8 rounded-full bg-slate-950 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white"
+                className="w-8 h-8 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors"
               >
                 &times;
               </button>
             </div>
 
             <div className="space-y-4 mb-8 text-left max-h-[380px] overflow-y-auto pr-2">
-              <div className="bg-slate-950 p-4 rounded-2xl border border-slate-850">
-                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Ward Node Name</p>
-                <p className="text-xs font-bold text-slate-200 mt-1">{editingWard.name}</p>
+              <div className="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100">
+                <p className="text-[10px] text-indigo-500 font-bold uppercase tracking-wider">Ward Node Name</p>
+                <p className="text-sm font-black text-indigo-900 mt-1">{editingWard.name}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Total Open Issues</label>
+                  <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Total Open Issues</label>
                   <input 
                     type="number" 
                     value={editOpen} 
                     onChange={(e) => setEditOpen(parseInt(e.target.value) || 0)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">SLA Compliance (%)</label>
+                  <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">SLA Compliance (%)</label>
                   <input 
                     type="number" 
                     min="0"
                     max="100"
                     value={editSla} 
                     onChange={(e) => setEditSla(Math.min(100, Math.max(0, parseInt(e.target.value) || 0)))}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
 
-              <div className="bg-slate-950/40 p-4 rounded-2xl border border-slate-850 space-y-4">
-                <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">Severity Distribution</span>
+              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-4">
+                <span className="text-[9px] font-black text-slate-500 uppercase tracking-wider block">Severity Distribution</span>
                 
                 <div className="grid grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <span className="text-[8px] font-bold text-rose-400 uppercase block">Red (High)</span>
+                    <span className="text-[8px] font-bold text-red-500 uppercase block">Red (High)</span>
                     <input 
                       type="number" 
                       value={editRed} 
                       onChange={(e) => setEditRed(parseInt(e.target.value) || 0)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                   
                   <div className="space-y-1">
-                    <span className="text-[8px] font-bold text-amber-400 uppercase block">Amber (Med)</span>
+                    <span className="text-[8px] font-bold text-amber-500 uppercase block">Amber (Med)</span>
                     <input 
                       type="number" 
                       value={editAmber} 
                       onChange={(e) => setEditAmber(parseInt(e.target.value) || 0)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-[8px] font-bold text-emerald-400 uppercase block">Green (Low)</span>
+                    <span className="text-[8px] font-bold text-emerald-500 uppercase block">Green (Low)</span>
                     <input 
                       type="number" 
                       value={editGreen} 
                       onChange={(e) => setEditGreen(parseInt(e.target.value) || 0)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Top Incident Description</label>
+                <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Top Incident Description</label>
                 <textarea 
                   value={editTop} 
                   onChange={(e) => setEditTop(e.target.value)}
                   rows={2}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                 />
               </div>
             </div>
@@ -1394,13 +1559,13 @@ export default function Page() {
             <div className="flex gap-3 w-full">
               <button 
                 onClick={() => setEditingWard(null)} 
-                className="flex-1 py-3 bg-slate-950 border border-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold transition-all"
+                className="flex-1 py-3 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl text-xs font-bold transition-all"
               >
                 Cancel
               </button>
               <button 
                 onClick={handleSaveWard}
-                className="flex-[2] py-3 bg-blue-750 hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-all shadow-lg"
+                className="flex-[2] py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-md"
               >
                 Save Overrides
               </button>
