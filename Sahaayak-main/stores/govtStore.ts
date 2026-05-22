@@ -53,7 +53,7 @@ export interface GovtState {
   
   // Personnel GPS & Status
   employeePositions: Record<string, EmployeeStatus>;
-  updateEmployeeStatus: (empId: string, status: string) => void;
+  updateEmployeeStatus: (empId: string, status: EmployeeStatus['status']) => void;
   simulateEmployeeGPS: (empId: string, landmark: string, lat: number, lng: number) => void;
 
   // Predictive AI Forecasting
