@@ -24,7 +24,7 @@ export default function GovtEmployeeDashboard() {
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const tasksData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const tasksData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as any[];
       setTasks(tasksData.filter(t => !t.is_archived));
       setLoading(false);
     });

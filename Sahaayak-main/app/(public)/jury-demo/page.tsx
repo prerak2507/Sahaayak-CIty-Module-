@@ -27,7 +27,7 @@ interface ChatMessage {
 export default function StandaloneJuryPage() {
   // --- Core Simulation State ---
   const [activeScenario, setActiveScenario] = useState<string | null>(null);
-  const [activeGeofenceSector, setActiveGeofenceSector] = useState<'delhi' | 'mumbai' | 'disabled'>('delhi');
+  const [activeGeofenceSector, setActiveGeofenceSector] = useState<'delhi' | 'mumbai' | 'rajkot' | 'disabled'>('delhi');
   const [firebaseLogs, setFirebaseLogs] = useState<any[]>([]);
   const [activeSos, setActiveSos] = useState<any | null>(null);
   const [isSosModalOpen, setIsSosModalOpen] = useState(false);
