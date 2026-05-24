@@ -22,6 +22,7 @@ const TileLayer = dynamic(() => import('react-leaflet').then(mod => mod.TileLaye
 // ALL_DEPARTMENTS, ALL_DEPARTMENT_EMPLOYEES, getDeptIcon, CITY_COORDINATES imported from @/lib/data/govt-data
 
 import GovtEmployeeDashboard from '@/components/dashboard/GovtEmployeeDashboard';
+import GovtWorkerDashboard from '@/components/dashboard/GovtWorkerDashboard';
 
 export const initialCityData = {
   Delhi: [
@@ -106,6 +107,10 @@ export default function Page() {
 
   if (user?.role === 'govt_employee') {
     return <GovtEmployeeDashboard />;
+  }
+
+  if (user?.role === 'govt_worker') {
+    return <GovtWorkerDashboard />;
   }
 
   const handleSaveWard = () => {

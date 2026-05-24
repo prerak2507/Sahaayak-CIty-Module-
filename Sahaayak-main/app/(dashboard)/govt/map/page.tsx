@@ -144,6 +144,14 @@ export default function Page() {
     setIsSeeding(true);
     const toastId = toast.loading("Connecting to MCD Command AI agent...");
     try {
+      // First clear any existing simulation nodes to prevent duplicates
+      const q = query(collection(db, 'needs'), where('category', '==', 'government'));
+      const snapshot = await getDocs(q);
+      for (const docSnap of snapshot.docs) {
+        await deleteDoc(doc(db, 'needs', docSnap.id));
+      }
+
+
       const seedData = [
         {
           title: "Major Pothole Cluster",
