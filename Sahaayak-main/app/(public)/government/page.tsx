@@ -82,7 +82,8 @@ export default function GovernmentDashboard() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      if (!isAuthenticated || user?.role !== 'govt_officer') {
+      const allowedRoles = ['govt_officer', 'govt_employee', 'super_admin', 'platform_admin'];
+      if (!isAuthenticated || !allowedRoles.includes(user?.role || '')) {
         toast.error("Access Denied: MCD Executive Commissioner clearance required.", { id: 'auth-err' });
         router.push('/');
       }

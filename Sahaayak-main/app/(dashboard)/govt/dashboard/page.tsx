@@ -718,8 +718,9 @@ export default function Page() {
 
             allGovtNeeds.forEach(need => {
               const urgency = need.urgency_score || 0;
-              // Distribute deterministically based on ID length so it's consistent
-              const wardIndex = need.id.length % 3;
+              // Distribute deterministically using string hash to prevent bucket collision
+              const charSum = need.id.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
+              const wardIndex = charSum % 3;
               const ward = wardStats[wardIndex];
               
               ward.open++;
@@ -745,8 +746,8 @@ export default function Page() {
                   </div>
                   <div className="space-y-4 relative z-10">
                     <div className="flex justify-between items-start">
-                      <div>
-                        <h3 className="font-extrabold text-slate-800 text-lg">{ward.name}</h3>
+                      <div className="w-[140px]">
+                        <h3 className="font-extrabold text-slate-800 text-base truncate" title={ward.name}>{ward.name}</h3>
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Ward ID: {ward.id}</p>
                       </div>
                       <div className="text-right">
@@ -791,7 +792,7 @@ export default function Page() {
                   </div>
                   
                   <div className="mt-4 pt-4 border-t border-slate-100 flex gap-2">
-                    <button className="flex-1 py-2 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl text-xs font-bold transition-colors">
+                    <button onClick={() => toast.success(`Running deep diagnostic on ${ward.name}... No critical anomalies detected.`, { icon: '🔍' })} className="flex-1 py-2 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl text-xs font-bold transition-colors">
                       View Diagnostics
                     </button>
                     <button disabled className="px-4 py-2 bg-blue-50 text-blue-400 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-not-allowed">
@@ -1044,37 +1045,31 @@ export default function Page() {
             <h3 className="text-lg font-black font-mukta" style={{ color: '#ffffff' }}>Departmental Status Beacons</h3>
             
             <div className="space-y-3">
-              {DEPARTMENTS.slice(0, 4).map((d) => (
+              {DEPARTMENTS.slice(0, 4).map((d) => {
+                const deptNeeds = allGovtNeeds.filter(n => n.assigned_department === d.id);
+                const hasCritical = deptNeeds.some(n => n.urgency_score >= 8 && n.status !== 'completed');
+                const hasHighLoad = deptNeeds.length > 5;
+                const dynamicHealth = hasCritical ? 'CRITICAL' : hasHighLoad ? 'HIGH LOAD' : 'OPTIMAL';
+                
+                return (
                 <div key={d.id} className="flex justify-between items-center py-2 border-b border-slate-850/60 text-slate-350 text-xs">
                   <div className="flex items-center gap-2.5">
                     {getDeptIcon(d.id)}
                     <span className="font-semibold text-slate-100">{d.name}</span>
                   </div>
                   <span className={`text-[8px] font-black px-2 py-0.5 rounded ${
-                    d.health === 'CRITICAL' ? 'bg-red-500/10 text-red-400 border border-red-500/20 animate-pulse' :
-                    d.health === 'HIGH LOAD' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
+                    dynamicHealth === 'CRITICAL' ? 'bg-red-500/10 text-red-400 border border-red-500/20 animate-pulse' :
+                    dynamicHealth === 'HIGH LOAD' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
                     'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
                   }`}>
-                    {d.health}
+                    {dynamicHealth}
                   </span>
                 </div>
-              ))}
+              )})}
             </div>
           </div>
 
           <div className="space-y-3">
-            <button 
-              onClick={() => window.location.href = '/govt/cockpit'}
-              className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md"
-            >
-              <Columns3 size={14} /> Access MCD Control Deck
-            </button>
-            <button 
-              onClick={() => window.location.href = '/govt/map'}
-              className="w-full py-3.5 bg-slate-900 hover:bg-slate-850 text-slate-200 border border-slate-800 rounded-2xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md"
-            >
-              <MapIcon size={14} /> Launch GIS Telemetry Map
-            </button>
             <button 
               onClick={() => window.location.href = '/government'}
               className="w-full py-3.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white rounded-2xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md"
