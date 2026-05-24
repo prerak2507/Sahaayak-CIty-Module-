@@ -88,9 +88,9 @@ export default function GovtInteractiveMap({
   const getDeptIcon = (deptId: string) => {
     switch (deptId) {
       case 'pwd': return '🛣️';
-      case 'health_sanitation': return '🧹';
+      case 'health_sanitation': return '🗑️';
       case 'water_works': return '🚰';
-      case 'drainage': return '💩';
+      case 'drainage': return '🌊';
       case 'electricity': return '⚡';
       case 'encroachment': return '🚧';
       case 'fire_safety': return '🔥';

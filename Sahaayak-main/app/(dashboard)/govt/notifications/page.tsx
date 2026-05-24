@@ -375,7 +375,7 @@ export default function NotificationsPage() {
     playSynthesizerChime('click');
     try {
       await deleteDoc(doc(db, 'notifications', notifId));
-      toast('Alert cleared from dashboard archives', { icon: '🧹' });
+      toast('Alert cleared from dashboard archives', { icon: '🗑️' });
     } catch (e) {
       toast.error('Failed to clear alert.');
     }

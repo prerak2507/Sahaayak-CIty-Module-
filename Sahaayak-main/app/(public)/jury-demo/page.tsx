@@ -192,13 +192,13 @@ export default function StandaloneJuryPage() {
     if (isClearing) return;
     scrollToTerminal();
     setIsClearing(true);
-    const toastId = toast.loading("Purging simulation nodes in Delhi sector...", { icon: '🧹' });
+    const toastId = toast.loading("Purging simulation nodes in Delhi sector...", { icon: '🗑️' });
     
     try {
       await fetch('/api/govt/jury-demo', { method: 'DELETE' });
       setRawJsonResponse(null);
       setActiveScenario(null);
-      toast.success("Delhi simulation grid refreshed!", { id: toastId, icon: '🧹' });
+      toast.success("Delhi simulation grid refreshed!", { id: toastId, icon: '🗑️' });
     } catch (err: any) {
       console.error(err);
       toast.error("Wipe grid failed.", { id: toastId });

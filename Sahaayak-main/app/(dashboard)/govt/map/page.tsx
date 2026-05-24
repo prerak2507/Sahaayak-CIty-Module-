@@ -31,18 +31,18 @@ const GovtInteractiveMap = dynamic(
 const ALL_DEPARTMENTS_UI: Record<string, any[]> = {
   delhi: [
     { id: 'pwd', name: 'PWD Roads', icon: '🛣️', color: 'text-blue-400 border-blue-900/30 bg-blue-950/20' },
-    { id: 'health_sanitation', name: 'Sanitation', icon: '🧹', color: 'text-teal-400 border-teal-900/30 bg-teal-950/20' },
+    { id: 'health_sanitation', name: 'Sanitation', icon: '🗑️', color: 'text-teal-400 border-teal-900/30 bg-teal-950/20' },
     { id: 'water_works', name: 'Water Works', icon: '🚰', color: 'text-sky-400 border-sky-900/30 bg-sky-950/20' },
-    { id: 'drainage', name: 'Sewerage & Drainage', icon: '💩', color: 'text-amber-400 border-amber-900/30 bg-amber-950/20' },
+    { id: 'drainage', name: 'Sewerage & Drainage', icon: '🌊', color: 'text-amber-400 border-amber-900/30 bg-amber-950/20' },
     { id: 'electricity', name: 'Power & Grid', icon: '⚡', color: 'text-yellow-400 border-yellow-900/30 bg-yellow-950/20' },
     { id: 'encroachment', name: 'Encroachment', icon: '🚧', color: 'text-rose-455 border-rose-900/30 bg-rose-950/20' },
     { id: 'fire_safety', name: 'Fire Safety', icon: '🔥', color: 'text-red-500 border-red-900/30 bg-red-950/20' }
   ],
   rajkot: [
     { id: 'rmc_roads', name: 'RMC Roads', icon: '🛣️', color: 'text-blue-400 border-blue-900/30 bg-blue-950/20' },
-    { id: 'rmc_solid_waste', name: 'Solid Waste', icon: '🧹', color: 'text-teal-400 border-teal-900/30 bg-teal-950/20' },
+    { id: 'rmc_solid_waste', name: 'Solid Waste', icon: '🗑️', color: 'text-teal-400 border-teal-900/30 bg-teal-950/20' },
     { id: 'rmc_water', name: 'Water Distribution', icon: '🚰', color: 'text-sky-400 border-sky-900/30 bg-sky-950/20' },
-    { id: 'rmc_drainage', name: 'Drainage', icon: '💩', color: 'text-amber-400 border-amber-900/30 bg-amber-950/20' },
+    { id: 'rmc_drainage', name: 'Drainage', icon: '🌊', color: 'text-amber-400 border-amber-900/30 bg-amber-950/20' },
     { id: 'pgvcl', name: 'PGVCL Power', icon: '⚡', color: 'text-yellow-400 border-yellow-900/30 bg-yellow-950/20' }
   ]
 };
@@ -287,7 +287,7 @@ export default function Page() {
         await deleteDoc(doc(db, 'needs', docSnap.id));
       }
       setSelectedIncident(null);
-      toast.success("Simulation stream successfully cleared!", { id: toastId, icon: '🧹' });
+      toast.success("Simulation stream successfully cleared!", { id: toastId, icon: '🗑️' });
     } catch (err) {
       console.error(err);
       toast.error("Failed to clear simulation stream.", { id: toastId });
@@ -297,9 +297,9 @@ export default function Page() {
   const getDeptIcon = (deptId: string) => {
     switch (deptId) {
       case 'pwd': return '🛣️';
-      case 'health_sanitation': return '🧹';
+      case 'health_sanitation': return '🗑️';
       case 'water_works': return '🚰';
-      case 'drainage': return '💩';
+      case 'drainage': return '🌊';
       case 'electricity': return '⚡';
       case 'encroachment': return '🚧';
       case 'fire_safety': return '🔥';

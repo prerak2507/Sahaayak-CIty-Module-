@@ -453,7 +453,7 @@ export default function Page() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-100 p-6 rounded-[2.5rem] border border-slate-200/80 shadow-sm relative overflow-hidden">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-white rounded-2xl border border-slate-200 flex items-center justify-center text-2xl shadow-sm">
-              {deptId === 'pwd' ? '🛣️' : deptId === 'health_sanitation' ? '🧹' : '🚰'}
+              {deptId === 'pwd' ? '🛣️' : deptId === 'health_sanitation' ? '🗑️' : '🚰'}
             </div>
             <div>
               <span className="text-[9px] font-mono text-blue-600 font-extrabold uppercase tracking-widest flex items-center gap-1">
@@ -719,7 +719,7 @@ export default function Page() {
             allGovtNeeds.forEach(need => {
               const urgency = need.urgency_score || 0;
               // Distribute deterministically using string hash to prevent bucket collision
-              const charSum = need.id.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
+              const charSum = need.id.split('').reduce((sum: number, char: string) => sum + char.charCodeAt(0), 0);
               const wardIndex = charSum % 3;
               const ward = wardStats[wardIndex];
               
@@ -841,6 +841,7 @@ export default function Page() {
                     <span className="text-[9px] text-slate-500 font-bold uppercase">{f.timeframe}</span>
                     <button 
                       onClick={async () => {
+                        if (f.risk === 0) return;
                         deployPreventiveUnit(f.id);
                         toast.success(`Preventive unit deployed to ${f.ward}. Risk dropping!`, { icon: '🛡️' });
                         addSystemLog(`PRE-DEPLOYMENT: Unit dispatched to ${f.ward} for ${f.type}`, 'broadcast');
@@ -860,9 +861,10 @@ export default function Page() {
                           });
                         } catch(e) { console.error(e) }
                       }}
-                      className="text-[9px] font-black bg-indigo-600 hover:bg-indigo-700 text-white px-2 py-1 rounded transition-colors"
+                      disabled={f.risk === 0}
+                      className={`text-[9px] font-black px-2 py-1 rounded transition-colors ${f.risk === 0 ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}`}
                     >
-                      Pre-Deploy Unit
+                      {f.risk === 0 ? 'Secured' : 'Pre-Deploy Unit'}
                     </button>
                   </div>
                 </div>

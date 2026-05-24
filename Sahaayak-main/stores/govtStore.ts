@@ -111,7 +111,13 @@ export const useGovtStore = create<GovtState>()(
   persist(
     (set) => ({
       activeCity: 'delhi',
-      setActiveCity: (city) => set({ activeCity: city }),
+      setActiveCity: (city) => set({ 
+        activeCity: city,
+        forecastData: initialForecasts,
+        sentimentScore: 42,
+        sentimentFeed: initialSentiment,
+        emergencyState: false
+      }),
 
       // City Metrics
       cityWards: initialCityWards,
