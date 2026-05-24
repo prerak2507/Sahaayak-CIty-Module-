@@ -114,7 +114,7 @@ export default function GovernmentDashboard() {
     localStorage.setItem('sahaayak_city_wards', JSON.stringify(cityWards));
   }, [cityWards]);
 
-  const currentWards = cityWards[selectedCity as keyof typeof cityWards] || cityWards['Ahmedabad'];
+  const currentWards = cityWards[selectedCity as keyof typeof cityWards] || cityWards['Ahmedabad'] || [];
 
   const [editingWard, setEditingWard] = useState<any | null>(null);
   const [editOpen, setEditOpen] = useState(0);

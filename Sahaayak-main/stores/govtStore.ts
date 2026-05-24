@@ -40,8 +40,8 @@ interface ForecastAlert {
 }
 
 export interface GovtState {
-  activeCity: 'delhi' | 'rajkot';
-  setActiveCity: (city: 'delhi' | 'rajkot') => void;
+  activeCity: string;
+  setActiveCity: (city: string) => void;
 
   // City Metrics
   cityWards: CityData;
