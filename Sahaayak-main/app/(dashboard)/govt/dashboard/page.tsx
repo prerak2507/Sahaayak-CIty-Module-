@@ -105,14 +105,6 @@ export default function Page() {
     }
   }, [editingWard]);
 
-  if (user?.role === 'govt_employee') {
-    return <GovtEmployeeDashboard />;
-  }
-
-  if (user?.role === 'govt_worker') {
-    return <GovtWorkerDashboard />;
-  }
-
   const handleSaveWard = () => {
     if (!editingWard) return;
     updateWardMetric(activeCity === 'rajkot' ? 'Rajkot' : 'Delhi', editingWard.id, {
@@ -436,9 +428,13 @@ export default function Page() {
 
   if (!user) return null;
 
+  if (user.role === 'govt_employee') {
+    return <GovtEmployeeDashboard />;
+  }
 
-
-
+  if (user.role === 'govt_worker') {
+    return <GovtWorkerDashboard />;
+  }
 
   // ━━━ 3. EXECUTIVE COMMISSIONER (MCD HEAD) DASHBOARD ━━━
   const reportsCount = allGovtNeeds.length;

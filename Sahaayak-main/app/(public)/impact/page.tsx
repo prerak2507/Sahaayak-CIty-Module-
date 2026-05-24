@@ -1,5 +1,6 @@
 import { BarChart3, Globe, Heart, Shield, ArrowRight, Download, FileText, PieChart, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
+import RealTimeAuditingWidget from '@/components/impact/RealTimeAuditingWidget';
 
 export default function ImpactPage() {
   const metrics = [
@@ -70,19 +71,8 @@ export default function ImpactPage() {
                 ))}
               </div>
             </div>
-            <div className="flex-1 w-full">
-              <div className="relative aspect-square max-w-md mx-auto">
-                <div className="absolute inset-0 bg-gradient-to-tr from-[var(--saffron)] to-orange-400 rounded-full opacity-20 animate-pulse" />
-                <div className="absolute inset-4 bg-white rounded-3xl shadow-2xl flex items-center justify-center p-8 text-center border border-[var(--border)]">
-                  <div>
-                    <PieChart size={64} className="mx-auto mb-6 text-[var(--saffron)]" />
-                    <h3 className="text-2xl font-bold font-mukta mb-2">Real-time Auditing</h3>
-                    <p className="text-gray-500 text-sm">
-                      Our impact data is verified through a multi-stage process involving NGO confirmation and volunteer feedback.
-                    </p>
-                  </div>
-                </div>
-              </div>
+            <div className="flex-1 w-full mt-8 md:mt-0">
+              <RealTimeAuditingWidget />
             </div>
           </div>
         </div>

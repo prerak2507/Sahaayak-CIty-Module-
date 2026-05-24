@@ -1,7 +1,10 @@
 'use client';
 
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { db } from '@/lib/firebase/config';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { useAuthStore } from '@/stores/authStore';
 import { useUIStore } from '@/stores/uiStore';
 import {
@@ -126,9 +129,38 @@ export function Sidebar() {
   const { user, logout } = useAuthStore();
   const { sidebarCollapsed, toggleSidebarCollapse, sidebarOpen, setSidebarOpen } = useUIStore();
 
+  const [notificationCount, setNotificationCount] = useState(0);
+
+  useEffect(() => {
+    if (!user || (user.role !== 'govt_worker' && user.role !== 'govt_employee') || !user.department) return;
+
+    const q = query(
+      collection(db, 'needs'),
+      where('assigned_department', '==', user.department)
+    );
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      let count = 0;
+      snapshot.forEach(docSnap => {
+        const data = docSnap.data();
+        if (data.status !== 'completed' && !data.is_archived) {
+          count++;
+        }
+      });
+      setNotificationCount(count);
+    });
+
+    return () => unsubscribe();
+  }, [user]);
+
   if (!user) return null;
 
-  const navItems = ROLE_NAV[user.role] || [];
+  const navItems = ROLE_NAV[user.role]?.map(item => {
+    if (item.href === '/govt/notifications' || item.href === '/govt/alerts') {
+      return { ...item, badge: notificationCount > 0 ? notificationCount : undefined };
+    }
+    return item;
+  }) || [];
   let roleLabel = ROLE_LABELS[user.role] || user.role.toUpperCase();
   if (user.role === 'govt_worker') {
     if (user.department === 'pwd') roleLabel = 'PWD DIRECTOR';

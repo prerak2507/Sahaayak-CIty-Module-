@@ -121,10 +121,10 @@ export default function NotificationsPage() {
       where('active', '==', true)
     );
 
-    // 2. Live Listen to User-Specific Departmental Notifications
+    // 2. Live Listen to Departmental AI Incidents (mapped as Notifications)
     const notificationQuery = query(
-      collection(db, 'notifications'),
-      where('user_id', '==', user.id)
+      collection(db, 'needs'),
+      where('assigned_department', '==', user.department || 'pwd')
     );
 
     const unsubBroadcasts = onSnapshot(broadcastQuery, (snapshot) => {
@@ -139,13 +139,40 @@ export default function NotificationsPage() {
     });
 
     const unsubNotifications = onSnapshot(notificationQuery, (snapshot) => {
-      const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      // Sort in-memory to bypass composite index requirement
+      const docs = snapshot.docs.map(docSnap => {
+        const data = docSnap.data();
+        const isCritical = data.urgency_score >= 8;
+        const isResolved = data.status === 'completed' || data.is_archived;
+
+        return {
+          id: docSnap.id,
+          user_id: user.id,
+          text: `[${(data.category || 'INCIDENT').toUpperCase()}] ${data.title} at ${data.landmark || 'Unknown Sector'}`,
+          type: isCritical ? 'CRITICAL' : 'GENERAL',
+          is_read: isResolved, 
+          created_at: data.created_at || new Date().toISOString(),
+          details: {
+            title: data.title,
+            desc: data.description,
+            department: data.assigned_department,
+            landmark: data.landmark,
+            lat: data.latitude,
+            lng: data.longitude,
+            urgencyScore: data.urgency_score,
+            routingReason: data.routing_reason,
+            assignedWorkerName: data.assigned_worker_name,
+            assignedWorkerTitle: data.assigned_worker_title,
+            assignedWorkerAvatar: data.assigned_worker_avatar
+          }
+        };
+      });
+      
       docs.sort((a: any, b: any) => {
-        const timeA = a.created_at ? (typeof a.created_at.toDate === 'function' ? a.created_at.toDate().getTime() : new Date(a.created_at).getTime()) : 0;
-        const timeB = b.created_at ? (typeof b.created_at.toDate === 'function' ? b.created_at.toDate().getTime() : new Date(b.created_at).getTime()) : 0;
+        const timeA = new Date(a.created_at).getTime();
+        const timeB = new Date(b.created_at).getTime();
         return timeB - timeA;
       });
+      
       setNotifications(docs);
       setIsLoading(false);
     });
@@ -283,41 +310,13 @@ export default function NotificationsPage() {
         updated_at: new Date().toISOString()
       });
 
-      // 2. Write the corresponding alert to 'notifications' collection so it renders in the alerts feed!
-      const notifRef = doc(collection(db, 'notifications'));
-      await setDoc(notifRef, {
-        id: notifRef.id,
-        user_id: user.id,
-        text: notificationText,
-        type: isCritical ? 'CRITICAL' : 'GENERAL',
-        is_read: false,
-        created_at: new Date().toISOString(),
-        details: {
-          title: `${template.title} [Incident #${Math.floor(Math.random() * 900) + 100}]`,
-          desc: template.desc,
-          department: userDept,
-          landmark: loc.name,
-          lat: loc.lat,
-          lng: loc.lng,
-          urgencyScore: urgencyScore,
-          routingReason: routingReason,
-          assignedWorkerName: assignedWorkerName,
-          assignedWorkerTitle: assignedWorkerTitle,
-          assignedWorkerAvatar: assignedWorkerAvatar
-        }
-      });
+      // We no longer write to a separate 'notifications' collection.
+      // Since Notifications dynamically map from the 'needs' collection above,
+      // creating the need automatically triggers the sidebar badge and alerts feed!
 
       playSynthesizerChime('alert');
-      toast.success(
-        isCritical 
-          ? `🚨 Critical Emergency! Recommended for joint HOD team operation.`
-          : `🟢 Normal severity: Directly assigned to ${assignedWorkerName}!`,
-        {
-          icon: isCritical ? '🚨' : '🚚',
-          duration: 5000,
-          style: { background: '#0f172a', color: '#f8fafc', border: '1px solid #3b82f6' }
-        }
-      );
+      // No toast.success popup per user request! 
+      // The notification simply syncs silently to the notification center.
     } catch (e) {
       console.error(e);
       toast.error('Failed to inject simulated incident.');
@@ -360,8 +359,9 @@ export default function NotificationsPage() {
   const handleAcknowledgeNotification = async (notifId: string) => {
     playSynthesizerChime('success');
     try {
-      const ref = doc(db, 'notifications', notifId);
-      await updateDoc(ref, { is_read: true });
+      const ref = doc(db, 'needs', notifId);
+      // Mark as completed so it resolves and moves to 'Stabilized Logs' (is_read = true)
+      await updateDoc(ref, { status: 'completed', routing_reason: 'Incident acknowledged and forcefully stabilized by Command.' });
       toast.success('Incident status synced & stabilized!', {
         style: { borderRadius: '1rem', background: '#0f172a', color: '#fff' }
       });
@@ -374,7 +374,7 @@ export default function NotificationsPage() {
   const handleDeleteNotification = async (notifId: string) => {
     playSynthesizerChime('click');
     try {
-      await deleteDoc(doc(db, 'notifications', notifId));
+      await deleteDoc(doc(db, 'needs', notifId));
       toast('Alert cleared from dashboard archives', { icon: '🗑️' });
     } catch (e) {
       toast.error('Failed to clear alert.');
