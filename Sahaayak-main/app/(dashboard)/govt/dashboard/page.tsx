@@ -51,7 +51,7 @@ const wardIssues: Record<string, Array<{ id: string; title: string; category: st
 export default function Page() {
   const { user } = useAuthStore();
   const { 
-    activeCity,
+    activeCity, setActiveCity,
     cityWards, updateWardMetric, isEditingMetrics, toggleEditingMetrics,
     employeePositions, updateEmployeeStatus, simulateEmployeeGPS,
     forecastData, deployPreventiveUnit,
