@@ -2,6 +2,7 @@
 import React from 'react';
 import { FileText, FileDown, CheckCircle2, Search, Calendar, Filter, Archive } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { generateOfficialReport } from '@/lib/pdfGenerator';
 
 export default function Page() {
   const reports = [
@@ -41,7 +42,15 @@ export default function Page() {
                </div>
                <div className="flex gap-2">
                   <button onClick={() => toast.success('Opening secure viewer...')} className="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-600 hover:text-blue-600 transition-colors border border-[var(--border)]"><FileText size={18} /></button>
-                  <button onClick={() => toast.success('Report downloaded and logged')} className="px-6 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold shadow-lg hover:bg-blue-700 transition-all flex items-center gap-2"><FileDown size={16} /> Official PDF</button>
+                  <button onClick={() => {
+                    generateOfficialReport({
+                      title: r.title,
+                      referenceNo: r.code,
+                      date: r.date,
+                      category: 'Municipal Governance Audit'
+                    });
+                    toast.success('Live PDF Generated Successfully!');
+                  }} className="px-6 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold shadow-lg hover:bg-blue-700 transition-all flex items-center gap-2"><FileDown size={16} /> Official PDF</button>
                </div>
             </div>
          ))}

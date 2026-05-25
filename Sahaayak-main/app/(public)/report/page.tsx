@@ -10,6 +10,7 @@ import { collection, doc, setDoc } from 'firebase/firestore';
 import { ConfettiCelebration } from '@/components/shared/ConfettiCelebration';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '@/stores/authStore';
+import { useRouter } from 'next/navigation';
 
 // Disable SSR for map
 const LocationPicker = dynamic(() => import('@/components/map/LocationPicker'), { ssr: false, loading: () => <div className="h-[300px] w-full bg-[var(--surface-2)] animate-pulse rounded-xl" /> });
@@ -52,6 +53,7 @@ const fetchAddress = async (lat: number, lng: number): Promise<string> => {
 
 export default function ReportPage() {
   const { user } = useAuthStore();
+  const router = useRouter();
   const [step, setStep] = useState(1);
   const [showConfetti, setShowConfetti] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -220,7 +222,7 @@ export default function ReportPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-20 pt-24">
-      {showConfetti && <ConfettiCelebration />}
+      {showConfetti && <ConfettiCelebration onComplete={() => { setShowConfetti(false); router.push('/citizen/dashboard'); }} />}
       
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         

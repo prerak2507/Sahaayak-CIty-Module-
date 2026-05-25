@@ -60,33 +60,41 @@ export default function NeedsMap() {
     }
   }, [searchParams]);
 
-  const { reports, upvoteReport, downvoteReport } = useReportStore();
+  const { upvoteReport, downvoteReport } = useReportStore();
   const [needs, setNeeds] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const mappedNeeds = reports.map(r => ({
-      id: r.id,
-      title: r.title,
-      description: r.description,
-      category: r.category,
-      urgency_score: r.severity === 'Critical' ? 9.5 : r.severity === 'High' ? 8 : r.severity === 'Medium' ? 5 : 3,
-      city: 'Delhi NCR',
-      ward: 'Local Area',
-      location_lat: r.lat,
-      location_lng: r.lng,
-      severity_rating: r.severity === 'Critical' ? 10 : r.severity === 'High' ? 8 : 5,
-      population_count: Math.floor(Math.random() * 500) + 10,
-      created_at: r.date,
-      status: r.status,
-      upvotes: r.upvotes,
-      downvotes: r.downvotes,
-      assignment_type: r.status === 'Verified & Assigned' ? 'government' : 'ngo',
-      assigned_department: r.status === 'Verified & Assigned' ? 'MCD Rapid Response' : undefined
-    }));
-    setNeeds(mappedNeeds);
-    setIsLoading(false);
-  }, [reports]);
+    const q = query(collection(db, 'needs'));
+    const unsub = onSnapshot(q, (snapshot) => {
+      const mappedNeeds = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          title: data.title || 'Unknown Need',
+          description: data.description || '',
+          category: data.category || 'other',
+          urgency_score: data.urgency_score || 5,
+          city: data.city || 'Delhi NCR',
+          ward: data.ward || 'Local Area',
+          location_lat: data.location_lat,
+          location_lng: data.location_lng,
+          severity_rating: data.severity_rating || 5,
+          created_at: data.created_at || new Date().toISOString(),
+          status: data.status || 'reported',
+          upvotes: data.upvotes || 0,
+          downvotes: data.downvotes || 0,
+          assignment_type: data.status === 'assigned' || data.status === 'completed' ? 'government' : 'ngo',
+          assigned_department: data.status === 'assigned' ? 'MCD Rapid Response' : undefined,
+          photo_urls: data.photo_urls || []
+        };
+      });
+      setNeeds(mappedNeeds);
+      setIsLoading(false);
+    });
+    
+    return () => unsub();
+  }, []);
 
   const filteredNeeds = useMemo(() => {
     if (!needs) return [];

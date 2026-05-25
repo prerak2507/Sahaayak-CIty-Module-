@@ -593,7 +593,7 @@ export default function CriticalAlertsPage() {
           </div>
 
           {/* Incidents Feed */}
-          <div className="space-y-6 flex-1 overflow-y-auto max-h-[600px] pr-2">
+          <div className="space-y-6 flex-1 overflow-y-auto max-h-[600px] pr-2 pb-12">
             {filteredAlerts.map((alert) => {
               const isCrit = alert.severity === 'critical';
               const isResolved = alert.status === 'resolved';
