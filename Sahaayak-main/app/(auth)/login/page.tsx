@@ -187,63 +187,40 @@ export default function LoginPage() {
         </div>
 
         <div className="flex items-center gap-4 mb-6">
-          <div className="flex-1 h-px bg-[var(--border)]" />
-          <span className="text-xs text-[var(--ink-faint)] uppercase font-semibold">Or manual login</span>
-          <div className="flex-1 h-px bg-[var(--border)]" />
+          <div className="flex-1 h-px bg-slate-200" />
+          <span className="text-[10px] text-slate-400 uppercase font-black tracking-widest">Platform Admin Access</span>
+          <div className="flex-1 h-px bg-slate-200" />
         </div>
 
-        {loginMode === 'dev' && (
-          <div className="flex gap-4 mb-6 relative">
-            <button 
-              type="button" 
-              onClick={() => setLoginMode('otp')}
-              className="flex-1 py-2 text-sm font-bold border-b-2 transition-colors border-transparent text-gray-400 hover:text-gray-600"
-            >
-              OTP Login
-            </button>
-            <button 
-              type="button" 
-              onClick={() => setLoginMode('dev')}
-              className="flex-1 py-2 text-sm font-bold border-b-2 transition-colors border-[var(--saffron)] text-[var(--saffron)]"
-            >
-              Developer Login
-            </button>
-          </div>
-        )}
-
-        {loginMode === 'otp' ? (
-          <div className="text-center py-6 text-gray-600 bg-[var(--surface-2)] rounded-xl border border-[var(--border)]">
-            OTP Services disabled for local dev. Use Demo Buttons or Developer Login.
-          </div>
-        ) : (
+        <div className="bg-slate-50 border border-slate-200 p-6 rounded-2xl shadow-inner mb-2 group transition-all hover:border-slate-300">
           <form onSubmit={handleDevLogin} className="space-y-4 max-w-sm mx-auto w-full">
             <div>
-              <label className="block text-sm font-medium text-[var(--ink)] mb-1">Developer ID</label>
+              <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">System Admin ID</label>
               <input
                 type="text"
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="ADMIN"
-                className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] focus:ring-2 focus:ring-[var(--saffron-glow)] focus:border-[var(--saffron)] transition-all outline-none"
+                placeholder="Hint: ADMIN"
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-slate-800 focus:border-slate-800 transition-all outline-none text-sm font-bold text-slate-800 placeholder:text-slate-300"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[var(--ink)] mb-1">Developer Password</label>
+              <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Secure Password</label>
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Admin_seva"
-                className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] focus:ring-2 focus:ring-[var(--saffron-glow)] focus:border-[var(--saffron)] transition-all outline-none"
+                placeholder="Hint: Admin_seva"
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-slate-800 focus:border-slate-800 transition-all outline-none text-sm font-bold text-slate-800 placeholder:text-slate-300"
               />
             </div>
-            <button type="submit" className="btn-primary w-full justify-center py-3 text-base flex gap-2 shadow-[0_4px_20px_var(--saffron-glow)]">
-              Authorize Login
+            <button type="submit" className="w-full justify-center py-3.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2 shadow-lg shadow-slate-900/20 transition-all active:scale-95 mt-2">
+              <LayoutDashboard size={16} className="text-emerald-400" /> Authorize Super Admin
             </button>
           </form>
-        )}
+        </div>
       </div>
 
       {/* KYC MOCK MODAL */}
