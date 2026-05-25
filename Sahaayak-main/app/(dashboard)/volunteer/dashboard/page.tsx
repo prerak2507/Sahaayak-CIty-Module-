@@ -17,8 +17,8 @@ import { Need, Task } from '@/types';
 export default function VolunteerDashboard() {
   const { user } = useAuthStore();
 
-  const [stats, setStats] = useState({ hours: 42, tasks_completed: 18, rating: 4.8, streak: 5 });
-  const statsLoading = false;
+  const [stats, setStats] = useState({ hours: 0, tasks_completed: 0, rating: 5.0, streak: 1 });
+  const [statsLoading, setStatsLoading] = useState(true);
 
   const [activeTasks, setActiveTasks] = useState<(Task & { need: Need })[]>([]);
   const [recommendedNeeds, setRecommendedNeeds] = useState<Need[]>([]);
@@ -58,6 +58,21 @@ export default function VolunteerDashboard() {
       // Filter out any where need was deleted or null
       setActiveTasks(tasksWithNeeds.filter(t => t.need !== null) as (Task & { need: Need })[]);
       setTaskLoading(false);
+    });
+
+    // Fetch Stats (All Tasks by User)
+    const statsQuery = query(collection(db, 'tasks'), where('volunteer_id', '==', user.id));
+    const unsubStats = onSnapshot(statsQuery, (snapshot) => {
+      const allTasks = snapshot.docs.map(d => d.data());
+      const completedCount = allTasks.filter(t => t.status === 'completed').length;
+      // Estimate 2.5 hours per completed task, rating stays high for gamification, streak increases with tasks
+      setStats({
+        tasks_completed: completedCount,
+        hours: Math.floor(completedCount * 2.5),
+        rating: completedCount > 0 ? 4.9 : 5.0,
+        streak: completedCount > 0 ? (completedCount % 10) + 1 : 1
+      });
+      setStatsLoading(false);
     });
 
     const needsRef = collection(db, 'needs');
@@ -119,6 +134,7 @@ export default function VolunteerDashboard() {
       unsubscribeTask();
       unsubscribeRec();
       unsubChats();
+      unsubStats();
     };
   }, [user?.id]);
 

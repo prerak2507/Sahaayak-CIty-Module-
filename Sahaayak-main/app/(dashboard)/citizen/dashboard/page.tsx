@@ -24,6 +24,7 @@ export default function CitizenDashboard() {
   const { user } = useAuthStore();
   const [stats, setStats] = useState({ issuesReported: 0, resolved: 0, trustScore: 0, rank: 'Bronze Contributor (New)' });
   const [recentIssues, setRecentIssues] = useState<any[]>([]);
+  const [topCitizens, setTopCitizens] = useState<any[]>([]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -61,9 +62,22 @@ export default function CitizenDashboard() {
       setStats(prev => ({ ...prev, issuesReported: issues.length, resolved }));
     });
 
+    // 3. Fetch Top Citizens Leaderboard
+    const qLeaders = query(
+      collection(db, 'users'),
+      orderBy('trust_score', 'desc'),
+      limit(3)
+    );
+    
+    const unsubLeaders = onSnapshot(qLeaders, (snapshot) => {
+      const leaders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setTopCitizens(leaders);
+    });
+
     return () => {
       unsubUser();
       unsubNeeds();
+      unsubLeaders();
     };
   }, [user?.id]);
 
@@ -193,7 +207,7 @@ export default function CitizenDashboard() {
               </div>
               <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
                 <span className="text-xs font-bold text-slate-500">Community Points</span>
-                <span className="font-black text-blue-600">50 XP</span>
+                <span className="font-black text-blue-600">{stats.trustScore} XP</span>
               </div>
             </div>
           </div>
@@ -206,28 +220,51 @@ export default function CitizenDashboard() {
             </div>
 
             <div className="space-y-3">
-              {[
-                { rank: 1, name: 'Vikram Singh', reports: 42, score: 99, badge: '🥇' },
-                { rank: 2, name: 'Priya Sharma', reports: 38, score: 98, badge: '🥈' },
-                { rank: 3, name: 'Amit Patel', reports: 35, score: 96, badge: '🥉' },
-                { rank: 948, name: user?.full_name || 'You', reports: 1, score: stats.trustScore, badge: '🥉', isYou: true },
-              ].map((usr, i) => (
-                <div key={i} className={`flex items-center justify-between p-3 rounded-2xl border ${usr.isYou ? 'bg-blue-50 border-blue-200 shadow-sm' : 'bg-slate-50 border-slate-100'}`}>
+              {topCitizens.map((usr, i) => {
+                const rank = i + 1;
+                const badge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉';
+                const isYou = usr.id === user?.id;
+                
+                return (
+                  <div key={usr.id} className={`flex items-center justify-between p-3 rounded-2xl border ${isYou ? 'bg-blue-50 border-blue-200 shadow-sm' : 'bg-slate-50 border-slate-100'}`}>
+                    <div className="flex items-center gap-3">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs ${rank <= 3 ? 'bg-amber-100 text-amber-600' : 'bg-slate-200 text-slate-600'}`}>
+                        #{rank}
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-bold text-slate-800">{usr.full_name || 'Citizen'} {isYou && <span className="text-[8px] bg-blue-600 text-white px-1 py-0.5 rounded ml-1">YOU</span>}</h4>
+                        <p className="text-[9px] text-slate-500 font-semibold">{usr.role === 'citizen' ? 'Citizen' : usr.role}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xs font-black text-slate-800">{usr.trust_score || 0} <span className="text-[8px] text-slate-400">Score</span></div>
+                    </div>
+                  </div>
+                );
+              })}
+              
+              {/* Ensure current user is shown at the bottom if not in top 3 */}
+              {!topCitizens.find(u => u.id === user?.id) && user?.id && (
+                <div className="flex items-center justify-between p-3 rounded-2xl border bg-blue-50 border-blue-200 shadow-sm mt-4 relative">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-100 text-blue-700 text-[8px] font-black uppercase px-2 py-0.5 rounded-full border border-blue-200">
+                    Your Rank
+                  </div>
                   <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs ${usr.rank <= 3 ? 'bg-amber-100 text-amber-600' : 'bg-slate-200 text-slate-600'}`}>
-                      #{usr.rank}
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs bg-slate-200 text-slate-600">
+                      #--
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-slate-800">{usr.name} {usr.isYou && <span className="text-[8px] bg-blue-600 text-white px-1 py-0.5 rounded ml-1">YOU</span>}</h4>
-                      <p className="text-[9px] text-slate-500 font-semibold">{usr.reports} Reports</p>
+                      <h4 className="text-xs font-bold text-slate-800">{user?.full_name || 'You'} <span className="text-[8px] bg-blue-600 text-white px-1 py-0.5 rounded ml-1">YOU</span></h4>
+                      <p className="text-[9px] text-slate-500 font-semibold">{stats.issuesReported} Reports</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-xs font-black text-slate-800">{usr.score} <span className="text-[8px] text-slate-400">Score</span></div>
+                    <div className="text-xs font-black text-slate-800">{stats.trustScore} <span className="text-[8px] text-slate-400">Score</span></div>
                   </div>
                 </div>
-              ))}
+              )}
             </div>
+
           </div>
         </div>
 
