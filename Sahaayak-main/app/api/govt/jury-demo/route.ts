@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { db } from '@/lib/firebase/config';
-import { collection, addDoc, query, where, getDocs, deleteDoc, doc } from 'firebase/firestore';
+import { collection, addDoc, query, where, getDocs, deleteDoc, doc, updateDoc, setDoc, limit, orderBy } from 'firebase/firestore';
 import { ALL_DEPARTMENT_EMPLOYEES } from '@/lib/data/govt-data';
 
 const FALLBACKS: Record<string, Record<string, any>> = {
@@ -115,6 +115,52 @@ export async function POST(request: Request) {
       await Promise.all(snapshot.docs.map(docSnap => deleteDoc(doc(db, 'needs', docSnap.id))));
       const logSnapshot = await getDocs(collection(db, 'telemetry_logs'));
       await Promise.all(logSnapshot.docs.map(docSnap => deleteDoc(doc(db, 'telemetry_logs', docSnap.id))));
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === 'update_geofence_sector' && body.sector) {
+      await setDoc(doc(db, 'system_config', 'geofence_settings'), { active_city: body.sector }, { merge: true });
+      await addDoc(collection(db, 'telemetry_logs'), { message: `[SYSTEM] Geofence strict boundaries dynamically updated to: ${body.sector.toUpperCase()}`, type: "system", timestamp: new Date().toISOString() });
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === 'spoof_inside_delhi') {
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[GEOFENCE PASS] GPS Coordinates validated within active boundaries. Incident logged.", type: "success", timestamp: new Date().toISOString() });
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === 'spoof_outside_delhi') {
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[GEOFENCE BLOCK] Coordinates rejected. Origin is outside municipal jurisdiction. AI payload quarantined.", type: "error", timestamp: new Date().toISOString() });
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === 'aadhaar_kyc') {
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[KYC-AUTH] UIDAI Gateway reached. Aadhaar biometric match 99.4%. Citizen trust tier elevated.", type: "success", timestamp: new Date().toISOString() });
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === 'max_capacity') {
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[WORKLOAD ALERT] Engineer Sohan Prasad reached max capacity (35/35). Wait time: 4hrs.", type: "warn", timestamp: new Date().toISOString() });
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[AI REROUTER] Engaging predictive dispatcher. Rerouting new tasks to backup crews in adjacent zones.", type: "dispatcher", timestamp: new Date().toISOString() });
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === 'resolve_task') {
+      const q = query(collection(db, 'needs'), where('status', 'in', ['active', 'in_progress', 'reported']), orderBy('created_at', 'desc'), limit(1));
+      const snap = await getDocs(q);
+      if (!snap.empty) {
+        const issue = snap.docs[0];
+        await updateDoc(doc(db, 'needs', issue.id), { status: 'completed' });
+        await addDoc(collection(db, 'telemetry_logs'), { message: `[CTP LEDGER] Issue '${issue.data().title.substring(0,20)}...' resolved. 150 Civic Trust Points allocated to Citizen Wallet.`, type: "success", timestamp: new Date().toISOString() });
+      } else {
+        await addDoc(collection(db, 'telemetry_logs'), { message: "[CTP LEDGER] Mock resolution triggered but no active incidents found in queue.", type: "warn", timestamp: new Date().toISOString() });
+      }
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === 'acknowledge_sos' && body.needId) {
+      await updateDoc(doc(db, 'needs', body.needId), { status: 'in_progress' });
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[EMERGENCY DISPATCH] SOS Confirmed. PCR Van 14 en route. ETA 3 minutes.", type: "success", timestamp: new Date().toISOString() });
       return NextResponse.json({ success: true });
     }
 
