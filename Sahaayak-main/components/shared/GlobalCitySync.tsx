@@ -14,10 +14,9 @@ export function GlobalCitySync() {
       if (docSnap.exists()) {
         const data = docSnap.data();
         if (data?.active_city) {
-          // Normalize to handle 'delhi' or 'rajkot' mapping safely
           let newCity = data.active_city.toLowerCase();
-          if (newCity === 'delhi' || newCity === 'rajkot') {
-            setActiveCity(newCity as 'delhi' | 'rajkot');
+          if (newCity === 'delhi' || newCity === 'rajkot' || newCity === 'global') {
+            setActiveCity(newCity);
           }
         }
       }

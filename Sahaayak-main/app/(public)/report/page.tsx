@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, Check, MapPin, Mic, MicOff, AlertCircle, Sparkles, X, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { CATEGORY_LABELS, CATEGORY_COLORS, NeedCategory } from '@/types';
 import { db } from '@/lib/firebase/config';
-import { collection, doc, setDoc } from 'firebase/firestore';
+import { collection, doc, setDoc, getDoc } from 'firebase/firestore';
 import { ConfettiCelebration } from '@/components/shared/ConfettiCelebration';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '@/stores/authStore';
@@ -180,17 +180,30 @@ export default function ReportPage() {
       return;
     }
 
-    // TODO: In Phase 2, this bounding box will be fetched dynamically from the Jury Control Panel Firebase config
-    const allowedRegion = { latMin: 28.40, latMax: 28.88, lngMin: 76.83, lngMax: 77.34 };
-    const isInsideRegion = location.lat >= allowedRegion.latMin && location.lat <= allowedRegion.latMax && location.lng >= allowedRegion.lngMin && location.lng <= allowedRegion.lngMax;
-    
-    if (!isInsideRegion) {
-      toast.error("Submissions are currently restricted to the Delhi NCR region.");
-      return;
-    }
-
     setIsSubmitting(true);
+    
     try {
+      // Dynamic Geofence Check from Jury Control Panel
+      const configSnap = await getDoc(doc(db, 'system_config', 'geofence_settings'));
+      const activeCity = configSnap.exists() ? configSnap.data().active_city : 'delhi';
+
+      if (activeCity !== 'global') {
+        let allowedRegion;
+        if (activeCity === 'rajkot') {
+          allowedRegion = { latMin: 22.10, latMax: 22.45, lngMin: 70.60, lngMax: 71.00 };
+        } else {
+          // Default to Delhi NCR
+          allowedRegion = { latMin: 28.40, latMax: 28.88, lngMin: 76.83, lngMax: 77.34 };
+        }
+
+        const isInsideRegion = location.lat >= allowedRegion.latMin && location.lat <= allowedRegion.latMax && location.lng >= allowedRegion.lngMin && location.lng <= allowedRegion.lngMax;
+        
+        if (!isInsideRegion) {
+          setIsSubmitting(false);
+          toast.error(`Submissions are currently restricted to the ${activeCity.toUpperCase()} region by the Jury Panel.`);
+          return;
+        }
+      }
       const reportId = `REP-${Date.now()}`;
       await setDoc(doc(db, "needs", reportId), {
         id: reportId,

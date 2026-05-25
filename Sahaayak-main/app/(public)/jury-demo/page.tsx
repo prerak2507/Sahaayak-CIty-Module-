@@ -27,7 +27,7 @@ interface ChatMessage {
 export default function StandaloneJuryPage() {
   // --- Core Simulation State ---
   const [activeScenario, setActiveScenario] = useState<string | null>(null);
-  const [activeGeofenceSector, setActiveGeofenceSector] = useState<'delhi' | 'mumbai' | 'rajkot' | 'disabled'>('delhi');
+  const [activeGeofenceSector, setActiveGeofenceSector] = useState<'delhi' | 'mumbai' | 'rajkot' | 'global'>('delhi');
   const [firebaseLogs, setFirebaseLogs] = useState<any[]>([]);
   const [activeSos, setActiveSos] = useState<any | null>(null);
   const [isSosModalOpen, setIsSosModalOpen] = useState(false);
@@ -236,7 +236,7 @@ export default function StandaloneJuryPage() {
     }
   };
 
-  const handleUpdateGeofenceSector = async (sector: 'delhi' | 'mumbai' | 'disabled') => {
+  const handleUpdateGeofenceSector = async (sector: 'delhi' | 'mumbai' | 'rajkot' | 'global') => {
     scrollToTerminal();
     const toastId = toast.loading(`Switching active geofence sector to ${sector.toUpperCase()}...`);
     try {
@@ -429,7 +429,7 @@ export default function StandaloneJuryPage() {
                 >
                   <option value="delhi">Delhi NCR (Turf.js Polygon)</option>
                   <option value="rajkot">Rajkot Saurashtra (Strict Bounding Box)</option>
-                  <option value="disabled">Global Bypass (Developer Mode)</option>
+                  <option value="global">Global Bypass (All India Allowed)</option>
                 </select>
               </div>
             </div>
@@ -441,7 +441,7 @@ export default function StandaloneJuryPage() {
                 className="p-3 bg-slate-950/60 border border-slate-850 hover:border-emerald-500/30 hover:bg-emerald-950/5 text-left rounded-xl transition-all space-y-1 group disabled:opacity-50 cursor-pointer active:scale-[0.99]"
               >
                 <h3 className="font-extrabold text-xs text-white group-hover:text-emerald-400 transition-all">
-                  Spoof Citizen Location: {activeGeofenceSector === 'rajkot' ? 'Inside Rajkot (Kalavad Rd)' : activeGeofenceSector === 'disabled' ? 'Inside Bounds (Delhi)' : 'Inside Delhi (Minto Bridge)'}
+                  Spoof Citizen Location: {activeGeofenceSector === 'rajkot' ? 'Inside Rajkot (Kalavad Rd)' : activeGeofenceSector === 'global' ? 'Inside Bounds (Delhi)' : 'Inside Delhi (Minto Bridge)'}
                 </h3>
                 <p className="text-[9px] text-slate-400 leading-normal">
                   Mocks coordinates inside active sector, passes geofence check, resolves address via OSM Nominatim API, and registers success to telemetry.
@@ -457,7 +457,7 @@ export default function StandaloneJuryPage() {
                 className="p-3 bg-slate-950/60 border border-slate-850 hover:border-red-500/30 hover:bg-red-950/5 text-left rounded-xl transition-all space-y-1 group disabled:opacity-50 cursor-pointer active:scale-[0.99]"
               >
                 <h3 className="font-extrabold text-xs text-white group-hover:text-red-400 transition-all">
-                  Spoof Citizen Location: {activeGeofenceSector === 'rajkot' ? 'Outside Rajkot (Ahmedabad)' : activeGeofenceSector === 'disabled' ? 'Outside Bounds (Gurugram Bypass)' : 'Outside Delhi (Gurugram)'}
+                  Spoof Citizen Location: {activeGeofenceSector === 'rajkot' ? 'Outside Rajkot (Ahmedabad)' : activeGeofenceSector === 'global' ? 'Outside Bounds (Gurugram Bypass)' : 'Outside Delhi (Gurugram)'}
                 </h3>
                 <p className="text-[9px] text-slate-400 leading-normal">
                   Mocks coordinates outside active boundary, triggers geofence block, prevents dispatch queueing, and logs warning to telemetry.
