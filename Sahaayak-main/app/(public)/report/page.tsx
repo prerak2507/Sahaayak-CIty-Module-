@@ -128,6 +128,9 @@ export default function ReportPage() {
         setPhotoData(null);
       } else {
         setDescription(data.description || "");
+        if (data.category && data.category !== 'other') {
+          setCategory(data.category);
+        }
         toast.success("AI generated a description!");
         setStep(2);
       }

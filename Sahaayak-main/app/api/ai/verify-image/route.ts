@@ -45,7 +45,8 @@ export async function POST(req: Request) {
       "valid": true or false,
       "description": "short description of what is seen",
       "confidence": number between 0 and 1,
-      "reason": "reason for rejection if valid is false, empty string if valid"
+      "reason": "reason for rejection if valid is false, empty string if valid",
+      "category": "one of the following exact string values: 'roads_potholes', 'garbage_sanitation', 'drainage_sewerage', 'water_supply', 'electricity_streetlights', 'encroachment', 'fire_safety', 'disaster_relief', 'medical', 'food', 'shelter', 'water_sanitation', 'elderly_care', 'mental_health', 'child_welfare', 'livelihood', 'other'"
     }`;
 
     const result = await model.generateContent([
@@ -84,7 +85,7 @@ export async function POST(req: Request) {
             analysis = { valid: true, description: "Image accepted (parse fallback)", confidence: 0.5, reason: "" };
           }
         } else {
-          analysis = { valid: true, description: "Image accepted (parse fallback)", confidence: 0.5, reason: "" };
+          analysis = { valid: true, description: "Image accepted (parse fallback)", confidence: 0.5, reason: "", category: "roads_potholes" };
         }
       }
     }
@@ -93,11 +94,12 @@ export async function POST(req: Request) {
       valid: analysis.valid !== false, // Default to valid unless explicitly false
       description: analysis.description || "Image analyzed",
       confidence: analysis.confidence || 0.5,
-      reason: analysis.reason || ""
+      reason: analysis.reason || "",
+      category: analysis.category || "roads_potholes"
     });
   } catch (error: any) {
     console.error("Image verification error:", error);
     // On ANY error, auto-approve so submissions aren't blocked
-    return NextResponse.json({ valid: true, description: "Image accepted (verification unavailable)", confidence: 0, reason: "" });
+    return NextResponse.json({ valid: true, description: "Image accepted (verification unavailable)", confidence: 0, reason: "", category: "roads_potholes" });
   }
 }
