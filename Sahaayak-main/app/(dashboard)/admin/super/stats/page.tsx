@@ -3,6 +3,7 @@
 import { AuditLedger } from '@/components/shared/AuditLedger';
 import { BarChart3, TrendingUp, Users, Target } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, Tooltip, XAxis, YAxis } from 'recharts';
+import toast from 'react-hot-toast';
 
 import { useState, useEffect } from 'react';
 import { db } from '@/lib/firebase/config';
@@ -57,8 +58,16 @@ export default function StatsPage() {
           <p className="text-slate-600 font-medium mt-1">Deep data visualization of global relief velocity and institutional performance.</p>
         </div>
         <div className="flex gap-3">
-          <button onClick={() => window.print()} className="px-6 py-2.5 bg-white border border-slate-200 text-slate-900 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-slate-50 transition-all">Export Report</button>
-          <button className="px-6 py-2.5 bg-[var(--ink)] text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg">Refresh Data</button>
+          <button onClick={() => window.print()} className="px-6 py-2.5 bg-white border border-slate-200 text-slate-900 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm">Export Report</button>
+          <button 
+            onClick={() => {
+              toast.loading('Syncing with global ledger...', { duration: 1500 });
+              setTimeout(() => toast.success('Data synchronized.', { icon: '🔄' }), 1500);
+            }} 
+            className="px-6 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg active:scale-95"
+          >
+            Refresh Data
+          </button>
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
+import { useRouter } from 'next/navigation';
 import { db } from '@/lib/firebase/config';
 import { collection, onSnapshot, doc, updateDoc } from 'firebase/firestore';
 import { 
@@ -16,6 +17,7 @@ function SuperAdminContent() {
   const [entities, setEntities] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAiScanning, setIsAiScanning] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const unsubCounts = [
@@ -80,7 +82,7 @@ function SuperAdminContent() {
               <button onClick={runAiAudit} disabled={isAiScanning} className={`flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-sm transition-all ${isAiScanning ? 'bg-slate-100 text-slate-400' : 'bg-blue-600 text-white hover:bg-blue-700 hover:scale-[1.02] shadow-[0_4px_20px_rgba(37,99,235,0.3)]'}`}>
                 <Zap size={20} /> {isAiScanning ? 'Scanning...' : 'Trigger AI State Audit'}
               </button>
-              <button onClick={() => pushAuditLog('BROADCAST_TRIGGER', 'Global Emergency Handshake initiated.', 'HIGH')} className="flex items-center gap-3 px-8 py-4 bg-white hover:bg-slate-50 rounded-2xl font-bold text-sm border border-slate-200 transition-all text-slate-700 shadow-sm">
+              <button onClick={() => router.push('/admin/super/broadcast')} className="flex items-center gap-3 px-8 py-4 bg-white hover:bg-slate-50 rounded-2xl font-bold text-sm border border-slate-200 transition-all text-slate-700 shadow-sm">
                 <Radio size={20} className="text-blue-500" /> System Broadcast
               </button>
             </div>
