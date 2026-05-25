@@ -301,6 +301,35 @@ client.on('ready', () => {
   writeTelemetryLog("Actual WhatsApp Web Client linked & online. Ready to intercept messages.", "success");
 });
 
+// Escalation CRON: Runs every 60 seconds to check for overdue urgent tickets (timeout: 2 minutes for demo)
+setInterval(async () => {
+  try {
+    const cutoffTime = new Date(Date.now() - 120000); // 2 minutes ago
+    const snapshot = await db.collection('needs')
+      .where('status', '==', 'dispatched')
+      .where('urgency_score', '>=', 8)
+      .get();
+      
+    snapshot.forEach(async (doc) => {
+      const ticket = doc.data();
+      if (ticket.created_at && new Date(ticket.created_at) < cutoffTime) {
+         if (!ticket.escalated) {
+           await doc.ref.update({ escalated: true });
+           
+           const dept = ticket.assigned_department;
+           const leadSnap = await db.collection('whatsapp_leads').doc(dept).get();
+           if (leadSnap.exists) {
+              const leadPhone = leadSnap.data().phone;
+              await client.sendMessage(leadPhone + '@c.us', `⚠️ *URGENT ESCALATION* ⚠️\n\nTicket *${doc.id}* (Urgency: ${ticket.urgency_score}/10) has been dispatched for over 2 minutes and is still pending resolution!\n\nPlease prioritize this immediately.`);
+           }
+         }
+      }
+    });
+  } catch (err) {
+    console.error("Escalation CRON error:", err);
+  }
+}, 60000);
+
 client.on('message', async (message) => {
   if (message.from.endsWith('@g.us')) return; // ignore groups
   const phone = message.from.replace('@c.us', '');
@@ -328,6 +357,53 @@ client.on('message', async (message) => {
       sessions.delete(phone);
       await client.sendMessage(message.from, "🔄 Session restarted. Please upload a clear photo of the civic issue (and include **#issue** in the caption) to begin.");
       return;
+    }
+    if (textLower.startsWith('/register_lead')) {
+      const parts = textLower.split(' ');
+      const dept = parts[1] || 'pwd';
+      await db.collection('whatsapp_leads').doc(dept).set({ phone: phone });
+      await client.sendMessage(message.from, `✅ You have been successfully registered as the Lead for department: *${dept}*.\n\nYou will now receive automatic task dispatches directly in this chat.`);
+      return;
+    }
+    if (textLower.startsWith('/ask')) {
+       const query = textLower.replace('/ask', '').trim();
+       if (!query) {
+         await client.sendMessage(message.from, `❌ Please provide a question. Example: /ask What are my pending tasks?`);
+         return;
+       }
+       
+       const chat = await message.getChat();
+       await chat.sendStateTyping();
+       
+       try {
+         // Determine which department this lead belongs to
+         const leadsRef = db.collection('whatsapp_leads');
+         const leadsSnap = await leadsRef.where('phone', '==', phone).get();
+         if (leadsSnap.empty) {
+            await client.sendMessage(message.from, `❌ You are not registered as a Lead. Use /register_lead <department> first.`);
+            return;
+         }
+         const dept = leadsSnap.docs[0].id;
+         
+         // Fetch recent tasks for this department
+         const tasksSnap = await db.collection('needs').where('assigned_department', '==', dept).limit(20).get();
+         const tasksData = tasksSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+         
+         const prompt = `You are a helpful AI assistant for a government Lead in the '${dept}' department.
+The user asked: "${query}"
+
+Here is the data for the active/recent tasks in their department (JSON):
+${JSON.stringify(tasksData, null, 2)}
+
+Provide a concise, helpful summary answering their question based ONLY on the provided JSON data. Format the response nicely for WhatsApp (using *bold* etc). Do not expose raw JSON.`;
+
+         const result = await model.generateContent(prompt);
+         await client.sendMessage(message.from, result.response.text());
+       } catch (err) {
+         console.error("Natural Language Query error:", err);
+         await client.sendMessage(message.from, `⚠️ Error processing query. Please try again later.`);
+       }
+       return;
     }
   }
 
@@ -374,6 +450,48 @@ client.on('message', async (message) => {
       
       if (media.mimetype.startsWith('image/')) {
         const captionText = (message.body || "").trim();
+        
+        // --- WORKER RESOLUTION FLOW ---
+        const resolvedMatch = captionText.match(/#resolved\s+([a-zA-Z0-9_-]+)/i);
+        if (resolvedMatch) {
+           const ticketId = resolvedMatch[1];
+           await client.sendMessage(message.from, `🔍 Verifying resolution for task *${ticketId}*...`);
+           
+           const ticketRef = db.collection('needs').doc(ticketId);
+           const ticketSnap = await ticketRef.get();
+           if (!ticketSnap.exists) {
+              await client.sendMessage(message.from, `❌ Ticket ${ticketId} not found.`);
+              return;
+           }
+           const ticketData = ticketSnap.data();
+           
+           const verifyPrompt = `You are an AI inspector verifying civic repairs.
+The original issue was described as: "${ticketData.description}" (Category: ${ticketData.category}).
+Look at the attached image submitted by the worker. Does this new image show that the issue has been repaired, cleared, or resolved?
+Return ONLY a JSON object: {"verified": true|false, "reason": "short explanation"}`;
+
+           try {
+             const result = await generateContentWithRetry(verifyPrompt, media);
+             const verification = parseGeminiJSON(result.response.text());
+             
+             if (verification.verified) {
+                await ticketRef.update({ status: 'completed', resolution_notes: verification.reason, resolved_at: new Date().toISOString() });
+                await client.sendMessage(message.from, `✅ *Task ${ticketId} Successfully Verified!*\n\nAI Notes: ${verification.reason}`);
+                
+                if (ticketData.phone_number) {
+                   await client.sendMessage(ticketData.phone_number + '@c.us', `🎉 *Good news!* Your reported issue (${ticketData.category}) has been successfully resolved by our municipal team.\n\nAI Verification: ${verification.reason}\n\nThank you for making the city better!`);
+                }
+             } else {
+                await client.sendMessage(message.from, `❌ *Verification Failed.*\n\nAI Notes: ${verification.reason}\n\nPlease submit a clearer image showing the completed work.`);
+             }
+           } catch(e) {
+              console.error("Resolution verification error:", e);
+              await client.sendMessage(message.from, `⚠️ Error verifying resolution. Please try again later.`);
+           }
+           return;
+        }
+        // ------------------------------
+
         const hasIssueHashtag = /#\s*issue/i.test(captionText);
 
         // SILENT TRIGGER LOGIC:
@@ -417,11 +535,21 @@ Return ONLY a JSON object (no markdown formatting, no backticks, no code blocks)
   "category": "roads_potholes" | "drainage_sewerage" | "water_supply" | "electricity_streetlights" | "garbage_sanitation" | "encroachment" | "fire_safety" | "other",
   "description": "A detailed 1-2 sentence description of the civic issue shown in the image (or blank if invalid/blurry/violence)",
   "confidence": number (0 to 1),
-  "urgency_score": number (1 to 10 based on severity/danger)
+  "urgency_score": number (1 to 10 based on severity/danger),
+  "authenticity_score": number (0 to 100, where low scores indicate a fake/stock photo, photoshop, or unnatural image)
 }`;
+
+          const chat = await message.getChat();
+          await chat.sendStateTyping();
 
           const result = await generateContentWithRetry(prompt, media);
           const analysis = parseGeminiJSON(result.response.text());
+
+          if (analysis.authenticity_score !== undefined && analysis.authenticity_score < 40) {
+            await client.sendMessage(message.from, "❌ *Authenticity Warning:* Our AI detected that this image might be a stock photo, downloaded from the internet, or heavily edited.\n\nOnly genuine live photos of civic issues are accepted. Session cancelled.");
+            sessions.delete(phone);
+            return;
+          }
 
           if (analysis.type === 'blurry') {
             await client.sendMessage(message.from, "Please send a clear image. Visual clarity is insufficient for ticket creation.");
@@ -455,83 +583,34 @@ Return ONLY a JSON object (no markdown formatting, no backticks, no code blocks)
           await client.sendMessage(message.from, "⚠️ The AI Vision Service is currently experiencing high demand or an error occurred. Please type /restart to try again later.");
           sessions.delete(phone);
         }
-      }
-      return;
-    }
-
-    // Step B: Text reply
-    if (message.body) {
-      const text = message.body.trim();
-      const textLower = text.toLowerCase();
-
-      if (session.step === 'idle') {
-        if (textLower.includes('#issue')) {
-          session.step = 'awaiting_image';
-          await client.sendMessage(message.from, "Welcome to Sahaayak Civic Assistant! 📱\n\nPlease upload a clear photograph of the civic issue (pothole, garbage, leak, etc.) to begin reporting.");
-        } else {
-          // SILENT TRIGGER LOGIC: Ignore any text that does not contain #issue
-          sessions.delete(phone);
-        }
         return;
-      }
-
-      if (session.step === 'awaiting_image') {
-        if (textLower.includes('#issue')) {
-          await client.sendMessage(message.from, "I am ready. Please upload a clear photograph of the civic issue.");
-        }
-        // Do not respond to normal texts while awaiting image to avoid spamming
-        return;
-      }
-
-      if (session.step === 'awaiting_description_confirmation') {
-        if (textLower === 'ok') {
-          session.step = 'awaiting_location';
-          await client.sendMessage(message.from, "Perfect. Now, please share your *Live Location* or *Current Location* using the WhatsApp location sharing feature so we can geocode and dispatch the ticket.");
-        } else {
-          const localCheck = validateDescriptionText(text);
-          if (!localCheck.valid) {
-            await client.sendMessage(message.from, `❌ Validation Failed: ${localCheck.reason}`);
-            return;
-          }
-
-          if (containsAbusiveKeywords(text)) {
-            sessions.delete(phone);
-            await client.sendMessage(message.from, `⚠️ Warning: Inappropriate description. Session terminated.`);
-            return;
-          }
-
+      } else if (media.mimetype.startsWith('audio/') || media.mimetype.includes('ogg')) {
+        if (session.step === 'awaiting_description_confirmation') {
+          await writeTelemetryLog(`Received voice note from +${phone}. Transcribing via AI...`, 'info');
           try {
-            const verificationPrompt = `You are a strict validation AI for a municipal incident reporter.
-Analyze the user's manual description of a civic issue and verify if it matches the uploaded image.
-User's manual description: "${text}"
-
-Check:
-1. Is it "mismatched": Completely unrelated to the actual civic issue visible in the image.
-2. Is it "junk_or_emojis": Contains ONLY emojis or random conversational phrases.
-3. Is it "valid": A proper, descriptive statement matching the image.
-
-Return ONLY JSON: {"status": "valid"|"mismatched"|"junk_or_emojis", "reason": "Explain why if invalid."}`;
-
-            const verifyResult = await generateContentWithRetry(verificationPrompt, session.imageMedia);
-            const verification = parseGeminiJSON(verifyResult.response.text());
-
-            if (verification.status === 'valid') {
-              session.description = text;
-              await client.sendMessage(message.from, `✅ Description updated successfully to:\n"${text}"\n\nType *ok* to proceed to location verification, or edit again.`);
+            const audioPrompt = `You are an expert transcription and translation AI. 
+The user has sent a voice note describing a civic issue.
+Accurately transcribe what the user is saying. If it is in Hindi, Hinglish, or any regional language, translate it directly into clear, professional English.
+Return ONLY the final translated/transcribed English text. Do not include any other commentary.`;
+            
+            const result = await generateContentWithRetry(audioPrompt, media);
+            let transcribedText = result.response.text().trim();
+            if (transcribedText) {
+              await client.sendMessage(message.from, `🎙️ Transcribed Voice Note:\n"${transcribedText}"`);
+              message.body = transcribedText; // Inject for Step B
             } else {
-              await client.sendMessage(message.from, `❌ Validation Failed: The description you provided does not match the uploaded image.\n\nReason: ${verification.reason}\n\nPlease provide a proper description.`);
+               await client.sendMessage(message.from, "⚠️ Could not hear or transcribe the voice note clearly. Please type your description instead.");
+               return;
             }
-          } catch (verErr) {
-            console.error("Gemini description validation error:", verErr);
-            await client.sendMessage(message.from, "⚠️ The AI Service is busy. Unable to verify description at this time. Please type /restart and try again.");
-            sessions.delete(phone);
+          } catch (err) {
+            console.error("Audio transcription error:", err);
+            await client.sendMessage(message.from, "⚠️ Error transcribing voice note. Please type your description instead.");
+            return;
           }
+        } else {
+           return;
         }
-        return;
-      }
-
-      if (session.step === 'awaiting_location') {
-        await client.sendMessage(message.from, "Please send a location pin using the paperclip/attachment icon -> Location.");
+      } else {
         return;
       }
     }
@@ -581,7 +660,7 @@ Return ONLY JSON: {"status": "valid"|"mismatched"|"junk_or_emojis", "reason": "E
           else if (session.category === 'encroachment') dept = 'encroachment';
           else if (session.category === 'fire_safety') dept = 'fire_safety';
 
-          await db.collection('needs').add({
+          const newDoc = await db.collection('needs').add({
             title: `${session.category.replace('_', ' ').toUpperCase()} reported via WhatsApp`,
             description: session.description || "No manual description.",
             category: session.category,
@@ -602,9 +681,103 @@ Return ONLY JSON: {"status": "valid"|"mismatched"|"junk_or_emojis", "reason": "E
           });
 
           await client.sendMessage(message.from, `✅ Report Confirmed & Dispatched!\n\nAI Analysis complete. Urgency score: **${session.urgency_score || 7.0}**.\n\nTask has been assigned to:\n👷 **${matchedWorker.name}** (${matchedWorker.title})\n\nThey have been sent the coordinates via SMS. Thank you for your help, Sahaayak AI session closed!`);
+
+          // --- AUTOMATIC DISPATCH TO LEAD ---
+          try {
+            const leadSnap = await db.collection('whatsapp_leads').doc(dept).get();
+            if (leadSnap.exists) {
+               const leadData = leadSnap.data();
+               const googleMapsLink = `https://maps.google.com/?q=${lat},${lng}`;
+               await client.sendMessage(leadData.phone + '@c.us', `🚨 *NEW TASK DISPATCHED*\n\n*ID:* ${newDoc.id}\n*Category:* ${session.category.replace('_', ' ').toUpperCase()}\n*Urgency:* ${session.urgency_score || 7.0}/10\n*Description:* ${session.description}\n\n*Location:* ${resolvedAddress}\n${googleMapsLink}\n\n*Instructions:*\nReply with a photo of the completed work and the exact caption \n\`#resolved ${newDoc.id}\`\nto close this ticket.`);
+            }
+          } catch(err) {
+            console.error("Failed to notify lead:", err);
+          }
+          // ----------------------------------
         }
 
         sessions.delete(phone);
+      }
+      return;
+    }
+
+    // Step B: Text reply
+    if (message.body) {
+      const text = message.body.trim();
+      const textLower = text.toLowerCase();
+
+      if (session.step === 'idle') {
+        if (textLower.includes('#issue')) {
+          session.step = 'awaiting_image';
+          await client.sendMessage(message.from, "Welcome to Sahaayak Civic Assistant! 📱\n\nPlease upload a clear photograph of the civic issue (pothole, garbage, leak, etc.) to begin reporting.");
+        } else {
+          // SILENT TRIGGER LOGIC: Ignore any text that does not contain #issue
+          sessions.delete(phone);
+        }
+        return;
+      }
+
+      if (session.step === 'awaiting_image') {
+        if (textLower.includes('#issue')) {
+          await client.sendMessage(message.from, "I am ready. Please upload a clear photograph of the civic issue.");
+        }
+        // Do not respond to normal texts while awaiting image to avoid spamming
+        return;
+      }
+
+      if (session.step === 'awaiting_description_confirmation') {
+        if (textLower === 'ok') {
+          session.step = 'awaiting_location';
+          await client.sendMessage(message.from, "Perfect. Now, please share your *Live Location* or *Current Location* using the WhatsApp location sharing feature so we can geocode and dispatch the ticket.");
+        } else {
+          const localCheck = validateDescriptionText(text);
+          if (!localCheck.valid) {
+            await client.sendMessage(message.from, `❌ Validation Failed: ${localCheck.reason}`);
+            return;
+          }
+
+          if (containsAbusiveKeywords(text)) {
+            sessions.delete(phone);
+            await client.sendMessage(message.from, `⚠️ Warning: Inappropriate description. Session terminated.`);
+            return;
+          }
+
+          try {
+            const chat = await message.getChat();
+            await chat.sendStateTyping();
+            
+            const verificationPrompt = `You are a strict validation AI for a municipal incident reporter.
+Analyze the user's manual description of a civic issue and verify if it matches the uploaded image.
+User's manual description: "${text}"
+
+Check:
+1. Is it "mismatched": Completely unrelated to the actual civic issue visible in the image.
+2. Is it "junk_or_emojis": Contains ONLY emojis or random conversational phrases.
+3. Is it "valid": A proper, descriptive statement matching the image.
+
+Return ONLY JSON: {"status": "valid"|"mismatched"|"junk_or_emojis", "reason": "Explain why if invalid."}`;
+
+            const verifyResult = await generateContentWithRetry(verificationPrompt, session.imageMedia);
+            const verification = parseGeminiJSON(verifyResult.response.text());
+
+            if (verification.status === 'valid') {
+              session.description = text;
+              await client.sendMessage(message.from, `✅ Description updated successfully to:\n"${text}"\n\nType *ok* to proceed to location verification, or edit again.`);
+            } else {
+              await client.sendMessage(message.from, `❌ Validation Failed: The description you provided does not match the uploaded image.\n\nReason: ${verification.reason}\n\nPlease provide a proper description.`);
+            }
+          } catch (verErr) {
+            console.error("Gemini description validation error:", verErr);
+            await client.sendMessage(message.from, "⚠️ The AI Service is busy. Unable to verify description at this time. Please type /restart and try again.");
+            sessions.delete(phone);
+          }
+        }
+        return;
+      }
+
+      if (session.step === 'awaiting_location') {
+        await client.sendMessage(message.from, "Please send a location pin using the paperclip/attachment icon -> Location.");
+        return;
       }
     }
   } catch (err) {

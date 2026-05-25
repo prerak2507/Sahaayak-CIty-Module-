@@ -267,10 +267,6 @@ export default function LoginPage() {
                     setIsKycLoading(false); 
                     setKycStep(2); 
                     toast.success('OTP sent via SMS!'); 
-                    if (digits.includes('7575063881')) {
-                      const randomOtp = Math.floor(100000 + Math.random() * 900000).toString();
-                      toast(`Your OTP is: ${randomOtp}`, { duration: 15000, icon: '📲', style: { border: '2px solid #3b82f6', padding: '16px', fontWeight: 'bold' } });
-                    }
                   }, 800);
                 }} className="w-full bg-blue-600 text-white font-bold py-3 rounded-xl">{isKycLoading ? 'Sending...' : 'Send OTP'}</button>
               </div>
@@ -288,7 +284,7 @@ export default function LoginPage() {
                   setTimeout(() => {
                     setIsKycLoading(false);
                     const cleanPhone = mockPhone.replace(/\D/g, '');
-                    if (cleanPhone.includes('7575063881')) {
+                    if (cleanPhone.includes('7575063381')) {
                       toast.success('KYC verified account login successfully! Trust Score: 50');
                       setShowKycModal(false);
                       handleDemoLogin('citizen');
