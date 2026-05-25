@@ -1,5 +1,5 @@
-import { jsPDF } from 'jspdf';
-import 'jspdf-autotable';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 export interface ReportData {
   title: string;
@@ -28,7 +28,7 @@ export function generateOfficialReport(data: ReportData) {
   doc.setFont("helvetica", "bold");
   doc.text("SECTION 1 — REPORT IDENTIFICATION", 14, 45);
   
-  (doc as any).autoTable({
+  autoTable(doc, {
     startY: 50,
     theme: 'grid',
     headStyles: { fillColor: [59, 130, 246] },
@@ -42,10 +42,10 @@ export function generateOfficialReport(data: ReportData) {
   });
 
   // Section 2: Technician / Officer Details
-  let finalY = (doc as any).lastAutoTable.finalY || 50;
+  let finalY = (doc as any).lastAutoTable?.finalY || 100;
   doc.text("SECTION 2 — TECHNICIAN / OFFICER DETAILS", 14, finalY + 15);
   
-  (doc as any).autoTable({
+  autoTable(doc, {
     startY: finalY + 20,
     theme: 'grid',
     headStyles: { fillColor: [59, 130, 246] },
@@ -59,10 +59,10 @@ export function generateOfficialReport(data: ReportData) {
   });
 
   // Section 3: Site Details
-  finalY = (doc as any).lastAutoTable.finalY || 50;
+  finalY = (doc as any).lastAutoTable?.finalY || 150;
   doc.text("SECTION 3 — SITE / WORK DETAILS", 14, finalY + 15);
   
-  (doc as any).autoTable({
+  autoTable(doc, {
     startY: finalY + 20,
     theme: 'grid',
     headStyles: { fillColor: [59, 130, 246] },
@@ -75,7 +75,7 @@ export function generateOfficialReport(data: ReportData) {
   });
 
   // Section 4: Summary & Recommendations
-  finalY = (doc as any).lastAutoTable.finalY || 50;
+  finalY = (doc as any).lastAutoTable?.finalY || 200;
   doc.text("SECTION 4 — SUMMARY & RECOMMENDATIONS", 14, finalY + 15);
   
   doc.setFontSize(10);
