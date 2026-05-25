@@ -4,6 +4,7 @@ import { db } from '@/lib/firebase/config';
 import { collection, query, where, onSnapshot, doc, updateDoc } from 'firebase/firestore';
 import { useAuthStore } from '@/stores/authStore';
 import { MapPin, Clock, CheckCircle2, AlertTriangle, ShieldAlert, Zap, Camera, HardHat, Truck, Star, Download, FileText, Image as ImageIcon, ChevronRight, Activity } from 'lucide-react';
+import { generateOfficialReport } from '@/lib/pdfGenerator';
 import toast from 'react-hot-toast';
 
 export default function GovtEmployeeDashboard() {
@@ -75,6 +76,12 @@ export default function GovtEmployeeDashboard() {
   };
 
   const generateReport = () => {
+    generateOfficialReport({
+      title: 'Monthly Performance Audit',
+      referenceNo: 'MCD-PERF-' + new Date().getFullYear(),
+      date: new Date().toLocaleDateString(),
+      category: 'Employee Performance Log'
+    });
     toast.success('Monthly Performance Report generated and downloaded as PDF!', { icon: '📄' });
   };
 
