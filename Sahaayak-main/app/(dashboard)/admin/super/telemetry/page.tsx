@@ -21,12 +21,12 @@ export default function TelemetryPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-4 space-y-6">
-           <div className="bg-[#0F172A] text-white p-8 rounded-[2.5rem] shadow-xl border border-slate-800">
-              <Cpu className="text-red-500 mb-4" size={32} />
-              <h3 className="text-xl font-black font-mukta mb-1 text-white">Neural Processing</h3>
-              <p className="text-slate-400 text-sm mb-6">AI Audit Engine load at optimal capacity.</p>
-              <div className="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
-                 <div className="bg-red-600 h-full w-[12%]" />
+           <div className="bg-gradient-to-br from-white to-blue-50 text-slate-900 p-8 rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-blue-100">
+              <Cpu className="text-blue-500 mb-4" size={32} />
+              <h3 className="text-xl font-black font-mukta mb-1 text-slate-900">Neural Processing</h3>
+              <p className="text-slate-500 text-sm mb-6">AI Audit Engine load at optimal capacity.</p>
+              <div className="h-2 w-full bg-blue-100 rounded-full overflow-hidden">
+                 <div className="bg-blue-600 h-full w-[12%]" />
               </div>
            </div>
 

@@ -44,14 +44,14 @@ export default function GlobalEntitiesPage() {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search by UID or Name..." 
-              className="pl-12 pr-6 py-3 bg-white border border-slate-200 rounded-2xl w-80 text-slate-900 font-medium focus:ring-2 focus:ring-red-500 outline-none transition-all"
+              className="pl-12 pr-6 py-3 bg-white border border-slate-200 rounded-2xl w-80 text-slate-900 font-medium focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-[0_2px_10px_rgb(0,0,0,0.02)]"
             />
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-8 bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden h-[800px] flex flex-col">
+        <div className="lg:col-span-8 bg-white rounded-[2.5rem] border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden h-[800px] flex flex-col">
           <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/30">
             <p className="text-[10px] font-black text-slate-900 uppercase tracking-widest">{filtered.length} INSTITUTIONS ACTIVE</p>
             <Filter size={18} className="text-slate-400" />

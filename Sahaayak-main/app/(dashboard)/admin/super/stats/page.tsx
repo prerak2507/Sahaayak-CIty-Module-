@@ -4,17 +4,51 @@ import { AuditLedger } from '@/components/shared/AuditLedger';
 import { BarChart3, TrendingUp, Users, Target } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, Tooltip, XAxis, YAxis } from 'recharts';
 
-const dummyData = [
-  { name: 'Mon', value: 400 },
-  { name: 'Tue', value: 300 },
-  { name: 'Wed', value: 600 },
-  { name: 'Thu', value: 800 },
-  { name: 'Fri', value: 500 },
-  { name: 'Sat', value: 900 },
-  { name: 'Sun', value: 1100 },
-];
+import { useState, useEffect } from 'react';
+import { db } from '@/lib/firebase/config';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
 
 export default function StatsPage() {
+  const [chartData, setChartData] = useState<{name: string, value: number}[]>([]);
+  const [metrics, setMetrics] = useState({ totalNeeds: 0, activeNeeds: 0, resolvedNeeds: 0 });
+
+  useEffect(() => {
+    const unsub = onSnapshot(collection(db, 'needs'), (snapshot) => {
+      // Create a map of days (e.g. Mon, Tue)
+      const dayCounts: Record<string, number> = { 'Mon': 0, 'Tue': 0, 'Wed': 0, 'Thu': 0, 'Fri': 0, 'Sat': 0, 'Sun': 0 };
+      let active = 0;
+      let resolved = 0;
+      
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        if (data.status === 'completed') resolved++;
+        else if (data.status === 'active' || data.status === 'in_progress') active++;
+        
+        if (data.created_at) {
+          const date = new Date(data.created_at);
+          const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+          if (dayCounts[dayName] !== undefined) {
+            dayCounts[dayName]++;
+          }
+        }
+      });
+      
+      setMetrics({
+        totalNeeds: snapshot.size,
+        activeNeeds: active,
+        resolvedNeeds: resolved
+      });
+
+      // Convert to array for Recharts
+      const dataArr = Object.keys(dayCounts).map(day => ({
+        name: day,
+        value: dayCounts[day]
+      }));
+      setChartData(dataArr);
+    });
+    
+    return () => unsub();
+  }, []);
   return (
     <div className="min-h-screen bg-[#F1F5F9] p-4 md:p-8 space-y-8 animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
@@ -44,11 +78,11 @@ export default function StatsPage() {
               </div>
               <div className="h-[400px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={dummyData}>
+                  <AreaChart data={chartData}>
                     <defs>
                       <linearGradient id="colorVal" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#DC2626" stopOpacity={0.15}/>
-                        <stop offset="95%" stopColor="#DC2626" stopOpacity={0}/>
+                        <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.15}/>
+                        <stop offset="95%" stopColor="#3B82F6" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
                     <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 700, fill: '#64748b' }} />
@@ -57,7 +91,7 @@ export default function StatsPage() {
                       contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.25)', padding: '16px' }} 
                       itemStyle={{ fontWeight: 800, color: '#0F172A' }}
                     />
-                    <Area type="monotone" dataKey="value" stroke="#DC2626" strokeWidth={4} fillOpacity={1} fill="url(#colorVal)" />
+                    <Area type="monotone" dataKey="value" stroke="#3B82F6" strokeWidth={4} fillOpacity={1} fill="url(#colorVal)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -65,11 +99,11 @@ export default function StatsPage() {
 
            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[
-                { l: 'Retention Rate', v: '89.4%', i: Users, c: 'text-blue-600', bg: 'bg-blue-50' },
-                { l: 'Target Reach', v: '12.8k', i: Target, c: 'text-red-600', bg: 'bg-red-50' },
-                { l: 'Network Efficiency', v: '4.2x', i: BarChart3, c: 'text-amber-600', bg: 'bg-amber-50' },
+                { l: 'Total Incidents', v: metrics.totalNeeds.toLocaleString(), i: Users, c: 'text-blue-600', bg: 'bg-blue-50' },
+                { l: 'Active Incidents', v: metrics.activeNeeds.toLocaleString(), i: Target, c: 'text-red-600', bg: 'bg-red-50' },
+                { l: 'Resolved Incidents', v: metrics.resolvedNeeds.toLocaleString(), i: BarChart3, c: 'text-emerald-600', bg: 'bg-emerald-50' },
               ].map((s, idx) => (
-                <div key={idx} className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm transition-all hover:shadow-md hover:-translate-y-1">
+                <div key={idx} className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all hover:shadow-[0_15px_40px_rgb(0,0,0,0.08)] hover:-translate-y-1">
                    <div className={`w-12 h-12 rounded-2xl ${s.bg} ${s.c} flex items-center justify-center mb-6`}>
                       <s.i size={24} />
                    </div>
@@ -77,7 +111,7 @@ export default function StatsPage() {
                    <h4 className="text-3xl font-black text-slate-900 tracking-tighter">{s.v}</h4>
                    <div className="mt-4 flex items-center gap-1.5">
                       <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                      <span className="text-[9px] font-bold text-emerald-600 uppercase">Optimal Range</span>
+                      <span className="text-[9px] font-bold text-emerald-600 uppercase">Live Database Read</span>
                    </div>
                 </div>
               ))}

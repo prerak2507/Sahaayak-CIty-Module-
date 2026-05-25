@@ -81,40 +81,40 @@ export default function BroadcastPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-7 bg-[#0F172A] text-white p-12 rounded-[2.5rem] shadow-2xl flex flex-col justify-center border border-slate-800 relative overflow-hidden">
-          <div className="absolute -right-20 -top-20 opacity-[0.03] scale-[3] text-white rotate-12"><Radio size={300} /></div>
+        <div className="lg:col-span-7 bg-white text-slate-900 p-12 rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col justify-center border border-red-100 relative overflow-hidden">
+          <div className="absolute -right-20 -top-20 opacity-[0.03] scale-[3] text-red-600 rotate-12"><Radio size={300} /></div>
           
           <div className="relative z-10 space-y-8">
-            <div className="flex items-center gap-4 text-red-500 mb-2">
+            <div className="flex items-center gap-4 text-red-600 mb-2">
                <ShieldAlert size={32} />
-               <h2 className="text-3xl font-black font-mukta uppercase tracking-tight text-white">Global Override Input</h2>
+               <h2 className="text-3xl font-black font-mukta uppercase tracking-tight text-slate-900">Global Override Input</h2>
             </div>
             
-            <p className="text-slate-300 font-medium text-lg leading-relaxed">This terminal broadcasts directly to the mobile devices of all volunteers and NGOs within the Sahaayak network. Use with extreme caution.</p>
+            <p className="text-slate-600 font-medium text-lg leading-relaxed">This terminal broadcasts directly to the mobile devices of all volunteers and NGOs within the Sahaayak network. Use with extreme caution.</p>
             
             <div className="space-y-4">
               <textarea 
                 value={message}
                 onChange={e => setMessage(e.target.value)}
                 placeholder="Enter emergency directive..."
-                className="w-full h-48 bg-white/5 border border-white/10 rounded-3xl p-8 text-xl text-white placeholder:text-slate-600 focus:ring-2 focus:ring-red-600 outline-none transition-all resize-none"
+                className="w-full h-48 bg-slate-50 border border-slate-200 rounded-3xl p-8 text-xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:ring-4 focus:ring-red-100 focus:border-red-400 outline-none transition-all resize-none shadow-inner"
               />
               
               <button 
                 onClick={handleBroadcast}
                 disabled={isBroadcasting || !message.trim()}
-                className="w-full py-6 bg-red-600 hover:bg-red-50 disabled:bg-slate-800 text-white rounded-3xl font-black text-lg tracking-widest flex items-center justify-center gap-3 transition-all shadow-xl shadow-red-900/40 uppercase"
+                className="w-full py-6 bg-red-600 hover:bg-red-700 disabled:bg-slate-200 disabled:text-slate-500 text-white rounded-3xl font-black text-lg tracking-widest flex items-center justify-center gap-3 transition-all shadow-[0_8px_30px_rgba(220,38,38,0.2)] uppercase"
               >
                 {isBroadcasting ? 'Transmitting...' : <><Send size={24} /> Execute Broadcast</>}
               </button>
             </div>
             
-            <div className="flex items-center gap-6 pt-4 border-t border-white/5">
+            <div className="flex items-center gap-6 pt-4 border-t border-slate-100">
                <div className="flex items-center gap-2 text-slate-500 text-[10px] font-bold uppercase tracking-widest">
-                  <Globe size={14} /> Network Status: Secure
+                  <Globe size={14} className="text-emerald-500" /> Network Status: Secure
                </div>
                <div className="flex items-center gap-2 text-slate-500 text-[10px] font-bold uppercase tracking-widest">
-                  <Radio size={14} /> Channels: 12 Active
+                  <Radio size={14} className="text-blue-500" /> Channels: 12 Active
                </div>
             </div>
           </div>

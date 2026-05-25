@@ -61,27 +61,27 @@ function SuperAdminContent() {
     <div className="min-h-screen bg-[#F1F5F9] p-4 md:p-8 space-y-8 animate-in fade-in duration-700">
       
       <div className="flex flex-col xl:flex-row gap-6">
-        <div className="flex-1 bg-[#0F172A] text-white p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-12 opacity-[0.03] scale-150 rotate-12 text-white"><ShieldAlert size={300} /></div>
+        <div className="flex-1 bg-gradient-to-br from-white to-slate-50 border border-slate-200 p-10 rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-12 opacity-[0.02] scale-150 rotate-12 text-blue-900"><ShieldAlert size={300} /></div>
           
           <div className="relative z-10 flex flex-col h-full justify-between">
             <div>
               <div className="flex items-center gap-3 mb-6">
-                <div className="flex items-center gap-2 px-4 py-1.5 bg-red-600 text-white rounded-full shadow-lg shadow-red-900/40">
+                <div className="flex items-center gap-2 px-4 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-full shadow-sm">
                   <Lock size={14} />
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em]">Supreme Command L5</span>
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em]">Platform Admin</span>
                 </div>
               </div>
-              <h1 className="text-4xl md:text-6xl font-black font-mukta tracking-tighter mb-4 leading-tight text-white">Supreme Command <br/><span className="text-red-500">Center</span></h1>
-              <p className="text-slate-200 font-medium max-w-xl text-base md:text-lg">Full-scale governance oversight of the Sahaayak global community infrastructure.</p>
+              <h1 className="text-4xl md:text-6xl font-black font-mukta tracking-tighter mb-4 leading-tight text-slate-900">System <br/><span className="text-blue-600">Command Center</span></h1>
+              <p className="text-slate-500 font-medium max-w-xl text-base md:text-lg">Full-scale governance oversight of the Sahaayak global community infrastructure.</p>
             </div>
             
             <div className="flex flex-wrap gap-4 mt-10">
-              <button onClick={runAiAudit} disabled={isAiScanning} className={`flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-sm transition-all ${isAiScanning ? 'bg-slate-800' : 'bg-red-600 text-white hover:bg-red-500 hover:scale-[1.02] shadow-xl shadow-red-900/30'}`}>
+              <button onClick={runAiAudit} disabled={isAiScanning} className={`flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-sm transition-all ${isAiScanning ? 'bg-slate-100 text-slate-400' : 'bg-blue-600 text-white hover:bg-blue-700 hover:scale-[1.02] shadow-[0_4px_20px_rgba(37,99,235,0.3)]'}`}>
                 <Zap size={20} /> {isAiScanning ? 'Scanning...' : 'Trigger AI State Audit'}
               </button>
-              <button onClick={() => pushAuditLog('BROADCAST_TRIGGER', 'Global Emergency Handshake initiated.', 'HIGH')} className="flex items-center gap-3 px-8 py-4 bg-white/5 hover:bg-white/10 rounded-2xl font-bold text-sm border border-white/10 transition-all text-white">
-                <Radio size={20} className="text-red-500" /> System Broadcast
+              <button onClick={() => pushAuditLog('BROADCAST_TRIGGER', 'Global Emergency Handshake initiated.', 'HIGH')} className="flex items-center gap-3 px-8 py-4 bg-white hover:bg-slate-50 rounded-2xl font-bold text-sm border border-slate-200 transition-all text-slate-700 shadow-sm">
+                <Radio size={20} className="text-blue-500" /> System Broadcast
               </button>
             </div>
           </div>
@@ -96,11 +96,11 @@ function SuperAdminContent() {
              <h3 className="text-4xl font-black font-mukta text-slate-900">99.98%</h3>
              <p className="text-[10px] font-bold text-emerald-600 mb-4">SYSTEM OPTIMAL</p>
           </div>
-          <div className="bg-red-600 text-white p-8 rounded-[2.5rem] shadow-2xl flex flex-col justify-between relative overflow-hidden group cursor-pointer">
+          <div className="bg-gradient-to-br from-indigo-500 to-purple-600 text-white p-8 rounded-[2.5rem] shadow-[0_8px_30px_rgba(99,102,241,0.3)] flex flex-col justify-between relative overflow-hidden group cursor-pointer border border-indigo-400/30">
              <div className="absolute -right-6 -bottom-6 opacity-10 group-hover:scale-110 transition-transform"><Database size={150} /></div>
-             <p className="text-[10px] font-black opacity-100 uppercase tracking-[0.2em] text-white">Active Needs Nodes</p>
+             <p className="text-[10px] font-black opacity-90 uppercase tracking-[0.2em] text-white">Active Needs Nodes</p>
              <h3 className="text-5xl font-black font-mukta mb-2 text-white">{stats.needs.toLocaleString()}</h3>
-             <div className="flex items-center gap-2 text-[10px] font-black bg-white/20 w-fit px-3 py-1.5 rounded-full text-white">
+             <div className="flex items-center gap-2 text-[10px] font-black bg-white/20 w-fit px-3 py-1.5 rounded-full text-white backdrop-blur-sm border border-white/10">
                 <Activity size={12} /> LIVE FEED CONNECTED
              </div>
           </div>
@@ -110,8 +110,8 @@ function SuperAdminContent() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-8">
                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
-                    <h3 className="text-slate-900 font-bold font-mukta text-xl mb-8 flex items-center gap-3"><Users size={24} className="text-red-600" /> Platform Population</h3>
+                  <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-[0_4px_20px_rgb(0,0,0,0.02)]">
+                    <h3 className="text-slate-900 font-bold font-mukta text-xl mb-8 flex items-center gap-3"><Users size={24} className="text-indigo-600" /> Platform Population</h3>
                     <div className="grid grid-cols-2 gap-8">
                        <div className="space-y-1">
                           <p className="text-[10px] font-black text-slate-900 uppercase tracking-widest">Institutions</p>
@@ -142,7 +142,7 @@ function SuperAdminContent() {
                               <span className="text-emerald-600">Active</span>
                            </div>
                            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                              <div className="bg-red-600 h-full" style={{ width: `${30 + Math.random() * 60}%` }} />
+                              <div className="bg-blue-600 h-full" style={{ width: `${30 + Math.random() * 60}%` }} />
                            </div>
                         </div>
                       ))}
