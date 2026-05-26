@@ -897,26 +897,68 @@ export default function Page() {
             </span>
             <h3 className="text-lg font-black font-mukta" style={{ color: '#ffffff' }}>Departmental Status Beacons</h3>
             
-            <div className="space-y-3">
+            <div className="space-y-4">
               {DEPARTMENTS.slice(0, 4).map((d) => {
-                const deptNeeds = allGovtNeeds.filter(n => n.assigned_department === d.id);
-                const hasCritical = deptNeeds.some(n => n.urgency_score >= 8 && n.status !== 'completed');
+                const deptNeeds = allGovtNeeds.filter(n => n.assigned_department === d.id && n.status !== 'completed');
+                const hasCritical = deptNeeds.some(n => n.urgency_score >= 8);
                 const hasHighLoad = deptNeeds.length > 5;
                 const dynamicHealth = hasCritical ? 'CRITICAL' : hasHighLoad ? 'HIGH LOAD' : 'OPTIMAL';
                 
+                const crew = DEPARTMENT_EMPLOYEES[d.id] || [];
+                const lead = crew[0]; // Assuming first member is lead
+                const isUnderstaffed = deptNeeds.length > crew.length * 2;
+                
                 return (
-                <div key={d.id} className="flex justify-between items-center py-2 border-b border-slate-850/60 text-slate-350 text-xs">
-                  <div className="flex items-center gap-2.5">
-                    {getDeptIcon(d.id)}
-                    <span className="font-semibold text-slate-100">{d.name}</span>
+                <div key={d.id} className="flex flex-col py-3 border-b border-slate-850/60">
+                  <div className="flex justify-between items-center mb-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="p-1.5 bg-slate-900 rounded-lg border border-slate-800">
+                        {getDeptIcon(d.id)}
+                      </div>
+                      <div>
+                        <span className="font-bold text-slate-100 text-xs block">{d.name}</span>
+                        <span className="text-[9px] text-slate-500 uppercase tracking-wider">{deptNeeds.length} Open Incidents</span>
+                      </div>
+                    </div>
+                    <span className={`text-[8px] font-black px-2 py-0.5 rounded uppercase tracking-wider ${
+                      dynamicHealth === 'CRITICAL' ? 'bg-red-500/10 text-red-400 border border-red-500/20 animate-pulse' :
+                      dynamicHealth === 'HIGH LOAD' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
+                      'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                    }`}>
+                      {dynamicHealth}
+                    </span>
                   </div>
-                  <span className={`text-[8px] font-black px-2 py-0.5 rounded ${
-                    dynamicHealth === 'CRITICAL' ? 'bg-red-500/10 text-red-400 border border-red-500/20 animate-pulse' :
-                    dynamicHealth === 'HIGH LOAD' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
-                    'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                  }`}>
-                    {dynamicHealth}
-                  </span>
+
+                  {lead && (
+                    <div className="flex justify-between items-center bg-slate-900/50 p-2.5 rounded-xl border border-slate-850/80">
+                      <div className="flex items-center gap-2">
+                        <img src={lead.avatar} alt={lead.name} className="w-8 h-8 rounded-full border border-slate-700 object-cover" />
+                        <div>
+                          <p className="text-[10px] font-bold text-slate-200">{lead.name}</p>
+                          <p className="text-[8px] text-slate-400 uppercase tracking-wider">{lead.title} (Lead)</p>
+                        </div>
+                      </div>
+                      <button 
+                        onClick={() => {
+                          addSystemLog(`GPS Summons deployed for ${lead.name}. Telemetry locked.`, 'gps');
+                          toast.success(`Tracking live telemetry for ${lead.name}...`, { icon: '📡' });
+                        }}
+                        className="p-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 rounded-lg transition-colors flex items-center gap-1 group"
+                        title="Summon GPS"
+                      >
+                        <Radio size={12} className="group-hover:animate-pulse" />
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="mt-2.5 flex justify-between items-center">
+                    <span className="text-[8px] font-black uppercase text-slate-500">Resource Matrix</span>
+                    <span className={`text-[8px] font-black px-2 py-0.5 rounded ${
+                      isUnderstaffed ? 'bg-red-950/50 text-red-400 border border-red-900/50' : 'bg-emerald-950/50 text-emerald-400 border border-emerald-900/50'
+                    }`}>
+                      {crew.length} Crew vs {deptNeeds.length} Tasks
+                    </span>
+                  </div>
                 </div>
               )})}
             </div>
