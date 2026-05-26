@@ -152,7 +152,8 @@ function getGovernmentWorkerAssignment(department) {
 
 // Bounding box / Polygon boundary validation checks
 function isUserInJurisdiction(lat, lng, city = 'delhi') {
-  if (city === 'disabled') return true;
+  if (city === 'disabled' || city === 'global') return true;
+  if (city === 'rajkot') return (lat >= 22.1 && lat <= 22.5 && lng >= 70.6 && lng <= 71.0);
   if (city === 'mumbai') return (lat >= 18.8 && lat <= 19.3 && lng >= 72.7 && lng <= 73.0);
   
   // Delhi boundaries polygon ray casting check
@@ -621,10 +622,19 @@ Return ONLY the final translated/transcribed English text. Do not include any ot
       const lng = parseFloat(message.location.longitude);
 
       if (session.step === 'awaiting_location' || session.step === 'awaiting_emergency_location') {
-        const activeCity = 'delhi';
+        let activeCity = 'delhi';
+        try {
+          const configSnap = await db.collection('system_config').doc('geofence_settings').get();
+          if (configSnap.exists && configSnap.data().active_city) {
+            activeCity = configSnap.data().active_city;
+          }
+        } catch (e) {
+          console.error("Geofence config fetch error:", e);
+        }
+
         const inBounds = isUserInJurisdiction(lat, lng, activeCity);
         if (!inBounds) {
-          await client.sendMessage(message.from, `❌ Location is outside active service zones. We cannot accept this report.`);
+          await client.sendMessage(message.from, `❌ Location is outside active service zones (Currently: ${activeCity.toUpperCase()}). We cannot accept this report.`);
           sessions.delete(phone);
           return;
         }
