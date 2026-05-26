@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/authStore';
+import { useGovtStore } from '@/stores/govtStore';
 import { UserRole } from '@/types';
 import { Shield, Building2, UserCircle, Map, LayoutDashboard, Send, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -20,6 +21,14 @@ export default function LoginPage() {
   const [isKycLoading, setIsKycLoading] = useState(false);
   const router = useRouter();
   const loginAsDemo = useAuthStore(s => s.loginAsDemo);
+  const activeCity = useGovtStore(s => s.activeCity);
+
+  const getCorpName = () => {
+    if (activeCity === 'rajkot') return 'RMC';
+    if (activeCity === 'delhi') return 'MCD';
+    return 'Global Mode (MCD)';
+  };
+  const corpName = getCorpName();
 
   const handleDemoLogin = (roleOrKey: string) => {
     if (roleOrKey === 'public') {
@@ -141,7 +150,7 @@ export default function LoginPage() {
             </button>
             
             <div className="col-span-1 sm:col-span-2 border-t border-slate-100 pt-3 mt-1">
-               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">🏢 MCD Municipal Roles (Choose a specific tier):</p>
+               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">🏢 {corpName} Municipal Roles (Choose a specific tier):</p>
             </div>
 
             {/* MCD Executive Commissioner */}
@@ -152,7 +161,7 @@ export default function LoginPage() {
               <Shield size={28} className="text-blue-600 group-hover:text-white transition-colors" />
               <div>
                 <p className="font-extrabold font-mukta text-xs flex items-center gap-1.5 text-blue-950 group-hover:text-white transition-colors">
-                  👑 MCD Executive Commissioner 
+                  👑 {corpName} Executive Commissioner 
                   <span className="text-[8px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-black group-hover:bg-white/20 group-hover:text-white">EXECUTIVE</span>
                 </p>
                 <p className="text-[9px] opacity-80 font-semibold mt-0.5 text-slate-600 group-hover:text-blue-100 transition-colors">Dr. Kavita Patel — City KPIs, AI balances, global operations.</p>
