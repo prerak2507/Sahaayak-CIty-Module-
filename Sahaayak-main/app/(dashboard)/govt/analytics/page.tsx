@@ -1,6 +1,6 @@
 'use client';
 import React, { useMemo, useState, useEffect } from 'react';
-import { TrendingUp, Target, Clock, Zap, BarChart4, PieChart, Sparkles, Globe, AlertTriangle, Radio, Shield } from 'lucide-react';
+import { TrendingUp, Target, Clock, Zap, BarChart4, PieChart, Sparkles, Globe, AlertTriangle, Radio, Shield, X, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
 import { collection, addDoc, onSnapshot, query, where, limit } from 'firebase/firestore';
@@ -20,6 +20,7 @@ export default function Page() {
   } = useGovtStore();
 
   const [allGovtNeeds, setAllGovtNeeds] = useState<any[]>([]);
+  const [selectedDept, setSelectedDept] = useState<any | null>(null);
   const DEPARTMENTS = ALL_DEPARTMENTS[activeCity] || ALL_DEPARTMENTS['delhi'];
   const DEPARTMENT_EMPLOYEES = ALL_DEPARTMENT_EMPLOYEES[activeCity] || ALL_DEPARTMENT_EMPLOYEES['delhi'];
 
@@ -101,6 +102,99 @@ export default function Page() {
           <TrendingUp size={14} /> Run Performance Audit
         </button>
       </div>
+
+      {/* ========================================================================= */}
+      {/* 🌐 INTERACTIVE MCD NETWORK MATRIX */}
+      {/* ========================================================================= */}
+      <section className="mt-8 mb-8 animate-in slide-in-from-top-4 duration-700">
+        <div className="bg-slate-950 border border-slate-900 rounded-[2.5rem] p-8 shadow-2xl shadow-indigo-900/10 flex flex-col justify-between space-y-6 relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none">
+            <Globe size={200} />
+          </div>
+          
+          <div className="space-y-5 relative z-10">
+            <div className="flex justify-between items-center">
+              <div>
+                <span className="text-[10px] font-black tracking-[0.2em] uppercase flex items-center gap-1.5 text-blue-400">
+                  <Globe size={14} className="text-blue-400 animate-pulse" /> MCD NETWORK MATRIX
+                </span>
+                <h3 className="text-xl font-black font-mukta text-white mt-1">Departmental Status Beacons</h3>
+                <p className="text-xs text-slate-400 mt-1">Select any department to override routing and force manual dispatch.</p>
+              </div>
+            </div>
+            
+            <div className="space-y-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {DEPARTMENTS.slice(0, 4).map((d) => {
+                const deptNeeds = allGovtNeeds.filter(n => n.assigned_department === d.id && n.status !== 'completed');
+                const hasCritical = deptNeeds.some(n => n.urgency_score >= 8);
+                const hasHighLoad = deptNeeds.length > 5;
+                const dynamicHealth = hasCritical ? 'CRITICAL' : hasHighLoad ? 'HIGH LOAD' : 'OPTIMAL';
+                
+                const crew = DEPARTMENT_EMPLOYEES[d.id] || [];
+                const lead = crew[0]; // Assuming first member is lead
+                const isUnderstaffed = deptNeeds.length > crew.length * 2;
+                
+                return (
+                <div 
+                  key={d.id} 
+                  onClick={() => setSelectedDept(d)}
+                  className="flex flex-col py-3 px-4 border border-slate-800 rounded-2xl bg-slate-900/40 cursor-pointer hover:border-blue-500/50 hover:bg-slate-800/80 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/20 transition-all duration-300 group"
+                >
+                  <div className="flex justify-between items-center mb-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="p-1.5 bg-slate-950 rounded-lg border border-slate-800 group-hover:border-blue-500/30 transition-colors">
+                        {getDeptIcon(d.id)}
+                      </div>
+                      <div>
+                        <span className="font-bold text-slate-100 text-xs block group-hover:text-white transition-colors">{d.name}</span>
+                        <span className="text-[9px] text-slate-500 uppercase tracking-wider">{deptNeeds.length} Open Tasks</span>
+                      </div>
+                    </div>
+                    <span className={`text-[8px] font-black px-2 py-0.5 rounded uppercase tracking-wider ${
+                      dynamicHealth === 'CRITICAL' ? 'bg-red-500/10 text-red-400 border border-red-500/20 animate-pulse' :
+                      dynamicHealth === 'HIGH LOAD' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
+                      'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                    }`}>
+                      {dynamicHealth}
+                    </span>
+                  </div>
+
+                  {lead && (
+                    <div className="flex justify-between items-center bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/80 group-hover:border-slate-700 transition-colors">
+                      <div className="flex items-center gap-2">
+                        <img src={lead.avatar} alt={lead.name} className="w-8 h-8 rounded-full border border-slate-700 object-cover group-hover:border-blue-500/50 transition-colors" />
+                        <div>
+                          <p className="text-[10px] font-bold text-slate-200">{lead.name}</p>
+                          <p className="text-[8px] text-slate-400 uppercase tracking-wider">{lead.title}</p>
+                        </div>
+                      </div>
+                      <button 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toast.success(`Tracking live telemetry for ${lead.name}...`, { icon: '📡' });
+                        }}
+                        className="p-1.5 bg-slate-800 hover:bg-blue-500/20 text-slate-400 hover:text-blue-400 border border-slate-700 hover:border-blue-500/20 rounded-lg transition-colors flex items-center gap-1"
+                        title="Summon GPS"
+                      >
+                        <Radio size={12} className="group-hover:animate-pulse" />
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="mt-2.5 flex justify-between items-center">
+                    <span className="text-[8px] font-black uppercase text-slate-500">Resource Load</span>
+                    <span className={`text-[8px] font-black px-2 py-0.5 rounded ${
+                      isUnderstaffed ? 'bg-red-950/50 text-red-400 border border-red-900/50' : 'bg-emerald-950/50 text-emerald-400 border border-emerald-900/50'
+                    }`}>
+                      {crew.length} Crew vs {deptNeeds.length} Tasks
+                    </span>
+                  </div>
+                </div>
+              )})}
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* KPI Ribbons */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -338,84 +432,87 @@ export default function Page() {
 
       </section>
 
+
       {/* ========================================================================= */}
-      {/* 🌐 MCD NETWORK MATRIX */}
+      {/* 📥 DEPARTMENTAL TASK DRAWER */}
       {/* ========================================================================= */}
-      <section className="mt-8">
-        <div className="bg-slate-950 border border-slate-900 rounded-[2.5rem] p-8 shadow-2xl flex flex-col justify-between space-y-6">
-          <div className="space-y-5">
-            <span className="text-[10px] font-black tracking-[0.2em] uppercase flex items-center gap-1.5" style={{ color: '#60a5fa' }}>
-              <Globe size={14} className="text-blue-400 animate-pulse" /> MCD NETWORK MATRIX
-            </span>
-            <h3 className="text-lg font-black font-mukta" style={{ color: '#ffffff' }}>Departmental Status Beacons</h3>
+      {selectedDept && (
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex justify-end transition-opacity duration-300">
+          <div className="w-full md:w-[450px] bg-slate-50 h-full shadow-2xl flex flex-col border-l border-slate-200 animate-in slide-in-from-right-full duration-300 relative">
+            <button 
+              onClick={() => setSelectedDept(null)} 
+              className="absolute top-4 right-4 p-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-full transition-colors text-slate-500 shadow-sm"
+            >
+              <X size={16} />
+            </button>
             
-            <div className="space-y-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {DEPARTMENTS.slice(0, 4).map((d) => {
-                const deptNeeds = allGovtNeeds.filter(n => n.assigned_department === d.id && n.status !== 'completed');
-                const hasCritical = deptNeeds.some(n => n.urgency_score >= 8);
-                const hasHighLoad = deptNeeds.length > 5;
-                const dynamicHealth = hasCritical ? 'CRITICAL' : hasHighLoad ? 'HIGH LOAD' : 'OPTIMAL';
-                
-                const crew = DEPARTMENT_EMPLOYEES[d.id] || [];
-                const lead = crew[0]; // Assuming first member is lead
-                const isUnderstaffed = deptNeeds.length > crew.length * 2;
-                
-                return (
-                <div key={d.id} className="flex flex-col py-3 px-4 border border-slate-850/60 rounded-2xl bg-slate-900/40">
-                  <div className="flex justify-between items-center mb-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="p-1.5 bg-slate-900 rounded-lg border border-slate-800">
-                        {getDeptIcon(d.id)}
-                      </div>
-                      <div>
-                        <span className="font-bold text-slate-100 text-xs block">{d.name}</span>
-                        <span className="text-[9px] text-slate-500 uppercase tracking-wider">{deptNeeds.length} Open Incidents</span>
-                      </div>
-                    </div>
-                    <span className={`text-[8px] font-black px-2 py-0.5 rounded uppercase tracking-wider ${
-                      dynamicHealth === 'CRITICAL' ? 'bg-red-500/10 text-red-400 border border-red-500/20 animate-pulse' :
-                      dynamicHealth === 'HIGH LOAD' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
-                      'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                    }`}>
-                      {dynamicHealth}
-                    </span>
-                  </div>
-
-                  {lead && (
-                    <div className="flex justify-between items-center bg-slate-900/50 p-2.5 rounded-xl border border-slate-850/80">
-                      <div className="flex items-center gap-2">
-                        <img src={lead.avatar} alt={lead.name} className="w-8 h-8 rounded-full border border-slate-700 object-cover" />
-                        <div>
-                          <p className="text-[10px] font-bold text-slate-200">{lead.name}</p>
-                          <p className="text-[8px] text-slate-400 uppercase tracking-wider">{lead.title} (Lead)</p>
-                        </div>
-                      </div>
-                      <button 
-                        onClick={() => {
-                          toast.success(`Tracking live telemetry for ${lead.name}...`, { icon: '📡' });
-                        }}
-                        className="p-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 rounded-lg transition-colors flex items-center gap-1 group"
-                        title="Summon GPS"
-                      >
-                        <Radio size={12} className="group-hover:animate-pulse" />
-                      </button>
-                    </div>
-                  )}
-
-                  <div className="mt-2.5 flex justify-between items-center">
-                    <span className="text-[8px] font-black uppercase text-slate-500">Resource Matrix</span>
-                    <span className={`text-[8px] font-black px-2 py-0.5 rounded ${
-                      isUnderstaffed ? 'bg-red-950/50 text-red-400 border border-red-900/50' : 'bg-emerald-950/50 text-emerald-400 border border-emerald-900/50'
-                    }`}>
-                      {crew.length} Crew vs {deptNeeds.length} Tasks
-                    </span>
-                  </div>
+            <div className="p-6 border-b border-slate-200 bg-white">
+              <div className="flex items-center gap-4">
+                <div className="p-3 bg-slate-100 rounded-2xl text-slate-700">
+                  {getDeptIcon(selectedDept.id)}
                 </div>
-              )})}
+                <div>
+                  <h2 className="text-xl font-black font-mukta text-slate-800">{selectedDept.name}</h2>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 mt-0.5">
+                    <Zap size={10} className="text-amber-500" /> Active Task Board
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar relative">
+              {allGovtNeeds.filter(n => n.assigned_department === selectedDept.id && n.status !== 'completed').length === 0 ? (
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400">
+                  <div className="w-16 h-16 bg-white border border-slate-200 rounded-3xl flex items-center justify-center shadow-sm mb-4">
+                    <Check size={24} className="text-emerald-500" />
+                  </div>
+                  <p className="text-xs font-bold uppercase tracking-wider">No Open Incidents</p>
+                  <p className="text-[10px] text-slate-500 mt-1">This department's queue is clear.</p>
+                </div>
+              ) : (
+                allGovtNeeds
+                  .filter(n => n.assigned_department === selectedDept.id && n.status !== 'completed')
+                  .sort((a, b) => b.urgency_score - a.urgency_score)
+                  .map(incident => (
+                    <div key={incident.id} className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all group relative overflow-hidden">
+                      {/* Premium indicator line */}
+                      <div className={`absolute top-0 left-0 w-1 h-full ${
+                        incident.urgency_score >= 8 ? 'bg-red-500' :
+                        incident.urgency_score >= 5 ? 'bg-amber-500' : 'bg-emerald-500'
+                      }`} />
+                      
+                      <div className="flex justify-between items-start mb-3 ml-2">
+                        <span className={`text-[9px] font-black px-2.5 py-1 rounded-md uppercase tracking-wider ${
+                          incident.urgency_score >= 8 ? 'bg-red-50 text-red-600' :
+                          incident.urgency_score >= 5 ? 'bg-amber-50 text-amber-600' :
+                          'bg-emerald-50 text-emerald-600'
+                        }`}>
+                          Urgency: {incident.urgency_score}/10
+                        </span>
+                        <span className="text-[9px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded-md">
+                          {new Date(incident.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                      </div>
+                      <h4 className="text-sm font-bold text-slate-800 mb-4 ml-2 leading-snug">{incident.title}</h4>
+                      
+                      <div className="ml-2">
+                        <button 
+                          onClick={() => {
+                            toast.success(`Direct Dispatch Override Sent to ${DEPARTMENT_EMPLOYEES[selectedDept.id]?.[0]?.name || 'Lead Specialist'}!`, { icon: '⚡' });
+                            setSelectedDept(null);
+                          }}
+                          className="w-full py-2.5 bg-slate-50 hover:bg-indigo-600 text-slate-600 hover:text-white border border-slate-200 hover:border-indigo-600 text-[10px] font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 group/btn"
+                        >
+                          <Zap size={14} className="group-hover/btn:animate-pulse" /> Force Direct Dispatch
+                        </button>
+                      </div>
+                    </div>
+                ))
+              )}
             </div>
           </div>
         </div>
-      </section>
+      )}
     </div>
   );
 }
