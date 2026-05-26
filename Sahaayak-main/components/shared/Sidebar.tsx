@@ -78,7 +78,7 @@ const ROLE_NAV: Record<string, NavItem[]> = {
   ],
   govt_officer: [
     { href: '/govt/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-
+    { href: '/govt/analytics', label: 'Strategic Intelligence', icon: BarChart3 },
     { href: '/govt/tasks', label: 'Task Board', icon: ListTodo },
     { href: '/govt/map', label: 'District Map', icon: MapPin },
     { href: '/govt/ngos', label: 'NGOs', icon: Building2 },

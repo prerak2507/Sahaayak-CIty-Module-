@@ -1,7 +1,9 @@
 'use client';
 import React, { useMemo } from 'react';
-import { TrendingUp, Target, Clock, Zap, BarChart4, PieChart } from 'lucide-react';
+import { TrendingUp, Target, Clock, Zap, BarChart4, PieChart, Sparkles, Globe, AlertTriangle } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { db } from '@/lib/firebase/config';
+import { collection, addDoc } from 'firebase/firestore';
 import { useGovtStore } from '@/stores/govtStore';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer,
@@ -9,7 +11,12 @@ import {
 } from 'recharts';
 
 export default function Page() {
-  const { cityWards } = useGovtStore();
+  const { 
+    cityWards, activeCity,
+    forecastData, deployPreventiveUnit,
+    sentimentScore, sentimentFeed, issuePRStatement,
+    emergencyState, triggerEmergency, revokeEmergency 
+  } = useGovtStore();
 
   // Aggregate ward data for charts
   const chartData = useMemo(() => {
@@ -135,6 +142,162 @@ export default function Page() {
          </div>
 
       </div>
+
+      {/* ========================================================================= */}
+      {/* 👑 COMMISSIONER STRATEGIC POWER FEATURES */}
+      {/* ========================================================================= */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10 mt-8">
+        
+        {/* 1. Predictive AI Forecasting Widget */}
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Sparkles size={16} className="text-indigo-600" />
+              <h3 className="font-extrabold text-slate-800 text-lg">AI Disaster Forecast</h3>
+            </div>
+            <div className="space-y-3">
+              {forecastData.map((f, i) => {
+                const dynamicWards = 
+                  activeCity.toLowerCase() === 'mumbai' ? ['Andheri (West)', 'Bandra Kurla Complex', 'Dadar Node'] :
+                  activeCity.toLowerCase() === 'rajkot' ? ['Mavdi HQ', 'Kalavad Road', 'Amin Marg'] :
+                  activeCity.toLowerCase() === 'surat' ? ['Adajan', 'Vesu', 'Varachha'] :
+                  activeCity.toLowerCase() === 'vadodara' ? ['Alkapuri', 'Sayajiganj', 'Akota'] :
+                  activeCity.toLowerCase() === 'ahmedabad' ? ['Satellite', 'Bodakdev', 'Maninagar'] :
+                  [f.ward, 'Paharganj', 'Karol Bagh'];
+                const displayWard = dynamicWards[i] || f.ward;
+                return (
+                <div key={f.id} className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
+                  <div className="flex justify-between items-start mb-1">
+                    <span className="text-[10px] font-black uppercase text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">{displayWard}</span>
+                    <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${f.risk > 70 ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600'}`}>
+                      {f.risk}% Risk
+                    </span>
+                  </div>
+                  <p className="text-xs font-bold text-slate-700">{f.type}</p>
+                  <div className="flex justify-between items-center mt-2 pt-2 border-t border-slate-200/50">
+                    <span className="text-[9px] text-slate-500 font-bold uppercase">{f.timeframe}</span>
+                    <button 
+                      onClick={async () => {
+                        if (f.risk === 0) return;
+                        deployPreventiveUnit(f.id);
+                        toast.success(`Preventive unit deployed to ${f.ward}. Risk dropping!`, { icon: '🛡️' });
+                        
+                        try {
+                          await addDoc(collection(db, 'needs'), {
+                            title: `PREVENTIVE: ${f.type} risk lowered`,
+                            category: 'Emergency Response',
+                            urgency_score: 9.5,
+                            status: 'in_progress',
+                            city: 'Delhi',
+                            assignment_type: 'government',
+                            assigned_department: 'disaster_management',
+                            assigned_worker_name: 'AI Auto-Response Unit',
+                            routing_reason: `Pre-deployed based on ${f.risk}% risk forecast for ${f.ward}.`,
+                            timestamp: new Date().toISOString()
+                          });
+                        } catch(e) { console.error(e) }
+                      }}
+                      disabled={f.risk === 0}
+                      className={`text-[9px] font-black px-2 py-1 rounded transition-colors ${f.risk === 0 ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}`}
+                    >
+                      {f.risk === 0 ? 'Secured' : 'Pre-Deploy Unit'}
+                    </button>
+                  </div>
+                </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* 2. Public Sentiment Monitor */}
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div className="flex justify-between items-center mb-4">
+              <div className="flex items-center gap-2">
+                <Globe size={16} className="text-blue-500" />
+                <h3 className="font-extrabold text-slate-800 text-lg">Public Sentiment</h3>
+              </div>
+              <div className={`text-2xl font-black ${sentimentScore > 50 ? 'text-emerald-500' : 'text-amber-500'}`}>
+                {sentimentScore}<span className="text-xs text-slate-400">/100</span>
+              </div>
+            </div>
+            
+            <div className="space-y-3 h-48 overflow-y-auto pr-2 custom-scrollbar">
+              {sentimentFeed.map((post: any) => (
+                <div key={post.id} className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="text-[10px] font-bold text-slate-600">{post.user}</span>
+                    <span className="text-[8px] text-slate-400">{post.time}</span>
+                  </div>
+                  <p className="text-[11px] text-slate-700 leading-snug">"{post.text}"</p>
+                  <div className="mt-1 flex">
+                    <span className={`w-2 h-2 rounded-full ${post.sentiment === 'positive' ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <button 
+            onClick={() => {
+              toast.success("Official PR Statement broadcasted. Auto-reply sequence initiated.");
+              issuePRStatement("🚨 General Alert: MCD Response teams have been activated city-wide. Avoid waterlogged areas.");
+              
+              setTimeout(() => {
+                issuePRStatement("Replying to @DelhiCitizen99: We have dispatched PWD electricians to Paharganj. ETA 15 mins. Please stay safe.");
+              }, 2500);
+              
+              setTimeout(() => {
+                issuePRStatement("Replying to @AngryCommuter: Traffic police and suction pumps are at ITO now. Please use alternate routes.");
+              }, 5000);
+            }}
+            className="w-full mt-4 py-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[10px] font-black uppercase rounded-xl transition-colors"
+          >
+            Deploy Assurance Sequence
+          </button>
+        </div>
+
+        {/* 3. National Escalation (Red Button) */}
+        <div className={`border rounded-3xl p-6 shadow-sm flex flex-col justify-between transition-colors duration-500 ${emergencyState ? 'bg-red-950 border-red-900 shadow-red-900/50 shadow-2xl' : 'bg-white border-slate-200'}`}>
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <AlertTriangle size={16} className={emergencyState ? 'text-red-400 animate-pulse' : 'text-rose-500'} />
+              <h3 className={`font-extrabold text-lg ${emergencyState ? 'text-red-100' : 'text-slate-800'}`}>National Escalation</h3>
+            </div>
+            <p className={`text-xs leading-relaxed ${emergencyState ? 'text-red-300' : 'text-slate-500'}`}>
+              Triggering a State of Emergency will immediately notify the NDRF (National Disaster Response Force) and override all municipal command channels to high-alert status.
+            </p>
+            {emergencyState && (
+              <div className="mt-4 p-3 bg-red-900/50 border border-red-500/30 rounded-xl text-center">
+                <span className="text-[10px] font-black text-red-400 uppercase tracking-widest animate-pulse">
+                  🚨 NDRF UNITS DISPATCHED TO CITY PERIMETER
+                </span>
+              </div>
+            )}
+          </div>
+          <button 
+            onClick={() => {
+              if (emergencyState) {
+                revokeEmergency();
+                toast.success("State of Emergency revoked. City returning to normal operations.");
+              } else {
+                if (window.confirm("CRITICAL WARNING: Are you sure you want to declare a State of Emergency and request NDRF intervention?")) {
+                  triggerEmergency();
+                  toast.error("STATE OF EMERGENCY DECLARED", { icon: '🚨', duration: 5000 });
+                }
+              }
+            }}
+            className={`w-full mt-4 py-3.5 text-xs font-black uppercase tracking-wider rounded-xl transition-all ${
+              emergencyState 
+                ? 'bg-red-500 hover:bg-red-400 text-white shadow-[0_0_15px_rgba(239,68,68,0.5)]' 
+                : 'bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700'
+            }`}
+          >
+            {emergencyState ? 'REVOKE EMERGENCY STATUS' : 'DECLARE STATE OF EMERGENCY'}
+          </button>
+        </div>
+
+      </section>
     </div>
   );
 }
