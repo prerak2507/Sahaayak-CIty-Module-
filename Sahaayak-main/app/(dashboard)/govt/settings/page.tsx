@@ -5,7 +5,7 @@ import { Save, Bell, Globe, Cog, Shield, Map, Phone, Clock, User, Mail, Briefcas
 import toast from 'react-hot-toast';
 import { useAuthStore } from '@/stores/authStore';
 import { db } from '@/lib/firebase/config';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 
 export default function GovtSettingsPage() {
   const { user } = useAuthStore();
@@ -21,10 +21,10 @@ export default function GovtSettingsPage() {
     setLoading(true);
     try {
       const userRef = doc(db, 'users', user.id);
-      await updateDoc(userRef, {
+      await setDoc(userRef, {
         full_name: profile.full_name,
         // In a real app, we'd also save department/jurisdiction if they are in the schema
-      });
+      }, { merge: true });
       toast.success('Officer profile and governance rules updated!');
     } catch (error) {
       console.error(error);
