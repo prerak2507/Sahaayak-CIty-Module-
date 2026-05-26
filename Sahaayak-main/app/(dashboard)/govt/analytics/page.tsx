@@ -1,9 +1,10 @@
 'use client';
-import React, { useMemo } from 'react';
-import { TrendingUp, Target, Clock, Zap, BarChart4, PieChart, Sparkles, Globe, AlertTriangle } from 'lucide-react';
+import React, { useMemo, useState, useEffect } from 'react';
+import { TrendingUp, Target, Clock, Zap, BarChart4, PieChart, Sparkles, Globe, AlertTriangle, Radio, Shield } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
-import { collection, addDoc } from 'firebase/firestore';
+import { collection, addDoc, onSnapshot, query, where, limit } from 'firebase/firestore';
+import { ALL_DEPARTMENTS, ALL_DEPARTMENT_EMPLOYEES, getDeptIcon } from '@/lib/data/govt-data';
 import { useGovtStore } from '@/stores/govtStore';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer,
@@ -17,6 +18,44 @@ export default function Page() {
     sentimentScore, sentimentFeed, issuePRStatement,
     emergencyState, triggerEmergency, revokeEmergency 
   } = useGovtStore();
+
+  const [allGovtNeeds, setAllGovtNeeds] = useState<any[]>([]);
+  const DEPARTMENTS = ALL_DEPARTMENTS[activeCity] || ALL_DEPARTMENTS['delhi'];
+  const DEPARTMENT_EMPLOYEES = ALL_DEPARTMENT_EMPLOYEES[activeCity] || ALL_DEPARTMENT_EMPLOYEES['delhi'];
+
+  useEffect(() => {
+    const formattedCity = activeCity ? activeCity.charAt(0).toUpperCase() + activeCity.slice(1).toLowerCase() : 'Delhi';
+    const needsQuery = query(collection(db, 'needs'), where('category', '==', 'government'), where('city', '==', formattedCity), limit(200));
+    const unsubNeeds = onSnapshot(needsQuery, (snap) => {
+      try {
+        const list = snap.docs.map(doc => {
+          const data = doc.data();
+          let createdAt = data.created_at;
+          if (createdAt && typeof createdAt.toDate === 'function') {
+            createdAt = createdAt.toDate().toISOString();
+          } else if (!createdAt) {
+            createdAt = new Date().toISOString();
+          }
+          return { id: doc.id, ...data, created_at: createdAt };
+        });
+        
+        if (list.length === 0) {
+          const mockNeeds = [
+            { id: `mock-1-${formattedCity}`, title: `Waterlogging on ${formattedCity} Main Road`, category: 'government', city: formattedCity, urgency_score: 9, status: 'open' },
+            { id: `mock-2-${formattedCity}`, title: `Sewer Line Blockage in Sector 4`, category: 'government', city: formattedCity, urgency_score: 8, status: 'open' },
+            { id: `mock-3-${formattedCity}`, title: `Pothole Cluster near Bypass`, category: 'government', city: formattedCity, urgency_score: 6, status: 'open' },
+          ];
+          setAllGovtNeeds(mockNeeds);
+        } else {
+          setAllGovtNeeds(list);
+        }
+      } catch (err) {
+        console.error("Firestore needs load error: ", err);
+      }
+    });
+
+    return () => unsubNeeds();
+  }, [activeCity]);
 
   // Aggregate ward data for charts
   const chartData = useMemo(() => {
@@ -297,6 +336,85 @@ export default function Page() {
           </button>
         </div>
 
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 🌐 MCD NETWORK MATRIX */}
+      {/* ========================================================================= */}
+      <section className="mt-8">
+        <div className="bg-slate-950 border border-slate-900 rounded-[2.5rem] p-8 shadow-2xl flex flex-col justify-between space-y-6">
+          <div className="space-y-5">
+            <span className="text-[10px] font-black tracking-[0.2em] uppercase flex items-center gap-1.5" style={{ color: '#60a5fa' }}>
+              <Globe size={14} className="text-blue-400 animate-pulse" /> MCD NETWORK MATRIX
+            </span>
+            <h3 className="text-lg font-black font-mukta" style={{ color: '#ffffff' }}>Departmental Status Beacons</h3>
+            
+            <div className="space-y-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {DEPARTMENTS.slice(0, 4).map((d) => {
+                const deptNeeds = allGovtNeeds.filter(n => n.assigned_department === d.id && n.status !== 'completed');
+                const hasCritical = deptNeeds.some(n => n.urgency_score >= 8);
+                const hasHighLoad = deptNeeds.length > 5;
+                const dynamicHealth = hasCritical ? 'CRITICAL' : hasHighLoad ? 'HIGH LOAD' : 'OPTIMAL';
+                
+                const crew = DEPARTMENT_EMPLOYEES[d.id] || [];
+                const lead = crew[0]; // Assuming first member is lead
+                const isUnderstaffed = deptNeeds.length > crew.length * 2;
+                
+                return (
+                <div key={d.id} className="flex flex-col py-3 px-4 border border-slate-850/60 rounded-2xl bg-slate-900/40">
+                  <div className="flex justify-between items-center mb-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="p-1.5 bg-slate-900 rounded-lg border border-slate-800">
+                        {getDeptIcon(d.id)}
+                      </div>
+                      <div>
+                        <span className="font-bold text-slate-100 text-xs block">{d.name}</span>
+                        <span className="text-[9px] text-slate-500 uppercase tracking-wider">{deptNeeds.length} Open Incidents</span>
+                      </div>
+                    </div>
+                    <span className={`text-[8px] font-black px-2 py-0.5 rounded uppercase tracking-wider ${
+                      dynamicHealth === 'CRITICAL' ? 'bg-red-500/10 text-red-400 border border-red-500/20 animate-pulse' :
+                      dynamicHealth === 'HIGH LOAD' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
+                      'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                    }`}>
+                      {dynamicHealth}
+                    </span>
+                  </div>
+
+                  {lead && (
+                    <div className="flex justify-between items-center bg-slate-900/50 p-2.5 rounded-xl border border-slate-850/80">
+                      <div className="flex items-center gap-2">
+                        <img src={lead.avatar} alt={lead.name} className="w-8 h-8 rounded-full border border-slate-700 object-cover" />
+                        <div>
+                          <p className="text-[10px] font-bold text-slate-200">{lead.name}</p>
+                          <p className="text-[8px] text-slate-400 uppercase tracking-wider">{lead.title} (Lead)</p>
+                        </div>
+                      </div>
+                      <button 
+                        onClick={() => {
+                          toast.success(`Tracking live telemetry for ${lead.name}...`, { icon: '📡' });
+                        }}
+                        className="p-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 rounded-lg transition-colors flex items-center gap-1 group"
+                        title="Summon GPS"
+                      >
+                        <Radio size={12} className="group-hover:animate-pulse" />
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="mt-2.5 flex justify-between items-center">
+                    <span className="text-[8px] font-black uppercase text-slate-500">Resource Matrix</span>
+                    <span className={`text-[8px] font-black px-2 py-0.5 rounded ${
+                      isUnderstaffed ? 'bg-red-950/50 text-red-400 border border-red-900/50' : 'bg-emerald-950/50 text-emerald-400 border border-emerald-900/50'
+                    }`}>
+                      {crew.length} Crew vs {deptNeeds.length} Tasks
+                    </span>
+                  </div>
+                </div>
+              )})}
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );
