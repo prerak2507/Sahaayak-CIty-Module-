@@ -352,32 +352,24 @@ export default function Page() {
                   <p className="text-xs font-bold text-slate-700">{f.type}</p>
                   <div className="flex justify-between items-center mt-2 pt-2 border-t border-slate-200/50">
                     <span className="text-[9px] text-slate-500 font-bold uppercase">{f.timeframe}</span>
-                    <button 
-                      onClick={async () => {
-                        if (f.risk === 0) return;
-                        deployPreventiveUnit(f.id);
-                        toast.success(`Preventive unit deployed to ${f.ward}. Risk dropping!`, { icon: '🛡️' });
-                        
-                        try {
-                          await addDoc(collection(db, 'needs'), {
-                            title: `PREVENTIVE: ${f.type} risk lowered`,
-                            category: 'Emergency Response',
-                            urgency_score: 9.5,
-                            status: 'in_progress',
-                            city: 'Delhi',
-                            assignment_type: 'government',
-                            assigned_department: 'disaster_management',
-                            assigned_worker_name: 'AI Auto-Response Unit',
-                            routing_reason: `Pre-deployed based on ${f.risk}% risk forecast for ${f.ward}.`,
-                            timestamp: new Date().toISOString()
-                          });
-                        } catch(e) { console.error(e) }
-                      }}
-                      disabled={f.risk === 0}
-                      className={`text-[9px] font-black px-2 py-1 rounded transition-colors ${f.risk === 0 ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}`}
-                    >
-                      {f.risk === 0 ? 'Secured' : 'Pre-Deploy Unit'}
-                    </button>
+                    <div className="flex items-center gap-1.5 px-2 py-1 bg-white rounded shadow-sm border border-slate-100">
+                      {f.risk >= 70 ? (
+                        <>
+                          <Zap size={10} className="text-red-500 animate-pulse" />
+                          <span className="text-[8px] font-black text-red-600 uppercase tracking-wider">AI Auto-Dispatched</span>
+                        </>
+                      ) : f.risk >= 40 ? (
+                        <>
+                          <AlertTriangle size={10} className="text-amber-500" />
+                          <span className="text-[8px] font-black text-amber-600 uppercase tracking-wider">AI Standby Mode</span>
+                        </>
+                      ) : (
+                        <>
+                          <Shield size={10} className="text-emerald-500" />
+                          <span className="text-[8px] font-black text-emerald-600 uppercase tracking-wider">AI Monitoring</span>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
                 );
