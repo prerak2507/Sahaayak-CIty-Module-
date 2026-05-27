@@ -31,7 +31,7 @@ export default function Page() {
 
   useEffect(() => {
     const formattedCity = activeCity ? activeCity.charAt(0).toUpperCase() + activeCity.slice(1).toLowerCase() : 'Delhi';
-    const needsQuery = query(collection(db, 'needs'), where('category', '==', 'government'), where('city', '==', formattedCity), limit(200));
+    const needsQuery = query(collection(db, 'needs'), where('city', '==', formattedCity));
     const unsubNeeds = onSnapshot(needsQuery, (snap) => {
       try {
         const list = snap.docs.map(doc => {
@@ -43,23 +43,10 @@ export default function Page() {
             createdAt = new Date().toISOString();
           }
           return { id: doc.id, ...data, created_at: createdAt };
-        });
+        }).filter(n => n.category === 'government');
         
-        if (list.length === 0) {
-          const mockNeeds = [
-            { id: `mock-1-${formattedCity}`, title: `Waterlogging on ${formattedCity} Main Road`, category: 'government', city: formattedCity, urgency_score: 9, status: 'open', assigned_department: 'pwd' },
-            { id: `mock-2-${formattedCity}`, title: `Sewer Line Blockage in Sector 4`, category: 'government', city: formattedCity, urgency_score: 8, status: 'open', assigned_department: 'water' },
-            { id: `mock-3-${formattedCity}`, title: `Pothole Cluster near Bypass`, category: 'government', city: formattedCity, urgency_score: 6, status: 'open', assigned_department: 'pwd' },
-            { id: `mock-4-${formattedCity}`, title: `Streetlight Power Failure`, category: 'government', city: formattedCity, urgency_score: 8, status: 'open', assigned_department: 'electrical' },
-            { id: `mock-5-${formattedCity}`, title: `Illegal Dump near Park`, category: 'government', city: formattedCity, urgency_score: 7, status: 'open', assigned_department: 'waste' },
-            { id: `mock-6-${formattedCity}`, title: `Major Pipe Leakage`, category: 'government', city: formattedCity, urgency_score: 10, status: 'in_progress', assigned_department: 'water' },
-            { id: `mock-7-${formattedCity}`, title: `Dengue Outbreak Risk - Standing Water`, category: 'government', city: formattedCity, urgency_score: 8, status: 'open', assigned_department: 'health' },
-            { id: `mock-8-${formattedCity}`, title: `Fallen Tree Blocking Highway`, category: 'government', city: formattedCity, urgency_score: 9, status: 'open', assigned_department: 'traffic' }
-          ];
-          setAllGovtNeeds(mockNeeds);
-        } else {
-          setAllGovtNeeds(list);
-        }
+        console.log(`Fetched ${list.length} valid government tasks for ${formattedCity}`);
+        setAllGovtNeeds(list);
       } catch (err) {
         console.error("Firestore needs load error: ", err);
       }
