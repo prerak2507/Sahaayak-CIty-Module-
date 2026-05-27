@@ -1,5 +1,6 @@
 'use client';
 import React, { useMemo, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { TrendingUp, Target, Clock, Zap, BarChart4, PieChart, Sparkles, Globe, AlertTriangle, Radio, Shield, X, Check, MapPin, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
@@ -12,6 +13,7 @@ import {
 } from 'recharts';
 
 export default function Page() {
+  const router = useRouter();
   const { 
     cityWards, activeCity,
     forecastData, deployPreventiveUnit,
@@ -213,7 +215,7 @@ export default function Page() {
                       <button 
                         onClick={(e) => {
                           e.stopPropagation();
-                          toast.success(`Tracking live telemetry for ${d.worker}...`, { icon: '📡' });
+                          router.push(`/govt/telemetry?deptId=${d.id}&focusId=hod-${d.id}`);
                         }}
                         className="p-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 border border-slate-100 hover:border-indigo-200 rounded-lg transition-colors flex items-center gap-1"
                         title="Summon GPS"
@@ -563,7 +565,7 @@ export default function Page() {
                           
                           {isWorkingHours ? (
                             <button 
-                              onClick={() => toast.success(`Tracking live GPS telemetry for ${person.name}...`, { icon: '📡' })}
+                              onClick={() => router.push(`/govt/telemetry?deptId=${selectedDept.id}&focusId=${person.id}`)}
                               className="w-full py-2.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white text-[10px] font-black uppercase tracking-wider rounded-xl border border-indigo-100 hover:border-indigo-600 transition-all duration-300 flex items-center justify-center gap-2 group/btn"
                             >
                               <MapPin size={14} className="group-hover/btn:animate-bounce" /> Connect Live Location
