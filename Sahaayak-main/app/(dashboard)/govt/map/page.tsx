@@ -113,7 +113,22 @@ export default function Page() {
   const activeFilterDept = filterDept;
 
   // Dynamic employee simulated live locations from global store
-  const { activeCity, employeePositions } = useGovtStore();
+  const { activeCity, employeePositions, setActiveCity } = useGovtStore();
+
+  // 🌍 Sync with Jury Panel Geofence Sector
+  useEffect(() => {
+    const unsub = onSnapshot(doc(db, 'system_config', 'geofence_settings'), (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        if (data?.active_city && ['delhi', 'rajkot', 'surat', 'ahmedabad', 'pune'].includes(data.active_city)) {
+          setActiveCity(data.active_city);
+          // Optional: clear previous simulation when jury changes city to keep the map clean
+          setSelectedIncident(null);
+        }
+      }
+    });
+    return () => unsub();
+  }, [setActiveCity]);
 
   const DEPARTMENTS = ALL_DEPARTMENTS_UI[activeCity] || ALL_DEPARTMENTS_UI['delhi'];
   const DEPARTMENT_EMPLOYEES = ALL_DEPARTMENT_EMPLOYEES_UI[activeCity] || ALL_DEPARTMENT_EMPLOYEES_UI['delhi'];
@@ -150,8 +165,11 @@ export default function Page() {
         await deleteDoc(doc(db, 'needs', docSnap.id));
       }
 
+      // Format city for coordinate lookup (e.g., 'rajkot' -> 'Rajkot')
+      const formattedCity = activeCity.charAt(0).toUpperCase() + activeCity.slice(1).toLowerCase();
+
       // Base coordinates based on currently active city
-      const center = CITY_COORDINATES[activeCity] || CITY_COORDINATES['Delhi'];
+      const center = CITY_COORDINATES[formattedCity] || CITY_COORDINATES['Delhi'];
       const latC = center[0];
       const lngC = center[1];
 

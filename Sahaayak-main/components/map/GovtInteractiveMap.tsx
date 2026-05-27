@@ -183,7 +183,9 @@ export default function GovtInteractiveMap({
     Ahmedabad: [23.0225, 72.5714],
     Pune: [18.5204, 73.8567]
   };
-  const centerCoord = mapCenterCoords[activeCity] || mapCenterCoords['Delhi'];
+  
+  const formattedCity = activeCity.charAt(0).toUpperCase() + activeCity.slice(1).toLowerCase();
+  const centerCoord = mapCenterCoords[formattedCity] || mapCenterCoords['Delhi'];
 
   return (
     <div className="w-full h-full relative rounded-2xl overflow-hidden border border-slate-850 shadow-2xl">
