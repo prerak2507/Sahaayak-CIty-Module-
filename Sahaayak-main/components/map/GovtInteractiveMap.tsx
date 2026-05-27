@@ -62,6 +62,7 @@ interface GovtInteractiveMapProps {
   activeFilterDept: string | null;
   departments: Array<{ id: string; name: string; icon: string; color: string }>;
   departmentEmployees: Record<string, Array<{ id: string; name: string; title: string; defaultStatus: string; avatar: string }>>;
+  activeCity?: string;
 }
 
 // Helper component to center and zoom on a selected incident
@@ -82,7 +83,8 @@ export default function GovtInteractiveMap({
   employeePositions,
   activeFilterDept,
   departments,
-  departmentEmployees
+  departmentEmployees,
+  activeCity = 'Delhi'
 }: GovtInteractiveMapProps) {
 
   const getDeptIcon = (deptId: string) => {
@@ -171,14 +173,28 @@ export default function GovtInteractiveMap({
     });
   };
 
+  // Get coordinates for active city
+  // Requires importing CITY_COORDINATES
+  // We'll just define the map here so we don't have to import if it causes cycle
+  const mapCenterCoords: Record<string, [number, number]> = {
+    Delhi: [28.6139, 77.2090],
+    Rajkot: [22.3039, 70.8022],
+    Surat: [21.1702, 72.8311],
+    Ahmedabad: [23.0225, 72.5714],
+    Pune: [18.5204, 73.8567]
+  };
+  const centerCoord = mapCenterCoords[activeCity] || mapCenterCoords['Delhi'];
+
   return (
     <div className="w-full h-full relative rounded-2xl overflow-hidden border border-slate-850 shadow-2xl">
       <MapContainer
-        center={[28.6139, 77.2090]}
+        center={centerCoord}
         zoom={12}
         zoomControl={true}
         className="w-full h-full z-0 bg-slate-950"
       >
+        {/* Auto pan to city when changed (if no incident is selected) */}
+        {!selectedIncident && <FlyToPoint lat={centerCoord[0]} lng={centerCoord[1]} zoom={12} />}
         {/* Esri World Imagery Satellite Base Layer */}
         <TileLayer
           attribution='&copy; <a href="https://www.esri.com/">Esri</a>, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EAW, and the GIS User Community'

@@ -1,42 +1,102 @@
 import React from 'react';
-import {
-  Milestone, Sparkles, Droplets, Filter, Zap,
-  ShieldAlert, Flame, Globe
-} from 'lucide-react';
+import { Milestone, Sparkles, Droplets, Filter, Zap, ShieldAlert, Flame, Globe } from 'lucide-react';
 
-// 🗺️ Shared City Coordinates used across alerts, dashboard, and map pages
 export const CITY_COORDINATES: Record<string, [number, number]> = {
-  Delhi: [28.6139, 77.2090],
-  'Connaught Place': [28.6315, 77.2167],
-  ITO: [28.6276, 77.2411],
-  'Karol Bagh': [28.6510, 77.1903],
-  Rajkot: [22.3039, 70.8022],
-  'Kalavad Road': [22.2904, 70.7749],
-  'University Road': [22.2982, 70.7766],
-  '150ft Ring Road': [22.2858, 70.7816]
-};
-
-// 🏢 Municipal Department Configurations
-export const ALL_DEPARTMENTS: Record<string, any[]> = {
-  delhi: [
-    { id: 'pwd', name: 'PWD Roads', worker: 'Rajesh Kumar', title: 'Senior PWD Director', avatar: 'https://i.pravatar.cc/150?u=demo-govt-worker-001', defaultLatency: '1.8 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
-    { id: 'health_sanitation', name: 'Sanitation', worker: 'Anil Mehta', title: 'Chief Sanitation Commissioner', avatar: 'https://i.pravatar.cc/150?u=demo-govt-worker-002', defaultLatency: '2.5 hours', health: 'HIGH LOAD', statusColor: 'bg-amber-500' },
-    { id: 'water_works', name: 'Water Works', worker: 'Sanjay Dave', title: 'Senior Water Works Director', avatar: 'https://i.pravatar.cc/150?u=demo-govt-worker-003', defaultLatency: '1.2 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
-    { id: 'drainage', name: 'Sewerage & Drainage', worker: 'Bablu Prasad', title: 'Super Sewerage Superintendent', avatar: 'https://i.pravatar.cc/150?u=demo-govt-worker-004', defaultLatency: '3.1 hours', health: 'CRITICAL', statusColor: 'bg-rose-500' },
-    { id: 'electricity', name: 'Power & Grid', worker: 'Suresh Solanki', title: 'Grid Chief Commissioner', avatar: 'https://i.pravatar.cc/150?u=demo-govt-worker-005', defaultLatency: '0.9 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
-    { id: 'encroachment', name: 'Encroachment', worker: 'Bharat Gohil', title: 'Senior Encroachment Director', avatar: 'https://i.pravatar.cc/150?u=demo-govt-worker-006', defaultLatency: '4.0 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
-    { id: 'fire_safety', name: 'Fire Safety', worker: 'Deva Solanki', title: 'Chief Fire Officer (CFO)', avatar: 'https://i.pravatar.cc/150?u=demo-govt-worker-007', defaultLatency: '0.2 hours', health: 'STABLE', statusColor: 'bg-emerald-500' }
+  "Delhi": [
+    28.6139,
+    77.209
   ],
-  rajkot: [
-    { id: 'rmc_roads', name: 'RMC Roads Dept', worker: 'Haresh Bhai', title: 'Roads Commissioner', avatar: 'https://i.pravatar.cc/150?u=rajkot-1', defaultLatency: '1.5 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
-    { id: 'rmc_solid_waste', name: 'Solid Waste Management', worker: 'Jignesh Patel', title: 'Head of SWM', avatar: 'https://i.pravatar.cc/150?u=rajkot-2', defaultLatency: '2.1 hours', health: 'HIGH LOAD', statusColor: 'bg-amber-500' },
-    { id: 'rmc_water', name: 'Water Distribution', worker: 'Kanti Bhai', title: 'Water Valve Director', avatar: 'https://i.pravatar.cc/150?u=rajkot-3', defaultLatency: '0.8 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
-    { id: 'rmc_drainage', name: 'Underground Drainage', worker: 'Mansukh Rabari', title: 'Drainage Chief', avatar: 'https://i.pravatar.cc/150?u=rajkot-4', defaultLatency: '4.5 hours', health: 'CRITICAL', statusColor: 'bg-rose-500' },
-    { id: 'pgvcl', name: 'PGVCL Power', worker: 'Nitin Jadeja', title: 'Zonal Engineer', avatar: 'https://i.pravatar.cc/150?u=rajkot-5', defaultLatency: '1.1 hours', health: 'STABLE', statusColor: 'bg-emerald-500' }
+  "Rajkot": [
+    22.3039,
+    70.8022
+  ],
+  "Surat": [
+    21.1702,
+    72.8311
+  ],
+  "Ahmedabad": [
+    23.0225,
+    72.5714
+  ],
+  "Pune": [
+    18.5204,
+    73.8567
+  ],
+  "Connaught Place": [
+    28.6315,
+    77.2167
+  ],
+  "ITO": [
+    28.6276,
+    77.2411
+  ],
+  "Karol Bagh": [
+    28.651,
+    77.1903
+  ],
+  "Kalavad Road": [
+    22.2904,
+    70.7749
+  ],
+  "University Road": [
+    22.2982,
+    70.7766
+  ],
+  "150ft Ring Road": [
+    22.2858,
+    70.7816
   ]
 };
 
-// 🎨 Department Icon Resolver
+export const ALL_DEPARTMENTS: Record<string, any[]> = {
+  delhi: [
+    { id: 'pwd', name: 'PWD Roads', worker: 'Delhi Worker 1', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=delhi-hod-1', defaultLatency: '1.8 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'health_sanitation', name: 'Sanitation', worker: 'Delhi Worker 2', title: 'Commissioner', avatar: 'https://i.pravatar.cc/150?u=delhi-hod-2', defaultLatency: '2.5 hours', health: 'HIGH LOAD', statusColor: 'bg-amber-500' },
+    { id: 'water_works', name: 'Water Works', worker: 'Delhi Worker 3', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=delhi-hod-3', defaultLatency: '1.2 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'drainage', name: 'Sewerage & Drainage', worker: 'Delhi Worker 4', title: 'Superintendent', avatar: 'https://i.pravatar.cc/150?u=delhi-hod-4', defaultLatency: '3.1 hours', health: 'CRITICAL', statusColor: 'bg-rose-500' },
+    { id: 'electricity', name: 'Power & Grid', worker: 'Delhi Worker 5', title: 'Commissioner', avatar: 'https://i.pravatar.cc/150?u=delhi-hod-5', defaultLatency: '0.9 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'encroachment', name: 'Encroachment', worker: 'Delhi Worker 6', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=delhi-hod-6', defaultLatency: '4.0 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'fire_safety', name: 'Fire Safety', worker: 'Delhi Worker 7', title: 'CFO', avatar: 'https://i.pravatar.cc/150?u=delhi-hod-7', defaultLatency: '0.2 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+  ],
+  rajkot: [
+    { id: 'pwd', name: 'PWD Roads', worker: 'Rajkot Worker 1', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=rajkot-hod-1', defaultLatency: '1.8 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'health_sanitation', name: 'Sanitation', worker: 'Rajkot Worker 2', title: 'Commissioner', avatar: 'https://i.pravatar.cc/150?u=rajkot-hod-2', defaultLatency: '2.5 hours', health: 'HIGH LOAD', statusColor: 'bg-amber-500' },
+    { id: 'water_works', name: 'Water Works', worker: 'Rajkot Worker 3', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=rajkot-hod-3', defaultLatency: '1.2 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'drainage', name: 'Sewerage & Drainage', worker: 'Rajkot Worker 4', title: 'Superintendent', avatar: 'https://i.pravatar.cc/150?u=rajkot-hod-4', defaultLatency: '3.1 hours', health: 'CRITICAL', statusColor: 'bg-rose-500' },
+    { id: 'electricity', name: 'Power & Grid', worker: 'Rajkot Worker 5', title: 'Commissioner', avatar: 'https://i.pravatar.cc/150?u=rajkot-hod-5', defaultLatency: '0.9 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'encroachment', name: 'Encroachment', worker: 'Rajkot Worker 6', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=rajkot-hod-6', defaultLatency: '4.0 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'fire_safety', name: 'Fire Safety', worker: 'Rajkot Worker 7', title: 'CFO', avatar: 'https://i.pravatar.cc/150?u=rajkot-hod-7', defaultLatency: '0.2 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+  ],
+  surat: [
+    { id: 'pwd', name: 'PWD Roads', worker: 'Surat Worker 1', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=surat-hod-1', defaultLatency: '1.8 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'health_sanitation', name: 'Sanitation', worker: 'Surat Worker 2', title: 'Commissioner', avatar: 'https://i.pravatar.cc/150?u=surat-hod-2', defaultLatency: '2.5 hours', health: 'HIGH LOAD', statusColor: 'bg-amber-500' },
+    { id: 'water_works', name: 'Water Works', worker: 'Surat Worker 3', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=surat-hod-3', defaultLatency: '1.2 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'drainage', name: 'Sewerage & Drainage', worker: 'Surat Worker 4', title: 'Superintendent', avatar: 'https://i.pravatar.cc/150?u=surat-hod-4', defaultLatency: '3.1 hours', health: 'CRITICAL', statusColor: 'bg-rose-500' },
+    { id: 'electricity', name: 'Power & Grid', worker: 'Surat Worker 5', title: 'Commissioner', avatar: 'https://i.pravatar.cc/150?u=surat-hod-5', defaultLatency: '0.9 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'encroachment', name: 'Encroachment', worker: 'Surat Worker 6', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=surat-hod-6', defaultLatency: '4.0 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'fire_safety', name: 'Fire Safety', worker: 'Surat Worker 7', title: 'CFO', avatar: 'https://i.pravatar.cc/150?u=surat-hod-7', defaultLatency: '0.2 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+  ],
+  ahmedabad: [
+    { id: 'pwd', name: 'PWD Roads', worker: 'Ahmedabad Worker 1', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=ahmedabad-hod-1', defaultLatency: '1.8 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'health_sanitation', name: 'Sanitation', worker: 'Ahmedabad Worker 2', title: 'Commissioner', avatar: 'https://i.pravatar.cc/150?u=ahmedabad-hod-2', defaultLatency: '2.5 hours', health: 'HIGH LOAD', statusColor: 'bg-amber-500' },
+    { id: 'water_works', name: 'Water Works', worker: 'Ahmedabad Worker 3', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=ahmedabad-hod-3', defaultLatency: '1.2 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'drainage', name: 'Sewerage & Drainage', worker: 'Ahmedabad Worker 4', title: 'Superintendent', avatar: 'https://i.pravatar.cc/150?u=ahmedabad-hod-4', defaultLatency: '3.1 hours', health: 'CRITICAL', statusColor: 'bg-rose-500' },
+    { id: 'electricity', name: 'Power & Grid', worker: 'Ahmedabad Worker 5', title: 'Commissioner', avatar: 'https://i.pravatar.cc/150?u=ahmedabad-hod-5', defaultLatency: '0.9 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'encroachment', name: 'Encroachment', worker: 'Ahmedabad Worker 6', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=ahmedabad-hod-6', defaultLatency: '4.0 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'fire_safety', name: 'Fire Safety', worker: 'Ahmedabad Worker 7', title: 'CFO', avatar: 'https://i.pravatar.cc/150?u=ahmedabad-hod-7', defaultLatency: '0.2 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+  ],
+  pune: [
+    { id: 'pwd', name: 'PWD Roads', worker: 'Pune Worker 1', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=pune-hod-1', defaultLatency: '1.8 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'health_sanitation', name: 'Sanitation', worker: 'Pune Worker 2', title: 'Commissioner', avatar: 'https://i.pravatar.cc/150?u=pune-hod-2', defaultLatency: '2.5 hours', health: 'HIGH LOAD', statusColor: 'bg-amber-500' },
+    { id: 'water_works', name: 'Water Works', worker: 'Pune Worker 3', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=pune-hod-3', defaultLatency: '1.2 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'drainage', name: 'Sewerage & Drainage', worker: 'Pune Worker 4', title: 'Superintendent', avatar: 'https://i.pravatar.cc/150?u=pune-hod-4', defaultLatency: '3.1 hours', health: 'CRITICAL', statusColor: 'bg-rose-500' },
+    { id: 'electricity', name: 'Power & Grid', worker: 'Pune Worker 5', title: 'Commissioner', avatar: 'https://i.pravatar.cc/150?u=pune-hod-5', defaultLatency: '0.9 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'encroachment', name: 'Encroachment', worker: 'Pune Worker 6', title: 'Director', avatar: 'https://i.pravatar.cc/150?u=pune-hod-6', defaultLatency: '4.0 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'fire_safety', name: 'Fire Safety', worker: 'Pune Worker 7', title: 'CFO', avatar: 'https://i.pravatar.cc/150?u=pune-hod-7', defaultLatency: '0.2 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+  ],
+};
+
+
 export const getDeptIcon = (deptId: string, size = 16) => {
   switch (deptId) {
     case 'pwd': case 'rmc_roads': return <Milestone size={size} className="text-blue-400" />;
@@ -50,75 +110,185 @@ export const getDeptIcon = (deptId: string, size = 16) => {
   }
 };
 
-// 👥 Field Technicians per Department
 export const ALL_DEPARTMENT_EMPLOYEES: Record<string, Record<string, any[]>> = {
   delhi: {
     pwd: [
-      { id: 'emp-pwd-1', name: 'Jayesh Rathod', title: 'Asphalt Maintenance Lead', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1', defaultStatus: 'DISPATCHED', completionRate: '92%', phone: '+91 94280 12345', expertise: ['Pothole Repair', 'Asphalt Laying', 'Road Maintenance'] },
-      { id: 'emp-pwd-2', name: 'Amrit Parmar', title: 'Road Maintenance Assistant', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-2', defaultStatus: 'STANDBY', completionRate: '88%', phone: '+91 94280 67890', expertise: ['Debris Clearing', 'Signage Repair'] },
-      { id: 'emp-pwd-3', name: 'Sandeep Sharma', title: 'Heavy Machinery Operator', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-3', defaultStatus: 'STANDBY', completionRate: '95%', phone: '+91 94280 11111', expertise: ['Bulldozer Operation', 'Excavation', 'Tree Removal'] },
+      { id: 'emp-delhi-pwd-1', name: 'Delhi Vol 1', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-1', defaultStatus: 'DISPATCHED', completionRate: '80%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-delhi-pwd-2', name: 'Delhi Vol 2', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-2', defaultStatus: 'DISPATCHED', completionRate: '82%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-delhi-pwd-3', name: 'Delhi Vol 3', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-3', defaultStatus: 'DISPATCHED', completionRate: '88%', phone: '+91 90000 00000', expertise: ['General'] },
     ],
     health_sanitation: [
-      { id: 'emp-san-1', name: 'Ramesh Koli', title: 'Ward 7 Sanitation Inspector', avatar: 'https://i.pravatar.cc/150?u=emp-san-1', defaultStatus: 'DISPATCHED', completionRate: '85%', phone: '+91 94281 12345', expertise: ['Waste Management', 'Dengue Fogging'] },
-      { id: 'emp-san-2', name: 'Vinod Gupta', title: 'Bio-Hazard Specialist', avatar: 'https://i.pravatar.cc/150?u=emp-san-2', defaultStatus: 'STANDBY', completionRate: '90%', phone: '+91 94281 67890', expertise: ['Chemical Spill Cleanup', 'Bio-Hazard Disposal'] },
-      { id: 'emp-san-3', name: 'Kavita Singh', title: 'Public Health Coordinator', avatar: 'https://i.pravatar.cc/150?u=emp-san-3', defaultStatus: 'STANDBY', completionRate: '93%', phone: '+91 94281 22222', expertise: ['Disease Control', 'Sanitation Audits'] },
+      { id: 'emp-delhi-health_sanitation-1', name: 'Delhi Vol 4', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-4', defaultStatus: 'DISPATCHED', completionRate: '80%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-delhi-health_sanitation-2', name: 'Delhi Vol 5', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-5', defaultStatus: 'DISPATCHED', completionRate: '93%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-delhi-health_sanitation-3', name: 'Delhi Vol 6', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-6', defaultStatus: 'DISPATCHED', completionRate: '99%', phone: '+91 90000 00000', expertise: ['General'] },
     ],
     water_works: [
-      { id: 'emp-water-1', name: 'Tushar Trivedi', title: 'Pipeline Field Assistant', avatar: 'https://i.pravatar.cc/150?u=emp-water-1', defaultStatus: 'DISPATCHED', completionRate: '89%', phone: '+91 94282 12345', expertise: ['Pipe Leakage', 'Valve Maintenance'] },
-      { id: 'emp-water-2', name: 'Mohit Desai', title: 'Pumping Station Engineer', avatar: 'https://i.pravatar.cc/150?u=emp-water-2', defaultStatus: 'STANDBY', completionRate: '94%', phone: '+91 94282 67890', expertise: ['High-Pressure Pumps', 'Water Pressure Routing'] },
-      { id: 'emp-water-3', name: 'Priya Verma', title: 'Water Quality Tester', avatar: 'https://i.pravatar.cc/150?u=emp-water-3', defaultStatus: 'STANDBY', completionRate: '97%', phone: '+91 94282 33333', expertise: ['Contamination Check', 'Chlorination'] },
+      { id: 'emp-delhi-water_works-1', name: 'Delhi Vol 7', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-7', defaultStatus: 'DISPATCHED', completionRate: '93%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-delhi-water_works-2', name: 'Delhi Vol 8', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-8', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-delhi-water_works-3', name: 'Delhi Vol 9', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-9', defaultStatus: 'DISPATCHED', completionRate: '92%', phone: '+91 90000 00000', expertise: ['General'] },
     ],
     drainage: [
-      { id: 'emp-drain-1', name: 'Sohan Prasad', title: 'Sewer Jetting Operator', avatar: 'https://i.pravatar.cc/150?u=emp-drain-1', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 94283 12345', expertise: ['Sewer Blockage', 'Jetting Machine'] },
-      { id: 'emp-drain-2', name: 'Lalit Kumar', title: 'Drainage Inspector', avatar: 'https://i.pravatar.cc/150?u=emp-drain-2', defaultStatus: 'STANDBY', completionRate: '82%', phone: '+91 94283 67890', expertise: ['Stormwater Drains', 'Waterlogging'] },
-      { id: 'emp-drain-3', name: 'Deepak Joshi', title: 'Underground Mapping Technician', avatar: 'https://i.pravatar.cc/150?u=emp-drain-3', defaultStatus: 'STANDBY', completionRate: '91%', phone: '+91 94283 44444', expertise: ['GPR Scanning', 'Sewer Leak Detection'] },
+      { id: 'emp-delhi-drainage-1', name: 'Delhi Vol 10', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-10', defaultStatus: 'DISPATCHED', completionRate: '88%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-delhi-drainage-2', name: 'Delhi Vol 11', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-11', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-delhi-drainage-3', name: 'Delhi Vol 12', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-12', defaultStatus: 'DISPATCHED', completionRate: '86%', phone: '+91 90000 00000', expertise: ['General'] },
     ],
     electricity: [
-      { id: 'emp-elec-1', name: 'Vijay Parmar', title: 'High Voltage Lineman', avatar: 'https://i.pravatar.cc/150?u=emp-elec-1', defaultStatus: 'DISPATCHED', completionRate: '96%', phone: '+91 94284 12345', expertise: ['Power Failure', 'Transformer Repair'] },
-      { id: 'emp-elec-2', name: 'Amit Chawla', title: 'Streetlight Technician', avatar: 'https://i.pravatar.cc/150?u=emp-elec-2', defaultStatus: 'STANDBY', completionRate: '88%', phone: '+91 94284 67890', expertise: ['Streetlight Repair', 'Pole Replacement'] },
-      { id: 'emp-elec-3', name: 'Ravi Prakash', title: 'Grid Monitoring Specialist', avatar: 'https://i.pravatar.cc/150?u=emp-elec-3', defaultStatus: 'STANDBY', completionRate: '99%', phone: '+91 94284 55555', expertise: ['Substation Routing', 'Load Balancing'] },
+      { id: 'emp-delhi-electricity-1', name: 'Delhi Vol 13', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-13', defaultStatus: 'DISPATCHED', completionRate: '82%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-delhi-electricity-2', name: 'Delhi Vol 14', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-14', defaultStatus: 'DISPATCHED', completionRate: '96%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-delhi-electricity-3', name: 'Delhi Vol 15', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-15', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 90000 00000', expertise: ['General'] },
     ],
     encroachment: [
-      { id: 'emp-enc-1', name: 'Ketan Chawda', title: 'Field Demolition Officer', avatar: 'https://i.pravatar.cc/150?u=emp-enc-1', defaultStatus: 'DISPATCHED', completionRate: '90%', phone: '+91 94285 12345', expertise: ['Illegal Structures', 'Demolition'] },
-      { id: 'emp-enc-2', name: 'Sunil Dutt', title: 'Eviction Coordinator', avatar: 'https://i.pravatar.cc/150?u=emp-enc-2', defaultStatus: 'STANDBY', completionRate: '85%', phone: '+91 94285 67890', expertise: ['Crowd Control', 'Eviction Notices'] },
-      { id: 'emp-enc-3', name: 'Vikram Singh', title: 'Zoning Inspector', avatar: 'https://i.pravatar.cc/150?u=emp-enc-3', defaultStatus: 'STANDBY', completionRate: '92%', phone: '+91 94285 66666', expertise: ['Commercial Zoning', 'Illegal Dumps'] },
+      { id: 'emp-delhi-encroachment-1', name: 'Delhi Vol 16', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-16', defaultStatus: 'DISPATCHED', completionRate: '95%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-delhi-encroachment-2', name: 'Delhi Vol 17', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-17', defaultStatus: 'DISPATCHED', completionRate: '86%', phone: '+91 90000 00000', expertise: ['General'] },
     ],
     fire_safety: [
-      { id: 'emp-fire-1', name: 'Arjan Kher', title: 'Senior Fire Rescue Lead', avatar: 'https://i.pravatar.cc/150?u=emp-fire-1', defaultStatus: 'STANDBY', completionRate: '98%', phone: '+91 94286 12345', expertise: ['Building Fire', 'Search and Rescue'] },
-      { id: 'emp-fire-2', name: 'Mahesh Reddy', title: 'Chemical Fire Specialist', avatar: 'https://i.pravatar.cc/150?u=emp-fire-2', defaultStatus: 'STANDBY', completionRate: '95%', phone: '+91 94286 67890', expertise: ['Industrial Fire', 'Foam Extinguishing'] },
-      { id: 'emp-fire-3', name: 'Rahul Bose', title: 'Paramedic Firefighter', avatar: 'https://i.pravatar.cc/150?u=emp-fire-3', defaultStatus: 'DISPATCHED', completionRate: '94%', phone: '+91 94286 77777', expertise: ['First Aid', 'Burn Treatment'] },
-    ]
+      { id: 'emp-delhi-fire_safety-1', name: 'Delhi Vol 18', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-18', defaultStatus: 'DISPATCHED', completionRate: '80%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-delhi-fire_safety-2', name: 'Delhi Vol 19', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-19', defaultStatus: 'DISPATCHED', completionRate: '89%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
   },
   rajkot: {
-    rmc_roads: [
-      { id: 'emp-raj-roads-1', name: 'Bhupendra Chauhan', title: 'Patchwork Lead', avatar: 'https://i.pravatar.cc/150?u=raj-r-1', defaultStatus: 'DISPATCHED', completionRate: '89%', phone: '+91 90000 11111', expertise: ['Pothole Patching', 'Asphalt'] },
-      { id: 'emp-raj-roads-2', name: 'Kamlesh Vadher', title: 'Road Surveyor', avatar: 'https://i.pravatar.cc/150?u=raj-r-2', defaultStatus: 'STANDBY', completionRate: '84%', phone: '+91 90000 11112', expertise: ['Damage Assessment', 'Traffic Re-routing'] },
-      { id: 'emp-raj-roads-3', name: 'Dinesh Rathod', title: 'Signage Technician', avatar: 'https://i.pravatar.cc/150?u=raj-r-3', defaultStatus: 'STANDBY', completionRate: '96%', phone: '+91 90000 11113', expertise: ['Traffic Lights', 'Road Signs'] }
+    pwd: [
+      { id: 'emp-rajkot-pwd-1', name: 'Rajkot Vol 20', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-20', defaultStatus: 'DISPATCHED', completionRate: '93%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-rajkot-pwd-2', name: 'Rajkot Vol 21', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-21', defaultStatus: 'DISPATCHED', completionRate: '81%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-rajkot-pwd-3', name: 'Rajkot Vol 22', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-22', defaultStatus: 'DISPATCHED', completionRate: '82%', phone: '+91 90000 00000', expertise: ['General'] },
     ],
-    rmc_solid_waste: [
-      { id: 'emp-raj-swm-1', name: 'Mukesh Chudasama', title: 'Garbage Collection Driver', avatar: 'https://i.pravatar.cc/150?u=raj-s-1', defaultStatus: 'STANDBY', completionRate: '81%', phone: '+91 90000 22222', expertise: ['Dumpster Collection', 'Route Navigation'] },
-      { id: 'emp-raj-swm-2', name: 'Nilesh Vaghela', title: 'Landfill Manager', avatar: 'https://i.pravatar.cc/150?u=raj-s-2', defaultStatus: 'DISPATCHED', completionRate: '88%', phone: '+91 90000 22223', expertise: ['Waste Sorting', 'Incineration'] },
-      { id: 'emp-raj-swm-3', name: 'Ashok Parmar', title: 'Recycling Coordinator', avatar: 'https://i.pravatar.cc/150?u=raj-s-3', defaultStatus: 'STANDBY', completionRate: '91%', phone: '+91 90000 22224', expertise: ['Plastic Waste', 'E-Waste'] }
+    health_sanitation: [
+      { id: 'emp-rajkot-health_sanitation-1', name: 'Rajkot Vol 23', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-23', defaultStatus: 'DISPATCHED', completionRate: '93%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-rajkot-health_sanitation-2', name: 'Rajkot Vol 24', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-24', defaultStatus: 'DISPATCHED', completionRate: '99%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-rajkot-health_sanitation-3', name: 'Rajkot Vol 25', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-25', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 90000 00000', expertise: ['General'] },
     ],
-    rmc_water: [
-      { id: 'emp-raj-water-1', name: 'Bharat Makwana', title: 'Aji Dam Operator', avatar: 'https://i.pravatar.cc/150?u=raj-w-1', defaultStatus: 'DISPATCHED', completionRate: '95%', phone: '+91 90000 33333', expertise: ['Dam Gates', 'Water Supply Valves'] },
-      { id: 'emp-raj-water-2', name: 'Paresh Joshi', title: 'Residential Pipeline Tech', avatar: 'https://i.pravatar.cc/150?u=raj-w-2', defaultStatus: 'STANDBY', completionRate: '90%', phone: '+91 90000 33334', expertise: ['Residential Leaks', 'Meter Checking'] },
-      { id: 'emp-raj-water-3', name: 'Harish Dave', title: 'Reservoir Maintenance', avatar: 'https://i.pravatar.cc/150?u=raj-w-3', defaultStatus: 'STANDBY', completionRate: '89%', phone: '+91 90000 33335', expertise: ['Filtration Systems', 'Algae Control'] }
+    water_works: [
+      { id: 'emp-rajkot-water_works-1', name: 'Rajkot Vol 26', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-26', defaultStatus: 'DISPATCHED', completionRate: '99%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-rajkot-water_works-2', name: 'Rajkot Vol 27', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-27', defaultStatus: 'DISPATCHED', completionRate: '83%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-rajkot-water_works-3', name: 'Rajkot Vol 28', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-28', defaultStatus: 'DISPATCHED', completionRate: '80%', phone: '+91 90000 00000', expertise: ['General'] },
     ],
-    rmc_drainage: [
-      { id: 'emp-raj-drain-1', name: 'Ritesh Vala', title: 'Sewer Inspector', avatar: 'https://i.pravatar.cc/150?u=raj-d-1', defaultStatus: 'STANDBY', completionRate: '82%', phone: '+91 90000 44444', expertise: ['Sewer Overflows', 'Manhole Inspection'] },
-      { id: 'emp-raj-drain-2', name: 'Chetan Zala', title: 'Pump Station Tech', avatar: 'https://i.pravatar.cc/150?u=raj-d-2', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 90000 44445', expertise: ['Drainage Pumps', 'Flooding Control'] },
-      { id: 'emp-raj-drain-3', name: 'Mitesh Patel', title: 'Gutter Cleaning Crew Lead', avatar: 'https://i.pravatar.cc/150?u=raj-d-3', defaultStatus: 'STANDBY', completionRate: '93%', phone: '+91 90000 44446', expertise: ['Open Gutters', 'Debris Clearing'] }
+    drainage: [
+      { id: 'emp-rajkot-drainage-1', name: 'Rajkot Vol 29', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-29', defaultStatus: 'DISPATCHED', completionRate: '88%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-rajkot-drainage-2', name: 'Rajkot Vol 30', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-30', defaultStatus: 'DISPATCHED', completionRate: '81%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-rajkot-drainage-3', name: 'Rajkot Vol 31', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-31', defaultStatus: 'DISPATCHED', completionRate: '94%', phone: '+91 90000 00000', expertise: ['General'] },
     ],
-    pgvcl: [
-      { id: 'emp-raj-pgvcl-1', name: 'Arvind Vaghela', title: 'Feeder Technician', avatar: 'https://i.pravatar.cc/150?u=raj-p-1', defaultStatus: 'DISPATCHED', completionRate: '97%', phone: '+91 90000 55555', expertise: ['Grid Faults', 'Transformer Blowouts'] },
-      { id: 'emp-raj-pgvcl-2', name: 'Sanjay Chudasama', title: 'Meter Reader & Tech', avatar: 'https://i.pravatar.cc/150?u=raj-p-2', defaultStatus: 'STANDBY', completionRate: '86%', phone: '+91 90000 55556', expertise: ['Short Circuits', 'Residential Outages'] },
-      { id: 'emp-raj-pgvcl-3', name: 'Rajesh Solanki', title: 'Substation Engineer', avatar: 'https://i.pravatar.cc/150?u=raj-p-3', defaultStatus: 'STANDBY', completionRate: '99%', phone: '+91 90000 55557', expertise: ['Substation Load', 'High Tension Lines'] }
-    ]
-  }
+    electricity: [
+      { id: 'emp-rajkot-electricity-1', name: 'Rajkot Vol 32', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-32', defaultStatus: 'DISPATCHED', completionRate: '92%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-rajkot-electricity-2', name: 'Rajkot Vol 33', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-33', defaultStatus: 'DISPATCHED', completionRate: '86%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-rajkot-electricity-3', name: 'Rajkot Vol 34', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-34', defaultStatus: 'DISPATCHED', completionRate: '82%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    encroachment: [
+      { id: 'emp-rajkot-encroachment-1', name: 'Rajkot Vol 35', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-35', defaultStatus: 'DISPATCHED', completionRate: '96%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-rajkot-encroachment-2', name: 'Rajkot Vol 36', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-36', defaultStatus: 'DISPATCHED', completionRate: '98%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    fire_safety: [
+      { id: 'emp-rajkot-fire_safety-1', name: 'Rajkot Vol 37', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-37', defaultStatus: 'DISPATCHED', completionRate: '94%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-rajkot-fire_safety-2', name: 'Rajkot Vol 38', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-38', defaultStatus: 'DISPATCHED', completionRate: '98%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+  },
+  surat: {
+    pwd: [
+      { id: 'emp-surat-pwd-1', name: 'Surat Vol 39', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-39', defaultStatus: 'DISPATCHED', completionRate: '94%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-surat-pwd-2', name: 'Surat Vol 40', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-40', defaultStatus: 'DISPATCHED', completionRate: '82%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-surat-pwd-3', name: 'Surat Vol 41', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-41', defaultStatus: 'DISPATCHED', completionRate: '92%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    health_sanitation: [
+      { id: 'emp-surat-health_sanitation-1', name: 'Surat Vol 42', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-42', defaultStatus: 'DISPATCHED', completionRate: '97%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-surat-health_sanitation-2', name: 'Surat Vol 43', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-43', defaultStatus: 'DISPATCHED', completionRate: '94%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-surat-health_sanitation-3', name: 'Surat Vol 44', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-44', defaultStatus: 'DISPATCHED', completionRate: '84%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    water_works: [
+      { id: 'emp-surat-water_works-1', name: 'Surat Vol 45', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-45', defaultStatus: 'DISPATCHED', completionRate: '89%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-surat-water_works-2', name: 'Surat Vol 46', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-46', defaultStatus: 'DISPATCHED', completionRate: '86%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-surat-water_works-3', name: 'Surat Vol 47', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-47', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    drainage: [
+      { id: 'emp-surat-drainage-1', name: 'Surat Vol 48', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-48', defaultStatus: 'DISPATCHED', completionRate: '80%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-surat-drainage-2', name: 'Surat Vol 49', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-49', defaultStatus: 'DISPATCHED', completionRate: '85%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-surat-drainage-3', name: 'Surat Vol 50', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-50', defaultStatus: 'DISPATCHED', completionRate: '89%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    electricity: [
+      { id: 'emp-surat-electricity-1', name: 'Surat Vol 51', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-51', defaultStatus: 'DISPATCHED', completionRate: '93%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-surat-electricity-2', name: 'Surat Vol 52', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-52', defaultStatus: 'DISPATCHED', completionRate: '89%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-surat-electricity-3', name: 'Surat Vol 53', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-53', defaultStatus: 'DISPATCHED', completionRate: '92%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    encroachment: [
+      { id: 'emp-surat-encroachment-1', name: 'Surat Vol 54', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-54', defaultStatus: 'DISPATCHED', completionRate: '88%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-surat-encroachment-2', name: 'Surat Vol 55', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-55', defaultStatus: 'DISPATCHED', completionRate: '83%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    fire_safety: [
+      { id: 'emp-surat-fire_safety-1', name: 'Surat Vol 56', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-56', defaultStatus: 'DISPATCHED', completionRate: '93%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-surat-fire_safety-2', name: 'Surat Vol 57', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-57', defaultStatus: 'DISPATCHED', completionRate: '99%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+  },
+  ahmedabad: {
+    pwd: [
+      { id: 'emp-ahmedabad-pwd-1', name: 'Ahmedabad Vol 58', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-58', defaultStatus: 'DISPATCHED', completionRate: '96%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-ahmedabad-pwd-2', name: 'Ahmedabad Vol 59', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-59', defaultStatus: 'DISPATCHED', completionRate: '89%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-ahmedabad-pwd-3', name: 'Ahmedabad Vol 60', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-60', defaultStatus: 'DISPATCHED', completionRate: '86%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    health_sanitation: [
+      { id: 'emp-ahmedabad-health_sanitation-1', name: 'Ahmedabad Vol 61', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-61', defaultStatus: 'DISPATCHED', completionRate: '97%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-ahmedabad-health_sanitation-2', name: 'Ahmedabad Vol 62', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-62', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-ahmedabad-health_sanitation-3', name: 'Ahmedabad Vol 63', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-63', defaultStatus: 'DISPATCHED', completionRate: '86%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    water_works: [
+      { id: 'emp-ahmedabad-water_works-1', name: 'Ahmedabad Vol 64', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-64', defaultStatus: 'DISPATCHED', completionRate: '99%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-ahmedabad-water_works-2', name: 'Ahmedabad Vol 65', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-65', defaultStatus: 'DISPATCHED', completionRate: '83%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-ahmedabad-water_works-3', name: 'Ahmedabad Vol 66', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-66', defaultStatus: 'DISPATCHED', completionRate: '94%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    drainage: [
+      { id: 'emp-ahmedabad-drainage-1', name: 'Ahmedabad Vol 67', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-67', defaultStatus: 'DISPATCHED', completionRate: '92%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-ahmedabad-drainage-2', name: 'Ahmedabad Vol 68', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-68', defaultStatus: 'DISPATCHED', completionRate: '98%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-ahmedabad-drainage-3', name: 'Ahmedabad Vol 69', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-69', defaultStatus: 'DISPATCHED', completionRate: '80%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    electricity: [
+      { id: 'emp-ahmedabad-electricity-1', name: 'Ahmedabad Vol 70', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-70', defaultStatus: 'DISPATCHED', completionRate: '92%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-ahmedabad-electricity-2', name: 'Ahmedabad Vol 71', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-71', defaultStatus: 'DISPATCHED', completionRate: '98%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-ahmedabad-electricity-3', name: 'Ahmedabad Vol 72', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-72', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    encroachment: [
+      { id: 'emp-ahmedabad-encroachment-1', name: 'Ahmedabad Vol 73', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-73', defaultStatus: 'DISPATCHED', completionRate: '85%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-ahmedabad-encroachment-2', name: 'Ahmedabad Vol 74', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-74', defaultStatus: 'DISPATCHED', completionRate: '82%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    fire_safety: [
+      { id: 'emp-ahmedabad-fire_safety-1', name: 'Ahmedabad Vol 75', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-75', defaultStatus: 'DISPATCHED', completionRate: '95%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-ahmedabad-fire_safety-2', name: 'Ahmedabad Vol 76', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-76', defaultStatus: 'DISPATCHED', completionRate: '93%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+  },
+  pune: {
+    pwd: [
+      { id: 'emp-pune-pwd-1', name: 'Pune Vol 77', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-77', defaultStatus: 'DISPATCHED', completionRate: '85%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-pune-pwd-2', name: 'Pune Vol 78', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-78', defaultStatus: 'DISPATCHED', completionRate: '94%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-pune-pwd-3', name: 'Pune Vol 79', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-79', defaultStatus: 'DISPATCHED', completionRate: '89%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    health_sanitation: [
+      { id: 'emp-pune-health_sanitation-1', name: 'Pune Vol 80', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-80', defaultStatus: 'DISPATCHED', completionRate: '80%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-pune-health_sanitation-2', name: 'Pune Vol 81', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-81', defaultStatus: 'DISPATCHED', completionRate: '80%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-pune-health_sanitation-3', name: 'Pune Vol 82', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-82', defaultStatus: 'DISPATCHED', completionRate: '85%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    water_works: [
+      { id: 'emp-pune-water_works-1', name: 'Pune Vol 83', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-83', defaultStatus: 'DISPATCHED', completionRate: '93%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-pune-water_works-2', name: 'Pune Vol 84', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-84', defaultStatus: 'DISPATCHED', completionRate: '85%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-pune-water_works-3', name: 'Pune Vol 85', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-85', defaultStatus: 'DISPATCHED', completionRate: '81%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    drainage: [
+      { id: 'emp-pune-drainage-1', name: 'Pune Vol 86', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-86', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-pune-drainage-2', name: 'Pune Vol 87', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-87', defaultStatus: 'DISPATCHED', completionRate: '90%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-pune-drainage-3', name: 'Pune Vol 88', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-88', defaultStatus: 'DISPATCHED', completionRate: '93%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    electricity: [
+      { id: 'emp-pune-electricity-1', name: 'Pune Vol 89', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-89', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-pune-electricity-2', name: 'Pune Vol 90', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-90', defaultStatus: 'DISPATCHED', completionRate: '95%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-pune-electricity-3', name: 'Pune Vol 91', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-91', defaultStatus: 'DISPATCHED', completionRate: '89%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    encroachment: [
+      { id: 'emp-pune-encroachment-1', name: 'Pune Vol 92', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-92', defaultStatus: 'DISPATCHED', completionRate: '99%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-pune-encroachment-2', name: 'Pune Vol 93', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-93', defaultStatus: 'DISPATCHED', completionRate: '83%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+    fire_safety: [
+      { id: 'emp-pune-fire_safety-1', name: 'Pune Vol 94', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-94', defaultStatus: 'DISPATCHED', completionRate: '92%', phone: '+91 90000 00000', expertise: ['General'] },
+      { id: 'emp-pune-fire_safety-2', name: 'Pune Vol 95', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-95', defaultStatus: 'DISPATCHED', completionRate: '93%', phone: '+91 90000 00000', expertise: ['General'] },
+    ],
+  },
 };
 
-// 📋 Existing Government Schemes (used by Scheme Gap Analysis page)
+
 export const EXISTING_SCHEMES: Record<string, { name: string; description: string; coverage: string }> = {
   roads_potholes: { name: 'PM Gram Sadak Yojana (PMGSY)', description: 'Rural road connectivity', coverage: 'Rural areas only — urban potholes uncovered' },
   drainage_sewerage: { name: 'AMRUT 2.0', description: 'Atal Mission for Urban Transformation', coverage: 'Major cities only — peripheral wards under-serviced' },

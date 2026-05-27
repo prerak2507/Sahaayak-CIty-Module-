@@ -10,6 +10,7 @@ import { db } from '@/lib/firebase/config';
 import { collection, onSnapshot, addDoc, doc, updateDoc, getDocs, deleteDoc, query, where } from 'firebase/firestore';
 import { useAuthStore } from '@/stores/authStore';
 import { useGovtStore } from '@/stores/govtStore';
+import { CITY_COORDINATES } from '@/lib/data/govt-data';
 import dynamic from 'next/dynamic';
 
 const GovtInteractiveMap = dynamic(
@@ -108,10 +109,8 @@ export default function Page() {
   const [selectedIncident, setSelectedIncident] = useState<any | null>(null);
   const [isSeeding, setIsSeeding] = useState(false);
 
-  // Scoping checks for separated department access
-  const isScoped = user?.role === 'govt_worker' || user?.role === 'govt_employee';
-  const userDept = user?.department || null;
-  const activeFilterDept = isScoped ? userDept : filterDept;
+  // We are removing single-dept scoped locks to allow viewing the massive city-wide telemetry
+  const activeFilterDept = filterDept;
 
   // Dynamic employee simulated live locations from global store
   const { activeCity, employeePositions } = useGovtStore();
@@ -139,10 +138,10 @@ export default function Page() {
     return matchesSearch && matchesDept;
   });
 
-  // Dynamic seeding with multi-field (dual department collaboration) test cases
+  // Dynamic seeding with strictly 19 tasks mapping 1:1 to 19 unique volunteers
   const handleSeedSimulation = async () => {
     setIsSeeding(true);
-    const toastId = toast.loading("Connecting to MCD Command AI agent...");
+    const toastId = toast.loading("Connecting to AI Command Engine to generate 19 autonomous tasks...");
     try {
       // First clear any existing simulation nodes to prevent duplicates
       const q = query(collection(db, 'needs'), where('category', '==', 'government'));
@@ -151,132 +150,75 @@ export default function Page() {
         await deleteDoc(doc(db, 'needs', docSnap.id));
       }
 
+      // Base coordinates based on currently active city
+      const center = CITY_COORDINATES[activeCity] || CITY_COORDINATES['Delhi'];
+      const latC = center[0];
+      const lngC = center[1];
 
-      const seedData = [
-        {
-          title: "Major Pothole Cluster",
-          description: "Multiple deep potholes reported near the main Connaught Place intersection, posing high risk to two-wheelers.",
-          category: "government",
-          assigned_department: "pwd",
-          urgency_score: 8,
-          status: "assigned",
-          latitude: 28.6315,
-          longitude: 77.2167,
-          landmark: "Connaught Place Intersection",
-          created_at: new Date().toISOString(),
-          routing_reason: "AI classified under PWD Roads due to keyword match 'pothole', 'Connaught Place'."
-        },
-        {
-          title: "Garbage Pile Overflow",
-          description: "Overflowing commercial garbage bins behind Karol Bagh market causing severe odor and blocking pedestrian pathways.",
-          category: "government",
-          assigned_department: "health_sanitation",
-          urgency_score: 5,
-          status: "assigned",
-          latitude: 28.6538,
-          longitude: 77.1888,
-          landmark: "Karol Bagh Market",
-          created_at: new Date().toISOString(),
-          routing_reason: "AI routed to Sanitation due to keyword match 'garbage bins', 'odor'."
-        },
-        {
-          title: "Main Water Pipeline Leakage",
-          description: "Pressurized drinking water leak from the municipal connection near Civil Lines, flooding nearby shops.",
-          category: "government",
-          assigned_department: "water_works",
-          urgency_score: 9,
-          status: "assigned",
-          latitude: 28.6692,
-          longitude: 77.2273,
-          landmark: "Civil Lines Road",
-          created_at: new Date().toISOString(),
-          routing_reason: "AI critical alert flagged for Water Works due to 'pipeline leak' keyword."
-        },
-        {
-          title: "Sewer Line Choke-up",
-          description: "Blocked sewerage line causing dirty water back-flow into residents basements near ITO.",
-          category: "government",
-          assigned_department: "drainage",
-          urgency_score: 8,
-          status: "assigned",
-          latitude: 28.6280,
-          longitude: 77.2433,
-          landmark: "ITO Sub-Sewer",
-          created_at: new Date().toISOString(),
-          routing_reason: "Drainage blockage identified. Immediate suction machine deployment required."
-        },
-        {
-          title: "Broken Streetlight Mast",
-          description: "High mast streetlight pole leaning dangerously with dangling high voltage wires near India Gate.",
-          category: "government",
-          assigned_department: "electricity",
-          urgency_score: 9,
-          status: "assigned",
-          latitude: 28.6129,
-          longitude: 77.2295,
-          landmark: "India Gate Central",
-          created_at: new Date().toISOString(),
-          routing_reason: "Electrical hazard detected. Urgent crew dispatched to secure high mast."
-        },
-        // 🚨 Dual department / 2 field collaboration incident report
-        {
-          title: "Water Rupture on Asphalt Pavement",
-          description: "Pressurized main water connection split near the main PWD Connaught Place grid. Expanding water flooding has completely eroded the road surface, creating hazardous sinkholes.",
-          category: "government",
-          assigned_department: "water_works",
-          secondary_department: "pwd",
-          urgency_score: 9,
-          status: "assigned",
-          latitude: 28.6315,
-          longitude: 77.2167,
-          landmark: "Connaught Place Grid",
-          created_at: new Date().toISOString(),
-          routing_reason: "AI Dual Routing: Primary Water Works (Pipeline Rupture) + Secondary PWD Roads (Pavement Erosion) dispatched dynamically."
-        },
-        {
-          title: "Sewer Overflow & Path Blockage",
-          description: "Ward 7 commercial sewerage choke causing overflow onto pedestrian walkways, requiring drainage jetting and encroachment path cleanup.",
-          category: "government",
-          assigned_department: "drainage",
-          secondary_department: "encroachment",
-          urgency_score: 8,
-          status: "assigned",
-          latitude: 28.6448,
-          longitude: 77.2167,
-          landmark: "Paharganj Market",
-          created_at: new Date().toISOString(),
-          routing_reason: "AI Dual Routing: Primary Sewerage Drainage + Secondary Encroachment path clearance logged simultaneously."
-        }
+      // Define exactly 19 tasks (3 PWD, 3 San, 3 Wat, 3 Dra, 3 Ele, 2 Enc, 2 Fir)
+      const taskDefs = [
+        { dept: 'pwd', title: "Massive Pothole Cluster", desc: "Multiple deep potholes reported on arterial road." },
+        { dept: 'pwd', title: "Road Surface Cave-in", desc: "Asphalt collapsed forming a large hazardous sinkhole." },
+        { dept: 'pwd', title: "Damaged Divider/Signage", desc: "Concrete divider broken and blocking the fast lane." },
+        
+        { dept: 'health_sanitation', title: "Illegal Garbage Dump", desc: "Large unauthorized solid waste pile causing severe odor." },
+        { dept: 'health_sanitation', title: "Bio-Hazard Spill", desc: "Medical waste dumped openly near residential complex." },
+        { dept: 'health_sanitation', title: "Blocked Public Toilet", desc: "Public sanitation block completely clogged and overflowing." },
+        
+        { dept: 'water_works', title: "Main Supply Pipe Burst", desc: "High pressure drinking water leaking onto the street." },
+        { dept: 'water_works', title: "Valve Station Malfunction", desc: "Pumping station failing to maintain water pressure." },
+        { dept: 'water_works', title: "Contaminated Supply", desc: "Brown water reported from municipal connection." },
+        
+        { dept: 'drainage', title: "Sewer Line Blockage", desc: "Main underground sewer choked, water flowing backwards." },
+        { dept: 'drainage', title: "Open Manhole Danger", desc: "Manhole cover missing on a busy intersection." },
+        { dept: 'drainage', title: "Storm Water Drain Clog", desc: "Heavy plastic debris blocking the storm drainage network." },
+        
+        { dept: 'electricity', title: "Live Wire Snapped", desc: "High tension wire snapped and lying on the footpath." },
+        { dept: 'electricity', title: "Transformer Blowout", desc: "Local substation transformer caught fire and blew out." },
+        { dept: 'electricity', title: "Streetlight Grid Failure", desc: "Entire sector plunged into darkness due to grid short." },
+        
+        { dept: 'encroachment', title: "Illegal Slum Extension", desc: "Unauthorized structures built encroaching the main footpath." },
+        { dept: 'encroachment', title: "Commercial Setup on Road", desc: "Vendors completely blocking the thoroughfare." },
+        
+        { dept: 'fire_safety', title: "Commercial Building Smoke", desc: "Thick black smoke detected from a factory vent." },
+        { dept: 'fire_safety', title: "Chemical Spill Hazard", desc: "Unidentified chemical barrels leaking in industrial zone." }
       ];
 
-      for (const item of seedData) {
-        const deptId = item.assigned_department;
-        const employees = DEPARTMENT_EMPLOYEES[deptId] || [];
-        const matchedEmp = employees[0] || { name: 'AI Auto-Volunteer', title: 'Task Force Volunteer', avatar: `https://i.pravatar.cc/150?u=rand-${Math.random()}` };
+      for (let i = 0; i < taskDefs.length; i++) {
+        const tDef = taskDefs[i];
         
-        const secDeptId = (item as any).secondary_department;
-        const secEmployees = secDeptId ? (DEPARTMENT_EMPLOYEES[secDeptId] || []) : [];
-        const secMatchedEmp = secEmployees.length > 0 ? secEmployees[0] : (secDeptId ? { name: 'Field Assistant', title: 'Secondary Volunteer', avatar: `https://i.pravatar.cc/150?u=rand2-${Math.random()}` } : null);
+        // Find the exact volunteer (0th, 1st, or 2nd) for this specific department
+        const employeesForDept = DEPARTMENT_EMPLOYEES[tDef.dept] || [];
+        // Map 0,1,2 of the tasks of this dept to the 0,1,2 index of the employees
+        const tasksOfThisDeptSoFar = taskDefs.slice(0, i).filter(t => t.dept === tDef.dept).length;
+        const matchedEmp = employeesForDept[tasksOfThisDeptSoFar] || { name: 'AI Auto-Volunteer', title: 'Task Force Volunteer', avatar: `https://i.pravatar.cc/150?u=rand-${Math.random()}` };
         
+        // Offset coords so they are spread out in a circle around the city center
+        const angle = (i / 19) * Math.PI * 2;
+        const radius = 0.04 + (Math.random() * 0.02);
+        const lat = latC + (Math.cos(angle) * radius);
+        const lng = lngC + (Math.sin(angle) * radius);
+
         const finalDoc = {
-          ...item,
-          assigned_worker_name: matchedEmp ? matchedEmp.name : null,
-          assigned_worker_title: matchedEmp ? matchedEmp.title : null,
-          assigned_worker_avatar: matchedEmp ? matchedEmp.avatar : null,
-          
-          secondary_worker_name: secMatchedEmp ? secMatchedEmp.name : null,
-          secondary_worker_title: secMatchedEmp ? secMatchedEmp.title : null,
-          secondary_worker_avatar: secMatchedEmp ? secMatchedEmp.avatar : null,
-          
+          title: tDef.title,
+          description: tDef.desc,
+          category: "government",
+          assigned_department: tDef.dept,
+          urgency_score: Math.floor(Math.random() * 5) + 5,
           status: "in_progress",
-          routing_reason: matchedEmp 
-            ? `Autonomously dispatched to ${matchedEmp.name} (${matchedEmp.title})${secMatchedEmp ? ` with dual-field collaboration locked with ${secMatchedEmp.name} (${secMatchedEmp.title})` : ''} by MCD AI Command Optimizer.`
-            : item.routing_reason
+          latitude: lat,
+          longitude: lng,
+          landmark: `${activeCity} Zone ${i+1}`,
+          created_at: new Date().toISOString(),
+          assigned_worker_name: matchedEmp.name,
+          assigned_worker_title: matchedEmp.title,
+          assigned_worker_avatar: matchedEmp.avatar,
+          routing_reason: `Strictly assigned by Command AI to ${matchedEmp.name} to enforce a 1:1 volunteer-to-task load distribution.`
         };
         
         await addDoc(collection(db, 'needs'), finalDoc);
       }
-      toast.success("Successfully seeded dynamic incident nodes with autonomous crew matching!", { id: toastId, icon: '📡' });
+      toast.success("Successfully seeded 19 tasks matching 19 distinct volunteers!", { id: toastId, icon: '📡' });
     } catch (err) {
       console.error(err);
       toast.error("Failed to seed real-time incidents.", { id: toastId });
@@ -343,17 +285,9 @@ export default function Page() {
           </div>
         </div>
 
-        {/* Filter deck - Scoped & locked for HOD / Employee users */}
+        {/* Filter deck - We default to showing ALL 19 volunteers and tasks simultaneously */}
         <div className="p-4 border-b border-slate-800 bg-slate-900/50 space-y-2">
-          <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Filter by Channel:</p>
-          {isScoped ? (
-            <div className="flex items-center gap-2 p-2 bg-blue-950/40 border border-blue-900/50 rounded-xl">
-              <span className="text-xs">🔒</span>
-              <span className="text-[9px] font-black text-blue-400 uppercase tracking-wider">
-                Locked to {DEPARTMENTS.find(d => d.id === userDept)?.name || 'My Department'} Channel
-              </span>
-            </div>
-          ) : (
+          <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Filter by Channel (Default: ALL):</p>
             <div className="flex flex-wrap gap-1">
               <button 
                 onClick={() => setFilterDept(null)}
@@ -361,7 +295,7 @@ export default function Page() {
                   filterDept === null ? 'bg-blue-600 border-blue-500 text-white' : 'bg-slate-950 border-slate-850 text-slate-400 hover:text-slate-200'
                 }`}
               >
-                All
+                All 19
               </button>
               {DEPARTMENTS.map(d => (
                 <button 
@@ -376,7 +310,6 @@ export default function Page() {
                 </button>
               ))}
             </div>
-          )}
         </div>
 
         {/* Roster Cards List */}
@@ -489,6 +422,7 @@ export default function Page() {
               activeFilterDept={activeFilterDept}
               departments={DEPARTMENTS}
               departmentEmployees={DEPARTMENT_EMPLOYEES}
+              activeCity={activeCity}
             />
           </div>
 
