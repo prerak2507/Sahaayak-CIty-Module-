@@ -198,6 +198,7 @@ export default function TelemetryMap({ employees, tasks = [], cityCenter, focusI
         ))}
 
         {/* Render Employees */}
+        {employeeLocations.map((emp) => (
           <Marker 
             key={emp.id} 
             position={isWorkHours ? emp.exactCoord : emp.blurredCoord}
