@@ -43,7 +43,7 @@ export default function Page() {
             createdAt = new Date().toISOString();
           }
           return { id: doc.id, ...data, created_at: createdAt };
-        }).filter(n => n.category === 'government');
+        }).filter((n: any) => n.category === 'government');
         
         console.log(`Fetched ${list.length} valid government tasks for ${formattedCity}`);
         setAllGovtNeeds(list);
