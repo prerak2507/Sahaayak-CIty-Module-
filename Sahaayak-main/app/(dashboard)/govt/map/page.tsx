@@ -162,9 +162,9 @@ export default function Page() {
         const tasksOfThisDeptSoFar = taskDefs.slice(0, i).filter(t => t.dept === tDef.dept).length;
         const matchedEmp = employeesForDept[tasksOfThisDeptSoFar] || { name: 'AI Auto-Volunteer', title: 'Task Force Volunteer', avatar: `https://i.pravatar.cc/150?u=rand-${Math.random()}` };
         
-        // Offset coords so they are spread out in a circle around the city center
-        const angle = (i / 19) * Math.PI * 2;
-        const radius = 0.04 + (Math.random() * 0.02);
+        // Random scatter coordinates around the city center (no perfect circles)
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 0.01 + (Math.random() * 0.05); // Random distance up to ~5.5km
         const lat = latC + (Math.cos(angle) * radius);
         const lng = lngC + (Math.sin(angle) * radius);
 
