@@ -5,6 +5,8 @@ import { ChevronLeft, Radar } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { ALL_DEPARTMENT_EMPLOYEES, ALL_DEPARTMENTS, CITY_COORDINATES } from '@/lib/data/govt-data';
 import { useGovtStore } from '@/stores/govtStore';
+import { db } from '@/lib/firebase/config';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
 
 const TelemetryMap = dynamic(() => import('@/components/government/TelemetryMap'), { ssr: false });
 
@@ -15,6 +17,41 @@ export default function TelemetryPage() {
   
   const deptId = searchParams?.get('deptId');
   const focusId = searchParams?.get('focusId');
+  const [tasks, setTasks] = React.useState<any[]>([]);
+
+  React.useEffect(() => {
+    if (!deptId) return;
+    const formattedCity = activeCity ? activeCity.charAt(0).toUpperCase() + activeCity.slice(1).toLowerCase() : 'Delhi';
+    const needsQuery = query(collection(db, 'needs'), where('city', '==', formattedCity));
+    const unsub = onSnapshot(needsQuery, (snap) => {
+      try {
+        const list = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+          .filter((n: any) => n.category === 'government' && n.assigned_department === deptId && n.status !== 'completed');
+        
+        const isRajkot = formattedCity.toLowerCase() === 'rajkot';
+        const deptMap = isRajkot ? {
+          pwd: 'rmc_roads', health_sanitation: 'rmc_solid_waste', water_works: 'rmc_water', 
+          drainage: 'rmc_drainage', electricity: 'pgvcl', encroachment: 'rmc_roads', fire_safety: 'rmc_water'
+        } : {
+          pwd: 'pwd', health_sanitation: 'health_sanitation', water_works: 'water_works', 
+          drainage: 'drainage', electricity: 'electricity', encroachment: 'encroachment', fire_safety: 'fire_safety'
+        };
+
+        const mockNeeds = [
+          { id: `mock-pwd-1`, title: `Massive Pothole Cluster on Main Highway`, category: 'government', city: formattedCity, urgency_score: 9, status: 'open', assigned_department: deptMap.pwd },
+          { id: `mock-san-1`, title: `Illegal Garbage Dump Near Hospital`, category: 'government', city: formattedCity, urgency_score: 8, status: 'open', assigned_department: deptMap.health_sanitation },
+          { id: `mock-wat-1`, title: `Main Supply Pipe Burst (Flooding)`, category: 'government', city: formattedCity, urgency_score: 10, status: 'open', assigned_department: deptMap.water_works },
+          { id: `mock-dra-1`, title: `Sewer Line Blockage & Overflow`, category: 'government', city: formattedCity, urgency_score: 8, status: 'open', assigned_department: deptMap.drainage },
+          { id: `mock-ele-1`, title: `Live High Tension Wire Snapped`, category: 'government', city: formattedCity, urgency_score: 10, status: 'open', assigned_department: deptMap.electricity },
+          { id: `mock-enc-1`, title: `Illegal Commercial Structure on Footpath`, category: 'government', city: formattedCity, urgency_score: 6, status: 'open', assigned_department: deptMap.encroachment },
+          { id: `mock-fir-1`, title: `Chemical Factory Spill Hazard`, category: 'government', city: formattedCity, urgency_score: 10, status: 'open', assigned_department: deptMap.fire_safety }
+        ].filter(n => n.assigned_department === deptId);
+
+        setTasks([...mockNeeds, ...list]);
+      } catch (e) { console.error(e); }
+    });
+    return () => unsub();
+  }, [activeCity, deptId]);
 
   const employees = useMemo(() => {
     if (!deptId) return [];
@@ -77,6 +114,7 @@ export default function TelemetryPage() {
         {employees.length > 0 ? (
           <TelemetryMap 
             employees={employees} 
+            tasks={tasks}
             cityCenter={cityCenter} 
             focusId={focusId || undefined}
           />

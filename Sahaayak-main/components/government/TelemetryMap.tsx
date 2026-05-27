@@ -22,6 +22,7 @@ const generateRandomOffset = (baseCoord: [number, number], radiusKm: number) => 
 
 interface TelemetryMapProps {
   employees: any[];
+  tasks?: any[];
   cityCenter: [number, number];
   focusId?: string;
 }
@@ -37,8 +38,9 @@ const MapPanner = ({ focusCoord }: { focusCoord: [number, number] | null }) => {
   return null;
 };
 
-export default function TelemetryMap({ employees, cityCenter, focusId }: TelemetryMapProps) {
+export default function TelemetryMap({ employees, tasks = [], cityCenter, focusId }: TelemetryMapProps) {
   const [employeeLocations, setEmployeeLocations] = useState<any[]>([]);
+  const [taskLocations, setTaskLocations] = useState<any[]>([]);
   const [isWorkHours, setIsWorkHours] = useState(true);
 
   useEffect(() => {
@@ -47,23 +49,48 @@ export default function TelemetryMap({ employees, cityCenter, focusId }: Telemet
     const activeShift = currentHour >= 9 && currentHour < 18;
     setIsWorkHours(activeShift);
 
-    // Generate random locations for demo purposes (seeded so they don't jump on every render)
-    // Normally this would come from a live database/GPS socket
-    const mapped = employees.map((emp, idx) => {
-      // Use a consistent offset based on idx for demo stability
-      const offsetLat = (Math.sin(idx * 10) * 0.05);
-      const offsetLng = (Math.cos(idx * 10) * 0.05);
-      const exactCoord: [number, number] = [cityCenter[0] + offsetLat, cityCenter[1] + offsetLng];
+    // Generate deterministic locations for tasks
+    const mappedTasks = tasks.map((task, idx) => {
+      // Use wider offset for tasks
+      const offsetLat = (Math.sin(idx * 45) * 0.08);
+      const offsetLng = (Math.cos(idx * 45) * 0.08);
+      return {
+        ...task,
+        coord: [cityCenter[0] + offsetLat, cityCenter[1] + offsetLng] as [number, number]
+      };
+    });
+    setTaskLocations(mappedTasks);
+
+    // Map employees to task locations
+    const mappedEmps = employees.map((emp, idx) => {
+      let exactCoord: [number, number];
+      
+      // If the employee is the HOD, keep them at the city center (Command Center)
+      if (emp.id.startsWith('hod-')) {
+        exactCoord = [cityCenter[0], cityCenter[1]];
+      } 
+      // If tasks exist, assign the volunteer to a specific task location
+      else if (mappedTasks.length > 0) {
+        const assignedTask = mappedTasks[idx % mappedTasks.length];
+        // Add a micro-offset so the volunteer icon doesn't completely hide the task icon
+        exactCoord = [assignedTask.coord[0] + 0.002, assignedTask.coord[1] + 0.002];
+      } 
+      // Fallback if no tasks
+      else {
+        const offsetLat = (Math.sin(idx * 10) * 0.05);
+        const offsetLng = (Math.cos(idx * 10) * 0.05);
+        exactCoord = [cityCenter[0] + offsetLat, cityCenter[1] + offsetLng];
+      }
       
       return {
         ...emp,
         exactCoord,
-        // Blurred coord for privacy lock
-        blurredCoord: [cityCenter[0], cityCenter[1]]
+        blurredCoord: [cityCenter[0] + (Math.sin(idx)*0.01), cityCenter[1] + (Math.cos(idx)*0.01)]
       };
     });
-    setEmployeeLocations(mapped);
-  }, [employees, cityCenter]);
+    
+    setEmployeeLocations(mappedEmps);
+  }, [employees, tasks, cityCenter]);
 
   // Create custom HTML icons for Leaflet
   const createIcon = (emp: any, locked: boolean) => {
@@ -104,6 +131,32 @@ export default function TelemetryMap({ employees, cityCenter, focusId }: Telemet
     });
   };
 
+  const createTaskIcon = (task: any) => {
+    const div = document.createElement('div');
+    const root = createRoot(div);
+    const isCritical = task.urgency_score >= 8;
+    
+    root.render(
+      <div className="flex flex-col items-center drop-shadow-lg relative z-0">
+        {isCritical && <div className="absolute -inset-2 bg-red-500/20 rounded-full animate-ping" />}
+        <div className={`w-8 h-8 rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden z-10 ${isCritical ? 'bg-red-500' : 'bg-amber-500'}`}>
+          <Shield size={14} className="text-white" />
+        </div>
+        <div className={`px-2 py-0.5 text-white text-[8px] font-black uppercase rounded mt-1 shadow-lg whitespace-nowrap z-10 ${isCritical ? 'bg-red-600' : 'bg-amber-600'}`}>
+          Task {isCritical && '(Critical)'}
+        </div>
+      </div>
+    );
+
+    return L.divIcon({
+      className: 'custom-leaflet-icon',
+      html: div,
+      iconSize: [30, 40],
+      iconAnchor: [15, 20],
+      popupAnchor: [0, -20]
+    });
+  };
+
   const focusEmployee = employeeLocations.find(e => e.id === focusId);
   const targetCoord = focusEmployee ? (isWorkHours ? focusEmployee.exactCoord : focusEmployee.blurredCoord) : cityCenter;
 
@@ -122,7 +175,29 @@ export default function TelemetryMap({ employees, cityCenter, focusId }: Telemet
         
         <MapPanner focusCoord={focusEmployee ? targetCoord : null} />
 
-        {employeeLocations.map((emp) => (
+        {/* Render Tasks */}
+        {taskLocations.map((task) => (
+          <Marker 
+            key={`task-${task.id}`} 
+            position={task.coord}
+            icon={createTaskIcon(task)}
+            zIndexOffset={-100}
+          >
+            <Popup className="rounded-2xl custom-popup">
+              <div className="p-2 min-w-[200px]">
+                <span className={`text-[9px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider ${
+                  task.urgency_score >= 8 ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600'
+                }`}>
+                  Urgency: {task.urgency_score}/10
+                </span>
+                <h4 className="font-bold text-slate-800 text-sm mt-2">{task.title}</h4>
+                <p className="text-xs text-slate-500 mt-1">{task.description || 'Active incident in the municipal zone.'}</p>
+              </div>
+            </Popup>
+          </Marker>
+        ))}
+
+        {/* Render Employees */}
           <Marker 
             key={emp.id} 
             position={isWorkHours ? emp.exactCoord : emp.blurredCoord}
