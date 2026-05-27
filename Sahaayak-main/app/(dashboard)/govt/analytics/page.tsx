@@ -598,12 +598,16 @@ export default function Page() {
                 allGovtNeeds
                   .filter(n => n.assigned_department === selectedDept.id && n.status !== 'completed')
                   .sort((a, b) => b.urgency_score - a.urgency_score)
-                  .map(incident => {
+                  .map((incident, idx) => {
                     const employees = DEPARTMENT_EMPLOYEES[selectedDept.id] || [];
-                    const lowerTitle = incident.title.toLowerCase();
-                    const bestMatch = employees.find(e => 
-                      e.expertise?.some((exp: string) => lowerTitle.includes(exp.toLowerCase().split(' ')[0]))
-                    ) || employees[0];
+                    
+                    // Default fallback logic using round-robin distribution
+                    const fallbackMatch = employees[idx % employees.length] || { name: 'AI Assigned', title: 'Field Volunteer', avatar: '' };
+                    
+                    // If the incident already has a real worker assigned from the database, use it!
+                    const workerName = incident.assigned_worker_name || fallbackMatch.name;
+                    const workerTitle = incident.assigned_worker_title || fallbackMatch.title;
+                    const workerAvatar = incident.assigned_worker_avatar || fallbackMatch.avatar;
                     
                     return (
                     <div key={incident.id} className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all group relative overflow-hidden">
@@ -630,10 +634,10 @@ export default function Page() {
                       <div className="ml-2 mt-2">
                         <div className="w-full p-3 bg-indigo-50/50 rounded-xl border border-indigo-100 flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
-                            <img src={bestMatch?.avatar} alt={bestMatch?.name} className="w-8 h-8 rounded-full border border-indigo-200 object-cover" />
+                            <img src={workerAvatar} alt={workerName} className="w-8 h-8 rounded-full border border-indigo-200 object-cover" />
                             <div>
-                              <p className="text-[11px] font-black text-slate-700">{bestMatch?.name}</p>
-                              <p className="text-[9px] font-bold text-indigo-600 uppercase tracking-widest">{bestMatch?.title}</p>
+                              <p className="text-[11px] font-black text-slate-700">{workerName}</p>
+                              <p className="text-[9px] font-bold text-indigo-600 uppercase tracking-widest">{workerTitle}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-1.5 px-2 py-1 bg-white rounded shadow-sm border border-slate-100">
