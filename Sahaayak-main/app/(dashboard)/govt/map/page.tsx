@@ -10,7 +10,7 @@ import { db } from '@/lib/firebase/config';
 import { collection, onSnapshot, addDoc, doc, updateDoc, getDocs, deleteDoc, query, where } from 'firebase/firestore';
 import { useAuthStore } from '@/stores/authStore';
 import { useGovtStore } from '@/stores/govtStore';
-import { CITY_COORDINATES } from '@/lib/data/govt-data';
+import { CITY_COORDINATES, ALL_DEPARTMENTS, ALL_DEPARTMENT_EMPLOYEES } from '@/lib/data/govt-data';
 import dynamic from 'next/dynamic';
 
 const GovtInteractiveMap = dynamic(
@@ -48,56 +48,6 @@ const ALL_DEPARTMENTS_UI: Record<string, any[]> = {
   ]
 };
 
-const ALL_DEPARTMENT_EMPLOYEES_UI: Record<string, Record<string, any[]>> = {
-  delhi: {
-    pwd: [
-      { id: 'emp-pwd-1', name: 'Jayesh Rathod', title: 'Asphalt Maintenance Lead', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1' },
-      { id: 'emp-pwd-2', name: 'Amrit Parmar', title: 'Road Maintenance Assistant', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-2' }
-    ],
-    health_sanitation: [
-      { id: 'emp-san-1', name: 'Ramesh Koli', title: 'Ward 7 Sanitation Inspector', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-san-1' },
-      { id: 'emp-san-2', name: 'Hasmukh Vora', title: 'Solid Waste Supervisor', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-san-2' }
-    ],
-    water_works: [
-      { id: 'emp-water-1', name: 'Tushar Trivedi', title: 'Pipeline Field Assistant', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-water-1' },
-      { id: 'emp-water-2', name: 'Mansukh Koli', title: 'Pump Station Valve Operator', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-water-2' }
-    ],
-    drainage: [
-      { id: 'emp-drain-1', name: 'Sohan Prasad', title: 'Sewer Jetting Operator', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-drain-1' },
-      { id: 'emp-drain-2', name: 'Manu Rabari', title: 'Drainage Network Inspector', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-drain-2' }
-    ],
-    electricity: [
-      { id: 'emp-elec-1', name: 'Vijay Parmar', title: 'High Voltage Lineman', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-elec-1' },
-      { id: 'emp-elec-2', name: 'Haresh Solanki', title: 'Substation Technician', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-elec-2' }
-    ],
-    encroachment: [
-      { id: 'emp-enc-1', name: 'Ketan Chawda', title: 'Field Demolition Officer', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-enc-1' },
-      { id: 'emp-enc-2', name: 'Kanti Bhai', title: 'Estate Encroachment Surveyor', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-enc-2' }
-    ],
-    fire_safety: [
-      { id: 'emp-fire-1', name: 'Arjan Kher', title: 'Senior Fire Rescue Lead', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=emp-fire-1' },
-      { id: 'emp-fire-2', name: 'Pravin Solanki', title: 'Emergency Rescue Driver', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=emp-fire-2' }
-    ]
-  },
-  rajkot: {
-    rmc_roads: [
-      { id: 'emp-raj-roads-1', name: 'Bhupendra Chauhan', title: 'Patchwork Lead', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=raj-r-1' }
-    ],
-    rmc_solid_waste: [
-      { id: 'emp-raj-swm-1', name: 'Mukesh Chudasama', title: 'Garbage Collection Driver', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=raj-s-1' }
-    ],
-    rmc_water: [
-      { id: 'emp-raj-water-1', name: 'Bharat Makwana', title: 'Aji Dam Operator', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=raj-w-1' }
-    ],
-    rmc_drainage: [
-      { id: 'emp-raj-drain-1', name: 'Ritesh Vala', title: 'Sewer Inspector', defaultStatus: 'STANDBY', avatar: 'https://i.pravatar.cc/150?u=raj-d-1' }
-    ],
-    pgvcl: [
-      { id: 'emp-raj-pgvcl-1', name: 'Arvind Vaghela', title: 'Feeder Technician', defaultStatus: 'DISPATCHED', avatar: 'https://i.pravatar.cc/150?u=raj-p-1' }
-    ]
-  }
-};
-
 // Coordinates mapping and municipal GIS datasets are encapsulated inside GovtInteractiveMap.tsx
 
 
@@ -130,8 +80,9 @@ export default function Page() {
     return () => unsub();
   }, [setActiveCity]);
 
-  const DEPARTMENTS = ALL_DEPARTMENTS_UI[activeCity] || ALL_DEPARTMENTS_UI['delhi'];
-  const DEPARTMENT_EMPLOYEES = ALL_DEPARTMENT_EMPLOYEES_UI[activeCity] || ALL_DEPARTMENT_EMPLOYEES_UI['delhi'];
+  const DEPARTMENTS_UI_ICONS = ALL_DEPARTMENTS_UI[activeCity] || ALL_DEPARTMENTS_UI['delhi'];
+  const DEPARTMENTS = ALL_DEPARTMENTS[activeCity] || ALL_DEPARTMENTS['delhi'];
+  const DEPARTMENT_EMPLOYEES = ALL_DEPARTMENT_EMPLOYEES[activeCity] || ALL_DEPARTMENT_EMPLOYEES['delhi'];
 
   // Real-time Firestore sync
   useEffect(() => {
