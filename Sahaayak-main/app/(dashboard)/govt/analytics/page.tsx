@@ -31,7 +31,7 @@ export default function Page() {
 
   useEffect(() => {
     const formattedCity = activeCity ? activeCity.charAt(0).toUpperCase() + activeCity.slice(1).toLowerCase() : 'Delhi';
-    const needsQuery = query(collection(db, 'needs'), where('city', '==', formattedCity));
+    const needsQuery = query(collection(db, 'needs'));
     const unsubNeeds = onSnapshot(needsQuery, (snap) => {
       try {
         const list = snap.docs.map(doc => {
@@ -43,7 +43,7 @@ export default function Page() {
             createdAt = new Date().toISOString();
           }
           return { id: doc.id, ...data, created_at: createdAt };
-        }).filter((n: any) => n.category === 'government');
+        }).filter((n: any) => n.category === 'government' && n.city === formattedCity);
         
         console.log(`Fetched ${list.length} valid government tasks for ${formattedCity}`);
         setAllGovtNeeds(list);
