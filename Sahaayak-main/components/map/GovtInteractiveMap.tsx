@@ -451,8 +451,23 @@ export default function GovtInteractiveMap({
 
         {/* 👷 Simulated Worker Telemetry Markers */}
         {(activeFilterDept ? [activeFilterDept] : departments.map(d => d.id)).map(deptId => {
-          return departmentEmployees[deptId]?.map((emp) => {
-            const pos = employeePositions[emp.id];
+          return departmentEmployees[deptId]?.map((emp, idx) => {
+            let pos = employeePositions[emp.id];
+            
+            // Snap to task location if the volunteer is currently assigned to one
+            const assignedTask = filteredNeeds.find(
+              task => task.assigned_worker_name === emp.name || task.secondary_worker_name === emp.name
+            );
+
+            if (assignedTask && assignedTask.latitude && assignedTask.longitude) {
+              pos = {
+                lat: assignedTask.latitude + 0.0005, // Micro-offset so they don't perfectly hide the task pin
+                lng: assignedTask.longitude + 0.0005,
+                landmark: `Active: ${assignedTask.title}`,
+                status: 'ON-SITE DEPLOYED'
+              };
+            }
+
             if (!pos) return null;
 
             return (
