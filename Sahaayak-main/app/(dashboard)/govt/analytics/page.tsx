@@ -174,7 +174,6 @@ export default function Page() {
                 const dynamicHealth = hasCritical ? 'CRITICAL' : hasHighLoad ? 'HIGH LOAD' : 'OPTIMAL';
                 
                 const crew = DEPARTMENT_EMPLOYEES[d.id] || [];
-                const lead = crew[0]; // Assuming first member is lead
                 const isUnderstaffed = deptNeeds.length > crew.length * 2;
                 
                 return (
@@ -202,19 +201,19 @@ export default function Page() {
                     </span>
                   </div>
 
-                  {lead && (
+                  {d.worker && (
                     <div className="flex justify-between items-center bg-white p-2.5 rounded-xl border border-slate-100 group-hover:border-indigo-100 transition-colors shadow-sm">
                       <div className="flex items-center gap-2">
-                        <img src={lead.avatar} alt={lead.name} className="w-8 h-8 rounded-full border border-slate-100 object-cover group-hover:border-indigo-200 transition-colors" />
+                        <img src={d.avatar} alt={d.worker} className="w-8 h-8 rounded-full border border-slate-100 object-cover group-hover:border-indigo-200 transition-colors" />
                         <div>
-                          <p className="text-[10px] font-bold text-slate-700">{lead.name}</p>
-                          <p className="text-[8px] text-slate-400 uppercase tracking-wider">{lead.title}</p>
+                          <p className="text-[10px] font-bold text-slate-700">{d.worker}</p>
+                          <p className="text-[8px] text-slate-400 uppercase tracking-wider">{d.title}</p>
                         </div>
                       </div>
                       <button 
                         onClick={(e) => {
                           e.stopPropagation();
-                          toast.success(`Tracking live telemetry for ${lead.name}...`, { icon: '📡' });
+                          toast.success(`Tracking live telemetry for ${d.worker}...`, { icon: '📡' });
                         }}
                         className="p-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 border border-slate-100 hover:border-indigo-200 rounded-lg transition-colors flex items-center gap-1"
                         title="Summon GPS"
