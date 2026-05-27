@@ -43,7 +43,7 @@ export default function Page() {
             createdAt = new Date().toISOString();
           }
           return { id: doc.id, ...data, created_at: createdAt };
-        }).filter(n => n.category === 'government');
+        }).filter((n: any) => n.category === 'government');
         
         if (list.length === 0) {
           const mockNeeds = [
