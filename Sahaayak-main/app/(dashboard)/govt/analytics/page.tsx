@@ -45,21 +45,54 @@ export default function Page() {
           return { id: doc.id, ...data, created_at: createdAt };
         }).filter((n: any) => n.category === 'government');
         
-        if (list.length === 0) {
-          const mockNeeds = [
-            { id: `mock-1-${formattedCity}`, title: `Waterlogging on ${formattedCity} Main Road`, category: 'government', city: formattedCity, urgency_score: 9, status: 'open', assigned_department: 'pwd' },
-            { id: `mock-2-${formattedCity}`, title: `Sewer Line Blockage in Sector 4`, category: 'government', city: formattedCity, urgency_score: 8, status: 'open', assigned_department: 'water' },
-            { id: `mock-3-${formattedCity}`, title: `Pothole Cluster near Bypass`, category: 'government', city: formattedCity, urgency_score: 6, status: 'open', assigned_department: 'pwd' },
-            { id: `mock-4-${formattedCity}`, title: `Streetlight Power Failure`, category: 'government', city: formattedCity, urgency_score: 8, status: 'open', assigned_department: 'electrical' },
-            { id: `mock-5-${formattedCity}`, title: `Illegal Dump near Park`, category: 'government', city: formattedCity, urgency_score: 7, status: 'open', assigned_department: 'waste' },
-            { id: `mock-6-${formattedCity}`, title: `Major Pipe Leakage`, category: 'government', city: formattedCity, urgency_score: 10, status: 'in_progress', assigned_department: 'water' },
-            { id: `mock-7-${formattedCity}`, title: `Dengue Outbreak Risk - Standing Water`, category: 'government', city: formattedCity, urgency_score: 8, status: 'open', assigned_department: 'health' },
-            { id: `mock-8-${formattedCity}`, title: `Fallen Tree Blocking Highway`, category: 'government', city: formattedCity, urgency_score: 9, status: 'open', assigned_department: 'traffic' }
-          ];
-          setAllGovtNeeds(mockNeeds);
-        } else {
-          setAllGovtNeeds(list);
-        }
+        const isRajkot = formattedCity.toLowerCase() === 'rajkot';
+        
+        const deptMap = isRajkot ? {
+          pwd: 'rmc_roads', health_sanitation: 'rmc_solid_waste', water_works: 'rmc_water', 
+          drainage: 'rmc_drainage', electricity: 'pgvcl', encroachment: 'rmc_roads', fire_safety: 'rmc_water'
+        } : {
+          pwd: 'pwd', health_sanitation: 'health_sanitation', water_works: 'water_works', 
+          drainage: 'drainage', electricity: 'electricity', encroachment: 'encroachment', fire_safety: 'fire_safety'
+        };
+
+        const mockNeeds = [
+          // PWD
+          { id: `mock-pwd-1`, title: `Massive Pothole Cluster on Main Highway`, category: 'government', city: formattedCity, urgency_score: 9, status: 'open', assigned_department: deptMap.pwd },
+          { id: `mock-pwd-2`, title: `Bridge Railing Collapsed`, category: 'government', city: formattedCity, urgency_score: 7, status: 'open', assigned_department: deptMap.pwd },
+          { id: `mock-pwd-3`, title: `Severe Waterlogging on Underpass`, category: 'government', city: formattedCity, urgency_score: 8, status: 'open', assigned_department: deptMap.pwd },
+          
+          // Sanitation
+          { id: `mock-san-1`, title: `Illegal Garbage Dump Near Hospital`, category: 'government', city: formattedCity, urgency_score: 8, status: 'open', assigned_department: deptMap.health_sanitation },
+          { id: `mock-san-2`, title: `Dengue Risk - Stagnant Water in Park`, category: 'government', city: formattedCity, urgency_score: 9, status: 'open', assigned_department: deptMap.health_sanitation },
+          { id: `mock-san-3`, title: `Overflowing Community Dustbins`, category: 'government', city: formattedCity, urgency_score: 6, status: 'open', assigned_department: deptMap.health_sanitation },
+          
+          // Water Works
+          { id: `mock-wat-1`, title: `Main Supply Pipe Burst (Flooding)`, category: 'government', city: formattedCity, urgency_score: 10, status: 'open', assigned_department: deptMap.water_works },
+          { id: `mock-wat-2`, title: `Contaminated Yellow Water in Sector 5`, category: 'government', city: formattedCity, urgency_score: 9, status: 'open', assigned_department: deptMap.water_works },
+          { id: `mock-wat-3`, title: `Pumping Station Motor Failure`, category: 'government', city: formattedCity, urgency_score: 8, status: 'open', assigned_department: deptMap.water_works },
+          
+          // Drainage
+          { id: `mock-dra-1`, title: `Sewer Line Blockage & Overflow`, category: 'government', city: formattedCity, urgency_score: 8, status: 'open', assigned_department: deptMap.drainage },
+          { id: `mock-dra-2`, title: `Open Manhole Cover Missing`, category: 'government', city: formattedCity, urgency_score: 10, status: 'open', assigned_department: deptMap.drainage },
+          { id: `mock-dra-3`, title: `Collapsed Storm Drain Network`, category: 'government', city: formattedCity, urgency_score: 7, status: 'open', assigned_department: deptMap.drainage },
+          
+          // Electricity
+          { id: `mock-ele-1`, title: `Live High Tension Wire Snapped`, category: 'government', city: formattedCity, urgency_score: 10, status: 'open', assigned_department: deptMap.electricity },
+          { id: `mock-ele-2`, title: `Transformer Sparking & Smoking`, category: 'government', city: formattedCity, urgency_score: 9, status: 'open', assigned_department: deptMap.electricity },
+          { id: `mock-ele-3`, title: `Entire Block Streetlight Failure`, category: 'government', city: formattedCity, urgency_score: 6, status: 'open', assigned_department: deptMap.electricity },
+          
+          // Encroachment
+          { id: `mock-enc-1`, title: `Illegal Commercial Structure on Footpath`, category: 'government', city: formattedCity, urgency_score: 6, status: 'open', assigned_department: deptMap.encroachment },
+          { id: `mock-enc-2`, title: `Squatters Occupying Public Park`, category: 'government', city: formattedCity, urgency_score: 5, status: 'open', assigned_department: deptMap.encroachment },
+          
+          // Fire Safety
+          { id: `mock-fir-1`, title: `Chemical Factory Spill Hazard`, category: 'government', city: formattedCity, urgency_score: 10, status: 'open', assigned_department: deptMap.fire_safety },
+          { id: `mock-fir-2`, title: `Exposed Wiring Near Flammables`, category: 'government', city: formattedCity, urgency_score: 8, status: 'open', assigned_department: deptMap.fire_safety }
+        ];
+        
+        // Merge hardcoded high-severity tasks with dynamic database tasks to guarantee a robust demo experience
+        const combinedList = [...mockNeeds, ...list];
+        setAllGovtNeeds(combinedList);
       } catch (err) {
         console.error("Firestore needs load error: ", err);
       }
