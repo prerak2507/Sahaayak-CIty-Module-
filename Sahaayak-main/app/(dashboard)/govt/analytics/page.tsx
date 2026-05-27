@@ -1,6 +1,6 @@
 'use client';
 import React, { useMemo, useState, useEffect } from 'react';
-import { TrendingUp, Target, Clock, Zap, BarChart4, PieChart, Sparkles, Globe, AlertTriangle, Radio, Shield, X, Check } from 'lucide-react';
+import { TrendingUp, Target, Clock, Zap, BarChart4, PieChart, Sparkles, Globe, AlertTriangle, Radio, Shield, X, Check, MapPin, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
 import { collection, addDoc, onSnapshot, query, where, limit } from 'firebase/firestore';
@@ -21,7 +21,12 @@ export default function Page() {
 
   const [allGovtNeeds, setAllGovtNeeds] = useState<any[]>([]);
   const [selectedDept, setSelectedDept] = useState<any | null>(null);
+  const [drawerTab, setDrawerTab] = useState<'tasks' | 'personnel'>('tasks');
   const DEPARTMENTS = ALL_DEPARTMENTS[activeCity] || ALL_DEPARTMENTS['delhi'];
+  
+  useEffect(() => {
+    setDrawerTab('tasks');
+  }, [selectedDept]);
   const DEPARTMENT_EMPLOYEES = ALL_DEPARTMENT_EMPLOYEES[activeCity] || ALL_DEPARTMENT_EMPLOYEES['delhi'];
 
   useEffect(() => {
@@ -459,15 +464,93 @@ export default function Page() {
                 <div>
                   <h2 className="text-xl font-black font-mukta text-slate-800">{selectedDept.name}</h2>
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 mt-0.5">
-                    <Zap size={10} className="text-amber-500" /> Active Task Board
+                    <Zap size={10} className="text-amber-500" /> Department Details
                   </p>
                 </div>
+              </div>
+
+              <div className="flex gap-6 mt-6 border-b border-slate-100 pb-0">
+                <button 
+                  onClick={() => setDrawerTab('tasks')} 
+                  className={`text-[11px] font-black uppercase tracking-widest pb-3 border-b-2 transition-colors ${drawerTab === 'tasks' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
+                >
+                  <span className="flex items-center gap-1.5"><Zap size={14} /> Active Tasks</span>
+                </button>
+                <button 
+                  onClick={() => setDrawerTab('personnel')} 
+                  className={`text-[11px] font-black uppercase tracking-widest pb-3 border-b-2 transition-colors ${drawerTab === 'personnel' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
+                >
+                  <span className="flex items-center gap-1.5"><Users size={14} /> Personnel Directory</span>
+                </button>
               </div>
             </div>
             
             <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar relative">
-              {allGovtNeeds.filter(n => n.assigned_department === selectedDept.id && n.status !== 'completed').length === 0 ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400">
+              {drawerTab === 'personnel' && (
+                <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                  {(() => {
+                    const employees = DEPARTMENT_EMPLOYEES[selectedDept.id] || [];
+                    const currentHour = new Date().getHours();
+                    const isWorkingHours = currentHour >= 9 && currentHour < 17; // 9 AM to 5 PM
+                    
+                    const personnelList = [
+                       { id: 'head', name: selectedDept.worker, title: selectedDept.title, avatar: selectedDept.avatar, role: 'Head of Department' },
+                       ...employees.map(e => ({ ...e, role: 'Field Agent / Volunteer' }))
+                    ];
+
+                    return personnelList.map(person => (
+                      <div key={person.id} className="bg-white p-5 rounded-3xl border border-slate-100 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] flex flex-col gap-4 group hover:border-indigo-200 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-300">
+                        <div className="flex items-center gap-4">
+                          <div className="relative">
+                            <img src={person.avatar} alt={person.name} className="w-14 h-14 rounded-full border-2 border-slate-100 object-cover shadow-sm" />
+                            {isWorkingHours ? (
+                              <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 border-2 border-white rounded-full shadow-sm"></span>
+                            ) : (
+                              <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-slate-300 border-2 border-white rounded-full shadow-sm"></span>
+                            )}
+                          </div>
+                          <div>
+                            <p className="font-black text-slate-800 text-[15px]">{person.name}</p>
+                            <p className="text-[10px] text-indigo-600 font-extrabold uppercase tracking-widest mt-0.5">{person.role}</p>
+                            <p className="text-xs text-slate-500 mt-0.5">{person.title}</p>
+                          </div>
+                        </div>
+                        
+                        <div className="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-100">
+                          <div className="flex justify-between items-center mb-3">
+                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                              <Clock size={12} /> Work Hours
+                            </span>
+                            <span className="text-[10px] font-black text-slate-600 bg-white px-2.5 py-1 rounded-md border border-slate-200 shadow-sm">
+                              09:00 - 17:00
+                            </span>
+                          </div>
+                          
+                          {isWorkingHours ? (
+                            <button 
+                              onClick={() => toast.success(`Tracking live GPS telemetry for ${person.name}...`, { icon: '📡' })}
+                              className="w-full py-2.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white text-[10px] font-black uppercase tracking-wider rounded-xl border border-indigo-100 hover:border-indigo-600 transition-all duration-300 flex items-center justify-center gap-2 group/btn"
+                            >
+                              <MapPin size={14} className="group-hover/btn:animate-bounce" /> Connect Live Location
+                            </button>
+                          ) : (
+                            <div 
+                              className="w-full py-2.5 bg-slate-100 text-slate-400 text-[10px] font-black uppercase tracking-wider rounded-xl border border-slate-200 flex items-center justify-center gap-2 cursor-not-allowed"
+                              title="Location hidden outside working hours"
+                            >
+                              <Shield size={14} className="text-slate-400" /> Privacy Lock: Off Duty
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ));
+                  })()}
+                </div>
+              )}
+
+              {drawerTab === 'tasks' && (
+                allGovtNeeds.filter(n => n.assigned_department === selectedDept.id && n.status !== 'completed').length === 0 ? (
+                  <div className="flex flex-col items-center justify-center text-slate-400 py-12">
                   <div className="w-16 h-16 bg-white border border-slate-200 rounded-3xl flex items-center justify-center shadow-sm mb-4">
                     <Check size={24} className="text-emerald-500" />
                   </div>
@@ -513,6 +596,7 @@ export default function Page() {
                       </div>
                     </div>
                 ))
+                )
               )}
             </div>
           </div>
