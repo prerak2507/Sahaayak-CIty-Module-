@@ -304,18 +304,26 @@ export default function Page() {
       try {
         const unassignedTasks = allGovtNeeds.filter(need => !need.assigned_worker_name);
         
+        // Keep track of new assignments in this loop to properly balance workloads
+        const localAssignmentsTracker: Record<string, number> = {};
+        
         for (const task of unassignedTasks) {
           const deptId = task.assigned_department;
           if (deptId && DEPARTMENT_EMPLOYEES[deptId]) {
             const crew = DEPARTMENT_EMPLOYEES[deptId];
             const crewWorkloads = crew.map(member => {
-              const activeCount = allGovtNeeds.filter(n => n.assigned_worker_name === member.name).length;
-              return { member, activeCount };
+              const previousActiveCount = allGovtNeeds.filter(n => n.assigned_worker_name === member.name).length;
+              const newActiveCount = localAssignmentsTracker[member.name] || 0;
+              const totalActiveCount = previousActiveCount + newActiveCount;
+              return { member, activeCount: totalActiveCount };
             });
             crewWorkloads.sort((a, b) => a.activeCount - b.activeCount);
             
             const bestMatch = crewWorkloads[0]?.member;
             if (bestMatch) {
+              // Update our local tracker so the next task goes to someone else
+              localAssignmentsTracker[bestMatch.name] = (localAssignmentsTracker[bestMatch.name] || 0) + 1;
+              
               const needRef = doc(db, 'needs', task.id);
               await updateDoc(needRef, {
                 assigned_worker_name: bestMatch.name,
