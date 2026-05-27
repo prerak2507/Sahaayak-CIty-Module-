@@ -393,36 +393,47 @@ export default function Page() {
             
             <div className="space-y-3 h-48 overflow-y-auto pr-2 custom-scrollbar">
               {sentimentFeed.map((post: any) => (
-                <div key={post.id} className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
-                  <div className="flex justify-between items-center mb-1">
+                <div key={post.id} className="p-3 bg-slate-50 border border-slate-100 rounded-xl relative overflow-hidden group">
+                  {post.sentiment !== 'positive' && (
+                    <div className="absolute top-0 left-0 w-1 h-full bg-rose-400" />
+                  )}
+                  <div className="flex justify-between items-center mb-1 ml-1.5">
                     <span className="text-[10px] font-bold text-slate-600">{post.user}</span>
                     <span className="text-[8px] text-slate-400">{post.time}</span>
                   </div>
-                  <p className="text-[11px] text-slate-700 leading-snug">"{post.text}"</p>
-                  <div className="mt-1 flex">
-                    <span className={`w-2 h-2 rounded-full ${post.sentiment === 'positive' ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                  <p className="text-[11px] text-slate-700 leading-snug ml-1.5">"{post.text}"</p>
+                  
+                  <div className="mt-2 pt-2 ml-1.5 border-t border-slate-200/60 flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <span className={`w-2 h-2 rounded-full ${post.sentiment === 'positive' ? 'bg-emerald-400' : 'bg-rose-400 animate-pulse'}`} />
+                      <span className="text-[8px] font-bold text-slate-500 uppercase">{post.sentiment === 'positive' ? 'Optimal - No Action' : 'Severity: HIGH'}</span>
+                    </div>
+                    {post.sentiment !== 'positive' && (
+                       <div className="flex items-center gap-1 px-1.5 py-0.5 bg-blue-50/80 text-blue-600 border border-blue-100 rounded shadow-sm">
+                         <Sparkles size={8} />
+                         <span className="text-[8px] font-black uppercase tracking-widest">AI Auto-Assurance</span>
+                       </div>
+                    )}
                   </div>
                 </div>
               ))}
             </div>
           </div>
-          <button 
-            onClick={() => {
-              toast.success("Official PR Statement broadcasted. Auto-reply sequence initiated.");
-              issuePRStatement("🚨 General Alert: MCD Response teams have been activated city-wide. Avoid waterlogged areas.");
-              
-              setTimeout(() => {
-                issuePRStatement("Replying to @DelhiCitizen99: We have dispatched PWD electricians to Paharganj. ETA 15 mins. Please stay safe.");
-              }, 2500);
-              
-              setTimeout(() => {
-                issuePRStatement("Replying to @AngryCommuter: Traffic police and suction pumps are at ITO now. Please use alternate routes.");
-              }, 5000);
-            }}
-            className="w-full mt-4 py-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[10px] font-black uppercase rounded-xl transition-colors"
-          >
-            Deploy Assurance Sequence
-          </button>
+          <div className="w-full mt-4 p-3 bg-blue-50/50 border border-blue-100 rounded-xl flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="p-1.5 bg-blue-100 rounded-lg">
+                <Sparkles size={14} className="text-blue-600 animate-pulse" />
+              </div>
+              <div>
+                <p className="text-[10px] font-black text-blue-700 uppercase tracking-wider">AI Sentiment Shield</p>
+                <p className="text-[8px] text-blue-500 font-bold">Auto-deploying responses based on severity & jurisdiction</p>
+              </div>
+            </div>
+            <div className="px-2 py-1 bg-white border border-blue-100 rounded shadow-sm flex items-center gap-1.5">
+               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+               <span className="text-[8px] font-black text-blue-600 uppercase tracking-widest">Active</span>
+            </div>
+          </div>
         </div>
 
         {/* 3. National Escalation (Red Button) */}
