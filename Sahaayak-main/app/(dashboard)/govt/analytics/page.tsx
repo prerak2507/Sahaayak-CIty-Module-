@@ -117,24 +117,24 @@ export default function Page() {
       {/* 🌐 INTERACTIVE MCD NETWORK MATRIX */}
       {/* ========================================================================= */}
       <section className="mt-8 mb-8 animate-in slide-in-from-top-4 duration-700">
-        <div className="bg-slate-950 border border-slate-900 rounded-[2.5rem] p-8 shadow-2xl shadow-indigo-900/10 flex flex-col justify-between space-y-6 relative overflow-hidden">
+        <div className="bg-white border border-slate-100 rounded-[2.5rem] p-8 shadow-sm flex flex-col justify-between space-y-6 relative overflow-hidden">
           <div className="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none">
-            <Globe size={200} />
+            <Globe size={200} className="text-indigo-900" />
           </div>
           
           <div className="space-y-5 relative z-10">
             <div className="flex justify-between items-center">
               <div>
-                <span className="text-[10px] font-black tracking-[0.2em] uppercase flex items-center gap-1.5 text-blue-400">
-                  <Globe size={14} className="text-blue-400 animate-pulse" /> MCD NETWORK MATRIX
+                <span className="text-[10px] font-black tracking-[0.2em] uppercase flex items-center gap-1.5 text-indigo-600">
+                  <Globe size={14} className="text-indigo-600 animate-pulse" /> MCD NETWORK MATRIX
                 </span>
-                <h3 className="text-xl font-black font-mukta text-white mt-1">Departmental Status Beacons</h3>
-                <p className="text-xs text-slate-400 mt-1">Select any department to override routing and force manual dispatch.</p>
+                <h3 className="text-xl font-black font-mukta text-slate-800 mt-1">Departmental Status Beacons</h3>
+                <p className="text-xs text-slate-500 mt-1">Select any department to view active deployments and personnel status.</p>
               </div>
             </div>
             
             <div className="space-y-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {DEPARTMENTS.slice(0, 4).map((d) => {
+              {DEPARTMENTS.map((d) => {
                 const deptNeeds = allGovtNeeds.filter(n => n.assigned_department === d.id && n.status !== 'completed');
                 const hasCritical = deptNeeds.some(n => n.urgency_score >= 8);
                 const hasHighLoad = deptNeeds.length > 5;
@@ -148,33 +148,33 @@ export default function Page() {
                 <div 
                   key={d.id} 
                   onClick={() => setSelectedDept(d)}
-                  className="flex flex-col py-3 px-4 border border-slate-800 rounded-2xl bg-slate-900/40 cursor-pointer hover:border-blue-500/50 hover:bg-slate-800/80 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/20 transition-all duration-300 group"
+                  className="flex flex-col py-3 px-4 border border-slate-100 rounded-2xl bg-slate-50/50 cursor-pointer hover:border-indigo-200 hover:bg-white hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-900/5 transition-all duration-300 group"
                 >
                   <div className="flex justify-between items-center mb-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="p-1.5 bg-slate-950 rounded-lg border border-slate-800 group-hover:border-blue-500/30 transition-colors">
+                      <div className="p-1.5 bg-white rounded-lg border border-slate-100 group-hover:border-indigo-100 shadow-sm transition-colors">
                         {getDeptIcon(d.id)}
                       </div>
                       <div>
-                        <span className="font-bold text-slate-100 text-xs block group-hover:text-white transition-colors">{d.name}</span>
-                        <span className="text-[9px] text-slate-500 uppercase tracking-wider">{deptNeeds.length} Open Tasks</span>
+                        <span className="font-bold text-slate-700 text-xs block group-hover:text-indigo-600 transition-colors">{d.name}</span>
+                        <span className="text-[9px] text-slate-400 uppercase tracking-wider">{deptNeeds.length} Open Tasks</span>
                       </div>
                     </div>
                     <span className={`text-[8px] font-black px-2 py-0.5 rounded uppercase tracking-wider ${
-                      dynamicHealth === 'CRITICAL' ? 'bg-red-500/10 text-red-400 border border-red-500/20 animate-pulse' :
-                      dynamicHealth === 'HIGH LOAD' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
-                      'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                      dynamicHealth === 'CRITICAL' ? 'bg-red-50 text-red-600 border border-red-100 animate-pulse' :
+                      dynamicHealth === 'HIGH LOAD' ? 'bg-amber-50 text-amber-600 border border-amber-100' :
+                      'bg-emerald-50 text-emerald-600 border border-emerald-100'
                     }`}>
                       {dynamicHealth}
                     </span>
                   </div>
 
                   {lead && (
-                    <div className="flex justify-between items-center bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/80 group-hover:border-slate-700 transition-colors">
+                    <div className="flex justify-between items-center bg-white p-2.5 rounded-xl border border-slate-100 group-hover:border-indigo-100 transition-colors shadow-sm">
                       <div className="flex items-center gap-2">
-                        <img src={lead.avatar} alt={lead.name} className="w-8 h-8 rounded-full border border-slate-700 object-cover group-hover:border-blue-500/50 transition-colors" />
+                        <img src={lead.avatar} alt={lead.name} className="w-8 h-8 rounded-full border border-slate-100 object-cover group-hover:border-indigo-200 transition-colors" />
                         <div>
-                          <p className="text-[10px] font-bold text-slate-200">{lead.name}</p>
+                          <p className="text-[10px] font-bold text-slate-700">{lead.name}</p>
                           <p className="text-[8px] text-slate-400 uppercase tracking-wider">{lead.title}</p>
                         </div>
                       </div>
@@ -183,7 +183,7 @@ export default function Page() {
                           e.stopPropagation();
                           toast.success(`Tracking live telemetry for ${lead.name}...`, { icon: '📡' });
                         }}
-                        className="p-1.5 bg-slate-800 hover:bg-blue-500/20 text-slate-400 hover:text-blue-400 border border-slate-700 hover:border-blue-500/20 rounded-lg transition-colors flex items-center gap-1"
+                        className="p-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 border border-slate-100 hover:border-indigo-200 rounded-lg transition-colors flex items-center gap-1"
                         title="Summon GPS"
                       >
                         <Radio size={12} className="group-hover:animate-pulse" />
@@ -192,9 +192,9 @@ export default function Page() {
                   )}
 
                   <div className="mt-2.5 flex justify-between items-center">
-                    <span className="text-[8px] font-black uppercase text-slate-500">Resource Load</span>
+                    <span className="text-[8px] font-black uppercase text-slate-400">Resource Load</span>
                     <span className={`text-[8px] font-black px-2 py-0.5 rounded ${
-                      isUnderstaffed ? 'bg-red-950/50 text-red-400 border border-red-900/50' : 'bg-emerald-950/50 text-emerald-400 border border-emerald-900/50'
+                      isUnderstaffed ? 'bg-red-50 text-red-600 border border-red-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-100'
                     }`}>
                       {crew.length} Crew vs {deptNeeds.length} Tasks
                     </span>
@@ -561,7 +561,14 @@ export default function Page() {
                 allGovtNeeds
                   .filter(n => n.assigned_department === selectedDept.id && n.status !== 'completed')
                   .sort((a, b) => b.urgency_score - a.urgency_score)
-                  .map(incident => (
+                  .map(incident => {
+                    const employees = DEPARTMENT_EMPLOYEES[selectedDept.id] || [];
+                    const lowerTitle = incident.title.toLowerCase();
+                    const bestMatch = employees.find(e => 
+                      e.expertise?.some((exp: string) => lowerTitle.includes(exp.toLowerCase().split(' ')[0]))
+                    ) || employees[0];
+                    
+                    return (
                     <div key={incident.id} className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all group relative overflow-hidden">
                       {/* Premium indicator line */}
                       <div className={`absolute top-0 left-0 w-1 h-full ${
@@ -583,19 +590,23 @@ export default function Page() {
                       </div>
                       <h4 className="text-sm font-bold text-slate-800 mb-4 ml-2 leading-snug">{incident.title}</h4>
                       
-                      <div className="ml-2">
-                        <button 
-                          onClick={() => {
-                            toast.success(`Direct Dispatch Override Sent to ${DEPARTMENT_EMPLOYEES[selectedDept.id]?.[0]?.name || 'Lead Specialist'}!`, { icon: '⚡' });
-                            setSelectedDept(null);
-                          }}
-                          className="w-full py-2.5 bg-slate-50 hover:bg-indigo-600 text-slate-600 hover:text-white border border-slate-200 hover:border-indigo-600 text-[10px] font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 group/btn"
-                        >
-                          <Zap size={14} className="group-hover/btn:animate-pulse" /> Force Direct Dispatch
-                        </button>
+                      <div className="ml-2 mt-2">
+                        <div className="w-full p-3 bg-indigo-50/50 rounded-xl border border-indigo-100 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <img src={bestMatch?.avatar} alt={bestMatch?.name} className="w-8 h-8 rounded-full border border-indigo-200 object-cover" />
+                            <div>
+                              <p className="text-[11px] font-black text-slate-700">{bestMatch?.name}</p>
+                              <p className="text-[9px] font-bold text-indigo-600 uppercase tracking-widest">{bestMatch?.title}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5 px-2 py-1 bg-white rounded shadow-sm border border-slate-100">
+                             <Sparkles size={10} className="text-emerald-500" />
+                             <span className="text-[8px] font-black text-emerald-600 uppercase tracking-wider">AI Dispatched</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                ))
+                  )})
                 )
               )}
             </div>

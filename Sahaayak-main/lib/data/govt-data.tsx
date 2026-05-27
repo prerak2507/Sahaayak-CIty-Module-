@@ -54,43 +54,66 @@ export const getDeptIcon = (deptId: string, size = 16) => {
 export const ALL_DEPARTMENT_EMPLOYEES: Record<string, Record<string, any[]>> = {
   delhi: {
     pwd: [
-      { id: 'emp-pwd-1', name: 'Jayesh Rathod', title: 'Asphalt Maintenance Lead', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1', defaultStatus: 'DISPATCHED', completionRate: '92%', phone: '+91 94280 12345' },
-      { id: 'emp-pwd-2', name: 'Amrit Parmar', title: 'Road Maintenance Assistant', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-2', defaultStatus: 'STANDBY', completionRate: '88%', phone: '+91 94280 67890' },
+      { id: 'emp-pwd-1', name: 'Jayesh Rathod', title: 'Asphalt Maintenance Lead', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1', defaultStatus: 'DISPATCHED', completionRate: '92%', phone: '+91 94280 12345', expertise: ['Pothole Repair', 'Asphalt Laying', 'Road Maintenance'] },
+      { id: 'emp-pwd-2', name: 'Amrit Parmar', title: 'Road Maintenance Assistant', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-2', defaultStatus: 'STANDBY', completionRate: '88%', phone: '+91 94280 67890', expertise: ['Debris Clearing', 'Signage Repair'] },
+      { id: 'emp-pwd-3', name: 'Sandeep Sharma', title: 'Heavy Machinery Operator', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-3', defaultStatus: 'STANDBY', completionRate: '95%', phone: '+91 94280 11111', expertise: ['Bulldozer Operation', 'Excavation', 'Tree Removal'] },
     ],
     health_sanitation: [
-      { id: 'emp-san-1', name: 'Ramesh Koli', title: 'Ward 7 Sanitation Inspector', avatar: 'https://i.pravatar.cc/150?u=emp-san-1', defaultStatus: 'DISPATCHED', completionRate: '85%', phone: '+91 94281 12345' },
+      { id: 'emp-san-1', name: 'Ramesh Koli', title: 'Ward 7 Sanitation Inspector', avatar: 'https://i.pravatar.cc/150?u=emp-san-1', defaultStatus: 'DISPATCHED', completionRate: '85%', phone: '+91 94281 12345', expertise: ['Waste Management', 'Dengue Fogging'] },
+      { id: 'emp-san-2', name: 'Vinod Gupta', title: 'Bio-Hazard Specialist', avatar: 'https://i.pravatar.cc/150?u=emp-san-2', defaultStatus: 'STANDBY', completionRate: '90%', phone: '+91 94281 67890', expertise: ['Chemical Spill Cleanup', 'Bio-Hazard Disposal'] },
+      { id: 'emp-san-3', name: 'Kavita Singh', title: 'Public Health Coordinator', avatar: 'https://i.pravatar.cc/150?u=emp-san-3', defaultStatus: 'STANDBY', completionRate: '93%', phone: '+91 94281 22222', expertise: ['Disease Control', 'Sanitation Audits'] },
     ],
     water_works: [
-      { id: 'emp-water-1', name: 'Tushar Trivedi', title: 'Pipeline Field Assistant', avatar: 'https://i.pravatar.cc/150?u=emp-water-1', defaultStatus: 'DISPATCHED', completionRate: '89%', phone: '+91 94282 12345' },
+      { id: 'emp-water-1', name: 'Tushar Trivedi', title: 'Pipeline Field Assistant', avatar: 'https://i.pravatar.cc/150?u=emp-water-1', defaultStatus: 'DISPATCHED', completionRate: '89%', phone: '+91 94282 12345', expertise: ['Pipe Leakage', 'Valve Maintenance'] },
+      { id: 'emp-water-2', name: 'Mohit Desai', title: 'Pumping Station Engineer', avatar: 'https://i.pravatar.cc/150?u=emp-water-2', defaultStatus: 'STANDBY', completionRate: '94%', phone: '+91 94282 67890', expertise: ['High-Pressure Pumps', 'Water Pressure Routing'] },
+      { id: 'emp-water-3', name: 'Priya Verma', title: 'Water Quality Tester', avatar: 'https://i.pravatar.cc/150?u=emp-water-3', defaultStatus: 'STANDBY', completionRate: '97%', phone: '+91 94282 33333', expertise: ['Contamination Check', 'Chlorination'] },
     ],
     drainage: [
-      { id: 'emp-drain-1', name: 'Sohan Prasad', title: 'Sewer Jetting Operator', avatar: 'https://i.pravatar.cc/150?u=emp-drain-1', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 94283 12345' },
+      { id: 'emp-drain-1', name: 'Sohan Prasad', title: 'Sewer Jetting Operator', avatar: 'https://i.pravatar.cc/150?u=emp-drain-1', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 94283 12345', expertise: ['Sewer Blockage', 'Jetting Machine'] },
+      { id: 'emp-drain-2', name: 'Lalit Kumar', title: 'Drainage Inspector', avatar: 'https://i.pravatar.cc/150?u=emp-drain-2', defaultStatus: 'STANDBY', completionRate: '82%', phone: '+91 94283 67890', expertise: ['Stormwater Drains', 'Waterlogging'] },
+      { id: 'emp-drain-3', name: 'Deepak Joshi', title: 'Underground Mapping Technician', avatar: 'https://i.pravatar.cc/150?u=emp-drain-3', defaultStatus: 'STANDBY', completionRate: '91%', phone: '+91 94283 44444', expertise: ['GPR Scanning', 'Sewer Leak Detection'] },
     ],
     electricity: [
-      { id: 'emp-elec-1', name: 'Vijay Parmar', title: 'High Voltage Lineman', avatar: 'https://i.pravatar.cc/150?u=emp-elec-1', defaultStatus: 'DISPATCHED', completionRate: '96%', phone: '+91 94284 12345' },
+      { id: 'emp-elec-1', name: 'Vijay Parmar', title: 'High Voltage Lineman', avatar: 'https://i.pravatar.cc/150?u=emp-elec-1', defaultStatus: 'DISPATCHED', completionRate: '96%', phone: '+91 94284 12345', expertise: ['Power Failure', 'Transformer Repair'] },
+      { id: 'emp-elec-2', name: 'Amit Chawla', title: 'Streetlight Technician', avatar: 'https://i.pravatar.cc/150?u=emp-elec-2', defaultStatus: 'STANDBY', completionRate: '88%', phone: '+91 94284 67890', expertise: ['Streetlight Repair', 'Pole Replacement'] },
+      { id: 'emp-elec-3', name: 'Ravi Prakash', title: 'Grid Monitoring Specialist', avatar: 'https://i.pravatar.cc/150?u=emp-elec-3', defaultStatus: 'STANDBY', completionRate: '99%', phone: '+91 94284 55555', expertise: ['Substation Routing', 'Load Balancing'] },
     ],
     encroachment: [
-      { id: 'emp-enc-1', name: 'Ketan Chawda', title: 'Field Demolition Officer', avatar: 'https://i.pravatar.cc/150?u=emp-enc-1', defaultStatus: 'DISPATCHED', completionRate: '90%', phone: '+91 94285 12345' },
+      { id: 'emp-enc-1', name: 'Ketan Chawda', title: 'Field Demolition Officer', avatar: 'https://i.pravatar.cc/150?u=emp-enc-1', defaultStatus: 'DISPATCHED', completionRate: '90%', phone: '+91 94285 12345', expertise: ['Illegal Structures', 'Demolition'] },
+      { id: 'emp-enc-2', name: 'Sunil Dutt', title: 'Eviction Coordinator', avatar: 'https://i.pravatar.cc/150?u=emp-enc-2', defaultStatus: 'STANDBY', completionRate: '85%', phone: '+91 94285 67890', expertise: ['Crowd Control', 'Eviction Notices'] },
+      { id: 'emp-enc-3', name: 'Vikram Singh', title: 'Zoning Inspector', avatar: 'https://i.pravatar.cc/150?u=emp-enc-3', defaultStatus: 'STANDBY', completionRate: '92%', phone: '+91 94285 66666', expertise: ['Commercial Zoning', 'Illegal Dumps'] },
     ],
     fire_safety: [
-      { id: 'emp-fire-1', name: 'Arjan Kher', title: 'Senior Fire Rescue Lead', avatar: 'https://i.pravatar.cc/150?u=emp-fire-1', defaultStatus: 'STANDBY', completionRate: '98%', phone: '+91 94286 12345' },
+      { id: 'emp-fire-1', name: 'Arjan Kher', title: 'Senior Fire Rescue Lead', avatar: 'https://i.pravatar.cc/150?u=emp-fire-1', defaultStatus: 'STANDBY', completionRate: '98%', phone: '+91 94286 12345', expertise: ['Building Fire', 'Search and Rescue'] },
+      { id: 'emp-fire-2', name: 'Mahesh Reddy', title: 'Chemical Fire Specialist', avatar: 'https://i.pravatar.cc/150?u=emp-fire-2', defaultStatus: 'STANDBY', completionRate: '95%', phone: '+91 94286 67890', expertise: ['Industrial Fire', 'Foam Extinguishing'] },
+      { id: 'emp-fire-3', name: 'Rahul Bose', title: 'Paramedic Firefighter', avatar: 'https://i.pravatar.cc/150?u=emp-fire-3', defaultStatus: 'DISPATCHED', completionRate: '94%', phone: '+91 94286 77777', expertise: ['First Aid', 'Burn Treatment'] },
     ]
   },
   rajkot: {
     rmc_roads: [
-      { id: 'emp-raj-roads-1', name: 'Bhupendra Chauhan', title: 'Patchwork Lead', avatar: 'https://i.pravatar.cc/150?u=raj-r-1', defaultStatus: 'DISPATCHED', completionRate: '89%', phone: '+91 90000 11111' }
+      { id: 'emp-raj-roads-1', name: 'Bhupendra Chauhan', title: 'Patchwork Lead', avatar: 'https://i.pravatar.cc/150?u=raj-r-1', defaultStatus: 'DISPATCHED', completionRate: '89%', phone: '+91 90000 11111', expertise: ['Pothole Patching', 'Asphalt'] },
+      { id: 'emp-raj-roads-2', name: 'Kamlesh Vadher', title: 'Road Surveyor', avatar: 'https://i.pravatar.cc/150?u=raj-r-2', defaultStatus: 'STANDBY', completionRate: '84%', phone: '+91 90000 11112', expertise: ['Damage Assessment', 'Traffic Re-routing'] },
+      { id: 'emp-raj-roads-3', name: 'Dinesh Rathod', title: 'Signage Technician', avatar: 'https://i.pravatar.cc/150?u=raj-r-3', defaultStatus: 'STANDBY', completionRate: '96%', phone: '+91 90000 11113', expertise: ['Traffic Lights', 'Road Signs'] }
     ],
     rmc_solid_waste: [
-      { id: 'emp-raj-swm-1', name: 'Mukesh Chudasama', title: 'Garbage Collection Driver', avatar: 'https://i.pravatar.cc/150?u=raj-s-1', defaultStatus: 'STANDBY', completionRate: '81%', phone: '+91 90000 22222' }
+      { id: 'emp-raj-swm-1', name: 'Mukesh Chudasama', title: 'Garbage Collection Driver', avatar: 'https://i.pravatar.cc/150?u=raj-s-1', defaultStatus: 'STANDBY', completionRate: '81%', phone: '+91 90000 22222', expertise: ['Dumpster Collection', 'Route Navigation'] },
+      { id: 'emp-raj-swm-2', name: 'Nilesh Vaghela', title: 'Landfill Manager', avatar: 'https://i.pravatar.cc/150?u=raj-s-2', defaultStatus: 'DISPATCHED', completionRate: '88%', phone: '+91 90000 22223', expertise: ['Waste Sorting', 'Incineration'] },
+      { id: 'emp-raj-swm-3', name: 'Ashok Parmar', title: 'Recycling Coordinator', avatar: 'https://i.pravatar.cc/150?u=raj-s-3', defaultStatus: 'STANDBY', completionRate: '91%', phone: '+91 90000 22224', expertise: ['Plastic Waste', 'E-Waste'] }
     ],
     rmc_water: [
-      { id: 'emp-raj-water-1', name: 'Bharat Makwana', title: 'Aji Dam Operator', avatar: 'https://i.pravatar.cc/150?u=raj-w-1', defaultStatus: 'DISPATCHED', completionRate: '95%', phone: '+91 90000 33333' }
+      { id: 'emp-raj-water-1', name: 'Bharat Makwana', title: 'Aji Dam Operator', avatar: 'https://i.pravatar.cc/150?u=raj-w-1', defaultStatus: 'DISPATCHED', completionRate: '95%', phone: '+91 90000 33333', expertise: ['Dam Gates', 'Water Supply Valves'] },
+      { id: 'emp-raj-water-2', name: 'Paresh Joshi', title: 'Residential Pipeline Tech', avatar: 'https://i.pravatar.cc/150?u=raj-w-2', defaultStatus: 'STANDBY', completionRate: '90%', phone: '+91 90000 33334', expertise: ['Residential Leaks', 'Meter Checking'] },
+      { id: 'emp-raj-water-3', name: 'Harish Dave', title: 'Reservoir Maintenance', avatar: 'https://i.pravatar.cc/150?u=raj-w-3', defaultStatus: 'STANDBY', completionRate: '89%', phone: '+91 90000 33335', expertise: ['Filtration Systems', 'Algae Control'] }
     ],
     rmc_drainage: [
-      { id: 'emp-raj-drain-1', name: 'Ritesh Vala', title: 'Sewer Inspector', avatar: 'https://i.pravatar.cc/150?u=raj-d-1', defaultStatus: 'STANDBY', completionRate: '82%', phone: '+91 90000 44444' }
+      { id: 'emp-raj-drain-1', name: 'Ritesh Vala', title: 'Sewer Inspector', avatar: 'https://i.pravatar.cc/150?u=raj-d-1', defaultStatus: 'STANDBY', completionRate: '82%', phone: '+91 90000 44444', expertise: ['Sewer Overflows', 'Manhole Inspection'] },
+      { id: 'emp-raj-drain-2', name: 'Chetan Zala', title: 'Pump Station Tech', avatar: 'https://i.pravatar.cc/150?u=raj-d-2', defaultStatus: 'DISPATCHED', completionRate: '87%', phone: '+91 90000 44445', expertise: ['Drainage Pumps', 'Flooding Control'] },
+      { id: 'emp-raj-drain-3', name: 'Mitesh Patel', title: 'Gutter Cleaning Crew Lead', avatar: 'https://i.pravatar.cc/150?u=raj-d-3', defaultStatus: 'STANDBY', completionRate: '93%', phone: '+91 90000 44446', expertise: ['Open Gutters', 'Debris Clearing'] }
     ],
     pgvcl: [
-      { id: 'emp-raj-pgvcl-1', name: 'Arvind Vaghela', title: 'Feeder Technician', avatar: 'https://i.pravatar.cc/150?u=raj-p-1', defaultStatus: 'DISPATCHED', completionRate: '97%', phone: '+91 90000 55555' }
+      { id: 'emp-raj-pgvcl-1', name: 'Arvind Vaghela', title: 'Feeder Technician', avatar: 'https://i.pravatar.cc/150?u=raj-p-1', defaultStatus: 'DISPATCHED', completionRate: '97%', phone: '+91 90000 55555', expertise: ['Grid Faults', 'Transformer Blowouts'] },
+      { id: 'emp-raj-pgvcl-2', name: 'Sanjay Chudasama', title: 'Meter Reader & Tech', avatar: 'https://i.pravatar.cc/150?u=raj-p-2', defaultStatus: 'STANDBY', completionRate: '86%', phone: '+91 90000 55556', expertise: ['Short Circuits', 'Residential Outages'] },
+      { id: 'emp-raj-pgvcl-3', name: 'Rajesh Solanki', title: 'Substation Engineer', avatar: 'https://i.pravatar.cc/150?u=raj-p-3', defaultStatus: 'STANDBY', completionRate: '99%', phone: '+91 90000 55557', expertise: ['Substation Load', 'High Tension Lines'] }
     ]
   }
 };
