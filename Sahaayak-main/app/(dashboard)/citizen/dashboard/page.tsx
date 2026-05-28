@@ -275,8 +275,6 @@ export default function CitizenDashboard() {
                     <div className="p-8 text-center text-slate-500 text-sm">No reports yet. Start reporting to earn points!</div>
                   )}
                 </div>
-              )}
-
               </div>
             </div>
           
