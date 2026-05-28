@@ -51,8 +51,13 @@ export default function CitizenDashboard() {
       setStats(prev => ({ ...prev, issuesReported: issues.length, resolved }));
     });
 
-    // 3. Fetch Community Reports (Issues NOT reported by user, in same state/city ideally, but just grabbing recent for demo)
-    const qComm = query(collection(db, 'needs'), orderBy('created_at', 'desc'), limit(20));
+    // 3. Fetch Community Reports (Issues NOT reported by user, restricted to nearby/New Delhi)
+    const qComm = query(
+      collection(db, 'needs'), 
+      where('city', '==', 'New Delhi'),
+      orderBy('created_at', 'desc'), 
+      limit(3)
+    );
     const unsubComm = onSnapshot(qComm, (snapshot) => {
       const issues = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as any));
       setCommunityIssues(issues.filter(i => i.reported_by !== user.id));
@@ -227,24 +232,14 @@ export default function CitizenDashboard() {
           </Link>
 
           <div className="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
-            <div className="flex border-b border-slate-200">
-              <button 
-                onClick={() => setActiveTab('my_reports')}
-                className={`flex-1 py-4 text-xs font-black uppercase tracking-wider transition-colors ${activeTab === 'my_reports' ? 'bg-blue-50 text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:bg-slate-50'}`}
-              >
-                <span className="flex items-center justify-center gap-2"><History size={14} /> My Reports</span>
-              </button>
-              <button 
-                onClick={() => setActiveTab('community')}
-                className={`flex-1 py-4 text-xs font-black uppercase tracking-wider transition-colors ${activeTab === 'community' ? 'bg-blue-50 text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:bg-slate-50'}`}
-              >
-                <span className="flex items-center justify-center gap-2"><Flame size={14} /> Community Reports</span>
-              </button>
+            <div className="flex border-b border-slate-200 p-4 bg-slate-50">
+               <h3 className="text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                 <History size={16} className="text-blue-500" /> My Recent Reports
+               </h3>
             </div>
             
             <div className="p-6">
-              {activeTab === 'my_reports' && (
-                <div className="space-y-3">
+              <div className="space-y-3">
                   {myIssues.map((issue) => (
                     <div key={issue.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
                       <div className="flex items-center gap-4">
@@ -282,60 +277,8 @@ export default function CitizenDashboard() {
                 </div>
               )}
 
-              {activeTab === 'community' && (
-                <div className="space-y-4">
-                  {communityIssues.map((issue) => {
-                    const hasUpvoted = issue.upvoted_by?.includes(user?.id);
-                    const isClosed = issue.status === 'completed' || issue.status === 'closed';
-                    return (
-                      <div key={issue.id} className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group">
-                        <div className="flex gap-4">
-                          {issue.photo_urls?.[0] && (
-                            <img src={issue.photo_urls[0]} alt="Issue" className="w-20 h-20 rounded-xl object-cover border border-slate-100 shrink-0" />
-                          )}
-                          <div className="flex-1">
-                            <h4 className="font-bold text-slate-800 font-mukta text-sm leading-tight mb-1">{issue.title}</h4>
-                            <p className="text-[10px] text-slate-400 mb-2 truncate max-w-xs"><MapPin size={10} className="inline mr-1" />{issue.location_address}</p>
-                            
-                            <div className="flex items-center gap-3">
-                              <button 
-                                onClick={() => handleUpvote(issue)}
-                                disabled={hasUpvoted || isSuspended || isClosed || isProcessing}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
-                                  hasUpvoted ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' :
-                                  isSuspended || isClosed ? 'bg-slate-50 text-slate-400 cursor-not-allowed' :
-                                  'bg-blue-50 text-blue-600 border border-blue-100 hover:bg-blue-100'
-                                }`}
-                              >
-                                <ThumbsUp size={14} /> {hasUpvoted ? 'Upvoted' : 'Verify'} ({issue.upvotes || 0})
-                              </button>
-                              
-                              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{issue.status}</span>
-                            </div>
-                            
-                            {/* DEMO / JUDGE TOOLS */}
-                            {!isClosed && (
-                              <div className="mt-3 pt-3 border-t border-slate-100 flex gap-2">
-                                <button onClick={() => handleDevAdd25Upvotes(issue)} disabled={isProcessing} className="text-[9px] px-2 py-1 bg-purple-50 text-purple-600 rounded border border-purple-100 hover:bg-purple-100 font-bold uppercase tracking-wider">
-                                  [DEMO] Inject 25 Upvotes
-                                </button>
-                                <button onClick={() => handleDevMarkInvalid(issue)} disabled={isProcessing} className="text-[9px] px-2 py-1 bg-red-50 text-red-600 rounded border border-red-100 hover:bg-red-100 font-bold uppercase tracking-wider">
-                                  [DEMO] Mark Invalid
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {communityIssues.length === 0 && (
-                    <div className="p-8 text-center text-slate-500 text-sm">No local community issues right now.</div>
-                  )}
-                </div>
-              )}
+              </div>
             </div>
-          </div>
           
           <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-3xl p-6 border border-blue-100 relative overflow-hidden">
             <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
@@ -432,7 +375,73 @@ export default function CitizenDashboard() {
                 </div>
               )}
             </div>
+          </div>
 
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
+              <Flame size={16} className="text-orange-500" /> Nearby Community Reports
+            </h3>
+            <div className="space-y-4">
+              {communityIssues.map((issue) => (
+                <div key={issue.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:shadow-sm transition-shadow relative overflow-hidden group">
+                  <div className="flex justify-between items-start mb-2">
+                    <div>
+                      <h4 className="font-bold text-slate-800 text-sm line-clamp-1">{issue.title}</h4>
+                      <p className="text-[10px] font-medium text-slate-500 flex items-center gap-1 mt-1">
+                        <MapPin size={10} /> {issue.landmark || issue.city || 'Nearby'}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3 mt-3 pt-3 border-t border-slate-200/60">
+                    <button 
+                      onClick={() => handleUpvote(issue)}
+                      disabled={isSuspended || issue.upvoted_by?.includes(user?.id) || isProcessing}
+                      className={`flex items-center gap-1 px-2.5 py-1 rounded text-[10px] font-bold transition-all ${
+                        issue.upvoted_by?.includes(user?.id) 
+                          ? 'bg-blue-100 text-blue-700' 
+                          : isSuspended
+                            ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                            : 'bg-white border border-blue-200 text-blue-600 hover:bg-blue-50'
+                      }`}
+                    >
+                      <ThumbsUp size={12} /> 
+                      {issue.upvoted_by?.includes(user?.id) ? 'Upvoted' : 'Verify'} ({issue.upvotes || 0})
+                    </button>
+                    
+                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
+                      {issue.status}
+                    </span>
+                  </div>
+
+                  {/* Developer Simulation Controls */}
+                  {issue.status === 'reported' && (
+                    <div className="mt-3 pt-3 border-t border-slate-200/60 flex flex-wrap gap-1.5">
+                      <button 
+                        onClick={() => handleDevAdd25Upvotes(issue)}
+                        disabled={isProcessing}
+                        className="text-[8px] font-black tracking-wider uppercase px-1.5 py-0.5 bg-purple-50 text-purple-600 rounded border border-purple-200 hover:bg-purple-100 transition-colors"
+                      >
+                        [DEMO] Inject 25 Upvotes
+                      </button>
+                      <button 
+                        onClick={() => handleDevMarkInvalid(issue)}
+                        disabled={isProcessing}
+                        className="text-[8px] font-black tracking-wider uppercase px-1.5 py-0.5 bg-red-50 text-red-600 rounded border border-red-200 hover:bg-red-100 transition-colors"
+                      >
+                        [DEMO] Mark Invalid
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {communityIssues.length === 0 && (
+                <div className="text-center py-6 text-slate-500">
+                  <Flame size={20} className="mx-auto mb-2 text-slate-300" />
+                  <p className="text-xs font-bold">No nearby issues found</p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
