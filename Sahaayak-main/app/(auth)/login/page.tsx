@@ -271,7 +271,7 @@ export default function LoginPage() {
                     setIsKycLoading(false);
                     const cleanPhone = mockPhone.replace(/\D/g, '');
                     if (cleanPhone.includes('7575063381')) {
-                      toast.success('KYC verified account login successfully! Trust Score: 50');
+                      toast.success('Logged in successfully!');
                       setShowKycModal(false);
                       handleDemoLogin('citizen');
                     } else {

@@ -256,13 +256,30 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  loginAsDemo: (roleOrKey) => {
+  loginAsDemo: async (roleOrKey) => {
     let user = DEMO_USERS[roleOrKey];
     if (!user) {
       const roleKey = roleOrKey === 'ngo_admin' || roleOrKey === 'ngo_reporter' ? 'ngo_coordinator' : roleOrKey;
       user = DEMO_USERS[roleKey];
     }
     if (user) {
+      set({ user, isAuthenticated: true, isLoading: false });
+      
+      try {
+        const { db } = await import('@/lib/firebase/config');
+        const { doc, getDoc, setDoc } = await import('firebase/firestore');
+        const docRef = doc(db, 'users', user.id);
+        const docSnap = await getDoc(docRef);
+        
+        if (docSnap.exists()) {
+          user = { ...user, ...docSnap.data() } as any;
+        } else {
+          await setDoc(docRef, user);
+        }
+      } catch (err) {
+        console.error('Failed to sync user with Firestore', err);
+      }
+
       set({ user, isAuthenticated: true, isLoading: false });
       if (typeof window !== 'undefined') {
         localStorage.setItem('sahaayak_user', JSON.stringify(user));
