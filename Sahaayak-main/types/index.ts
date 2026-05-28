@@ -73,6 +73,8 @@ export interface Profile {
   is_active: boolean;
   department?: string;
   title?: string;
+  trust_points?: number;
+  false_reports_count?: number;
   created_at: string;
   updated_at: string;
 }
@@ -156,6 +158,8 @@ export interface Need {
   state: string;
   urgency_score: number;
   upvotes?: number;
+  upvoted_by?: string[];
+  downvoted_by?: string[];
   severity_rating: number;
   population_count: number;
   is_time_sensitive: boolean;

@@ -1,30 +1,25 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
-  ShieldCheck, 
-  MapPin, 
-  Award, 
-  AlertCircle, 
-  TrendingUp, 
-  Camera, 
-  CheckCircle2, 
-  Clock,
-  History,
-  Activity
+  ShieldCheck, MapPin, Award, AlertCircle, Camera, 
+  CheckCircle2, Clock, History, Activity, ThumbsUp, ThumbsDown, ArrowUpRight, Flame, Skull
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import Link from 'next/link';
-
-import { useState, useEffect } from 'react';
 import { db } from '@/lib/firebase/config';
-import { collection, query, where, orderBy, limit, onSnapshot, doc } from 'firebase/firestore';
+import { collection, query, where, orderBy, limit, onSnapshot, doc, updateDoc, increment, arrayUnion, getDoc } from 'firebase/firestore';
+import toast from 'react-hot-toast';
+import { Need } from '@/types';
 
 export default function CitizenDashboard() {
   const { user } = useAuthStore();
-  const [stats, setStats] = useState({ issuesReported: 0, resolved: 0, trustScore: 0, rank: 'Bronze Contributor (New)' });
-  const [recentIssues, setRecentIssues] = useState<any[]>([]);
+  const [activeTab, setActiveTab] = useState<'my_reports' | 'community'>('my_reports');
+  const [stats, setStats] = useState({ issuesReported: 0, resolved: 0, trustPoints: user?.trust_points || 50, falseReports: user?.false_reports_count || 0, rank: 'Bronze Contributor (New)' });
+  const [myIssues, setMyIssues] = useState<any[]>([]);
+  const [communityIssues, setCommunityIssues] = useState<any[]>([]);
   const [topCitizens, setTopCitizens] = useState<any[]>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -33,7 +28,8 @@ export default function CitizenDashboard() {
     const unsubUser = onSnapshot(doc(db, 'users', user.id), (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data();
-        const score = data.trust_score || 0;
+        const score = data.trust_points ?? 50;
+        const falseReports = data.false_reports_count ?? 0;
         let rank = 'Bronze Contributor';
         if (score > 500) rank = 'Gold Contributor';
         else if (score > 200) rank = 'Silver Contributor';
@@ -42,61 +38,147 @@ export default function CitizenDashboard() {
           rank = 'Civic Guardian 🛡️';
         }
 
-        setStats(prev => ({ ...prev, trustScore: score, rank }));
+        setStats(prev => ({ ...prev, trustPoints: score, falseReports, rank }));
       }
     });
 
-    // 2. Fetch Recent Reports
-    const q = query(
-      collection(db, 'needs'),
-      where('reported_by', '==', user.id),
-      orderBy('created_at', 'desc'),
-      limit(5)
-    );
-
-    const unsubNeeds = onSnapshot(q, (snapshot) => {
+    // 2. Fetch My Reports
+    const qMy = query(collection(db, 'needs'), where('reported_by', '==', user.id), orderBy('created_at', 'desc'), limit(10));
+    const unsubMy = onSnapshot(qMy, (snapshot) => {
       const issues = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as any));
-      setRecentIssues(issues);
-      
+      setMyIssues(issues);
       const resolved = issues.filter(i => i.status === 'completed').length;
       setStats(prev => ({ ...prev, issuesReported: issues.length, resolved }));
     });
 
-    // 3. Fetch Top Citizens Leaderboard
-    const qLeaders = query(
-      collection(db, 'users'),
-      orderBy('trust_score', 'desc'),
-      limit(3)
-    );
-    
+    // 3. Fetch Community Reports (Issues NOT reported by user, in same state/city ideally, but just grabbing recent for demo)
+    const qComm = query(collection(db, 'needs'), orderBy('created_at', 'desc'), limit(20));
+    const unsubComm = onSnapshot(qComm, (snapshot) => {
+      const issues = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as any));
+      setCommunityIssues(issues.filter(i => i.reported_by !== user.id));
+    });
+
+    // 4. Fetch Top Citizens Leaderboard
+    const qLeaders = query(collection(db, 'users'), orderBy('trust_points', 'desc'), limit(3));
     const unsubLeaders = onSnapshot(qLeaders, (snapshot) => {
       const leaders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       setTopCitizens(leaders);
     });
 
-    return () => {
-      unsubUser();
-      unsubNeeds();
-      unsubLeaders();
-    };
+    return () => { unsubUser(); unsubMy(); unsubComm(); unsubLeaders(); };
   }, [user?.id]);
 
+  const handleUpvote = async (issue: any) => {
+    if (!user?.id) return;
+    if (issue.upvoted_by?.includes(user.id) || issue.downvoted_by?.includes(user.id)) {
+      toast.error("You have already voted on this report.");
+      return;
+    }
+    if (stats.falseReports >= 5) {
+      toast.error("Your account is suspended from voting due to false reports.");
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      const issueRef = doc(db, 'needs', issue.id);
+      const newUpvotes = (issue.upvotes || 0) + 1;
+      
+      await updateDoc(issueRef, {
+        upvotes: increment(1),
+        upvoted_by: arrayUnion(user.id)
+      });
+
+      toast.success("Upvote recorded!");
+
+      // AUTO DISPATCH LOGIC (25 Upvotes)
+      if (newUpvotes === 25 && issue.status === 'reported') {
+        toast('Community Consensus Reached! AI routing task to MCD...', { icon: '🤖', duration: 4000 });
+        try {
+          await fetch('/api/ai/autonomous-dispatch', {
+            method: 'POST',
+            body: JSON.stringify({ needId: issue.id }),
+            headers: { 'Content-Type': 'application/json' }
+          });
+          toast.success(`Task ${issue.id} autonomously dispatched to Field Worker!`);
+        } catch (e) {
+          console.error("Auto dispatch failed", e);
+        }
+      }
+
+      // Reward voter
+      await updateDoc(doc(db, 'users', user.id), { trust_points: increment(5) });
+
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to upvote.");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleDevAdd25Upvotes = async (issue: any) => {
+    setIsProcessing(true);
+    try {
+      const issueRef = doc(db, 'needs', issue.id);
+      await updateDoc(issueRef, { upvotes: 25 });
+      toast.success("Simulated 25 upvotes!");
+      toast('Community Consensus Reached! AI routing task to MCD...', { icon: '🤖', duration: 4000 });
+      await fetch('/api/ai/autonomous-dispatch', {
+        method: 'POST',
+        body: JSON.stringify({ needId: issue.id }),
+        headers: { 'Content-Type': 'application/json' }
+      });
+      toast.success(`Task ${issue.id} autonomously dispatched!`);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleDevMarkInvalid = async (issue: any) => {
+    setIsProcessing(true);
+    try {
+      if (issue.reported_by) {
+        await updateDoc(doc(db, 'users', issue.reported_by), {
+          trust_points: increment(-20),
+          false_reports_count: increment(1)
+        });
+        toast.error(`Reporter penalized for invalid issue!`);
+      }
+      await updateDoc(doc(db, 'needs', issue.id), { status: 'closed', resolution_note: 'Marked invalid by community' });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const isSuspended = stats.falseReports >= 5;
+
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-500">
+    <div className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-500 pt-8 pb-20">
       
       {/* Header Profile Section */}
-      <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-2 h-full bg-blue-500"></div>
+      <div className={`bg-white rounded-3xl p-8 border ${isSuspended ? 'border-red-300 shadow-[0_0_20px_rgba(239,68,68,0.2)]' : 'border-slate-200 shadow-sm'} flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden`}>
+        <div className={`absolute top-0 left-0 w-2 h-full ${isSuspended ? 'bg-red-500' : 'bg-blue-500'}`}></div>
         <div className="flex items-center gap-6">
-          <div className="w-20 h-20 rounded-2xl bg-blue-50 border-2 border-blue-100 flex items-center justify-center text-blue-600 shadow-inner">
-            <ShieldCheck size={40} />
+          <div className={`w-20 h-20 rounded-2xl ${isSuspended ? 'bg-red-50 border-red-100 text-red-600' : 'bg-blue-50 border-blue-100 text-blue-600'} flex items-center justify-center shadow-inner`}>
+            {isSuspended ? <Skull size={40} /> : <ShieldCheck size={40} />}
           </div>
           <div>
             <div className="flex items-center gap-2 mb-1">
               <h1 className="text-2xl font-black text-slate-800 font-mukta">Hello, {user?.full_name || 'Citizen'}</h1>
-              <span className="bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200">
-                <CheckCircle2 size={10} /> Aadhar Verified
-              </span>
+              {isSuspended ? (
+                <span className="bg-red-100 text-red-700 text-[10px] font-black uppercase px-2 py-0.5 rounded-full flex items-center gap-1 border border-red-200 animate-pulse">
+                  <AlertCircle size={10} /> Suspended
+                </span>
+              ) : (
+                <span className="bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200">
+                  <CheckCircle2 size={10} /> Aadhar Verified
+                </span>
+              )}
             </div>
             <p className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
               <MapPin size={12} /> Delhi NCR | UID: **** **** 1234
@@ -105,69 +187,152 @@ export default function CitizenDashboard() {
         </div>
         
         <div className="flex gap-4">
-          <div className="text-center px-6 py-3 bg-slate-50 rounded-2xl border border-slate-100">
-            <p className="text-[10px] font-black uppercase text-slate-400 tracking-wider mb-1">Trust Score</p>
-            <p className="text-2xl font-black text-blue-600">{stats.trustScore}/100</p>
+          <div className={`text-center px-6 py-3 rounded-2xl border ${isSuspended ? 'bg-red-50 border-red-100' : 'bg-slate-50 border-slate-100'}`}>
+            <p className={`text-[10px] font-black uppercase tracking-wider mb-1 ${isSuspended ? 'text-red-400' : 'text-slate-400'}`}>Trust Points</p>
+            <p className={`text-2xl font-black ${isSuspended ? 'text-red-600' : 'text-blue-600'}`}>{stats.trustPoints}</p>
           </div>
-          <div className="text-center px-6 py-3 bg-amber-50 rounded-2xl border border-amber-100">
+          <div className="text-center px-6 py-3 bg-amber-50 rounded-2xl border border-amber-100 hidden sm:block">
             <p className="text-[10px] font-black uppercase text-amber-600/60 tracking-wider mb-1">Tier Level</p>
             <p className="text-lg font-black text-amber-600 flex items-center gap-1">
-              <Award size={18} /> {stats.rank}
+              <Award size={18} /> {isSuspended ? 'Revoked' : stats.rank}
             </p>
           </div>
         </div>
       </div>
+
+      {isSuspended && (
+        <div className="bg-red-900 text-white rounded-3xl p-6 shadow-xl flex items-start gap-4">
+          <AlertCircle size={32} className="text-red-400 shrink-0" />
+          <div>
+            <h3 className="text-lg font-black tracking-wider uppercase text-red-100 mb-1">Account Suspended: Too Many False Reports</h3>
+            <p className="text-red-200/80 text-sm leading-relaxed">
+              You have issued {stats.falseReports} invalid/false reports. Your account has been suspended from reporting new issues and voting on community issues to protect the integrity of the civic system.
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Left/Center Column - Report & History */}
         <div className="lg:col-span-2 space-y-6">
           
-          <Link href="/report" className="block w-full bg-blue-600 hover:bg-blue-700 text-white rounded-3xl p-8 shadow-md transition-all active:scale-95 group relative overflow-hidden text-left no-underline">
+          <Link href="/report" className={`block w-full ${isSuspended ? 'bg-slate-400 pointer-events-none' : 'bg-blue-600 hover:bg-blue-700'} text-white rounded-3xl p-8 shadow-md transition-all active:scale-95 group relative overflow-hidden text-left no-underline`}>
             <div className="absolute right-0 bottom-0 opacity-10 group-hover:scale-110 transition-transform -mr-6 -mb-6">
               <Camera size={140} />
             </div>
             <Camera size={32} className="mb-4" />
-            <h3 className="text-2xl font-black font-mukta mb-2">Report an Issue</h3>
-            <p className="text-sm text-blue-100 font-medium max-w-sm">Spotted a pothole, garbage, or water logging? Snap a photo to alert authorities directly from here.</p>
+            <h3 className="text-2xl font-black font-mukta mb-2">Report a New Issue</h3>
+            <p className="text-sm text-blue-100 font-medium max-w-sm">Spotted a pothole, garbage, or water logging? Snap a photo to alert authorities.</p>
           </Link>
 
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                <History size={16} className="text-blue-500" /> Recent Submissions
-              </h3>
+          <div className="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
+            <div className="flex border-b border-slate-200">
+              <button 
+                onClick={() => setActiveTab('my_reports')}
+                className={`flex-1 py-4 text-xs font-black uppercase tracking-wider transition-colors ${activeTab === 'my_reports' ? 'bg-blue-50 text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:bg-slate-50'}`}
+              >
+                <span className="flex items-center justify-center gap-2"><History size={14} /> My Reports</span>
+              </button>
+              <button 
+                onClick={() => setActiveTab('community')}
+                className={`flex-1 py-4 text-xs font-black uppercase tracking-wider transition-colors ${activeTab === 'community' ? 'bg-blue-50 text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:bg-slate-50'}`}
+              >
+                <span className="flex items-center justify-center gap-2"><Flame size={14} /> Community Reports</span>
+              </button>
             </div>
             
-            <div className="space-y-3">
-              {recentIssues.map((issue) => (
-                <div key={issue.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-blue-200 transition-colors cursor-pointer group">
-                  <div className="flex items-center gap-4">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${
-                      issue.status === 'completed' ? 'bg-emerald-50 border-emerald-100 text-emerald-600' :
-                      issue.status === 'in_progress' || issue.status === 'assigned' ? 'bg-amber-50 border-amber-100 text-amber-600' :
-                      'bg-blue-50 border-blue-100 text-blue-600'
-                    }`}>
-                      {issue.status === 'completed' ? <CheckCircle2 size={18} /> : <Clock size={18} />}
+            <div className="p-6">
+              {activeTab === 'my_reports' && (
+                <div className="space-y-3">
+                  {myIssues.map((issue) => (
+                    <div key={issue.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                      <div className="flex items-center gap-4">
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${
+                          issue.status === 'completed' ? 'bg-emerald-50 border-emerald-100 text-emerald-600' :
+                          issue.status === 'in_progress' || issue.status === 'assigned' ? 'bg-amber-50 border-amber-100 text-amber-600' :
+                          'bg-blue-50 border-blue-100 text-blue-600'
+                        }`}>
+                          {issue.status === 'completed' ? <CheckCircle2 size={18} /> : <Clock size={18} />}
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-slate-800 font-mukta text-sm mb-0.5">{issue.title}</h4>
+                          <p className="text-[10px] font-semibold text-slate-400">
+                            {issue.created_at ? new Date(issue.created_at).toLocaleDateString() : 'Today'} • <span className={
+                              issue.status === 'completed' ? 'text-emerald-500' :
+                              issue.status === 'in_progress' || issue.status === 'assigned' ? 'text-amber-500' :
+                              'text-blue-500'
+                            }>{issue.status.replace('_', ' ').toUpperCase()}</span>
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2">
+                        <div className="flex items-center gap-1 text-slate-500 text-xs font-black">
+                          <ThumbsUp size={12} /> {issue.upvotes || 0}/25
+                        </div>
+                        <div className="w-24 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                          <div className="h-full bg-blue-500" style={{ width: `${Math.min(100, ((issue.upvotes || 0) / 25) * 100)}%` }} />
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="font-bold text-slate-800 font-mukta text-sm mb-0.5 group-hover:text-blue-600 transition-colors">{issue.title}</h4>
-                      <p className="text-[10px] font-semibold text-slate-400">
-                        {issue.created_at ? new Date(issue.created_at).toLocaleDateString() : 'Today'} • <span className={
-                          issue.status === 'completed' ? 'text-emerald-500' :
-                          issue.status === 'in_progress' || issue.status === 'assigned' ? 'text-amber-500' :
-                          'text-blue-500'
-                        }>{issue.status.replace('_', ' ').toUpperCase()}</span>
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs font-black text-slate-800">{issue.status === 'completed' ? `+${(issue.severity_rating || 5) * 15} PTS` : 'Pending'}</p>
-                  </div>
+                  ))}
+                  {myIssues.length === 0 && (
+                    <div className="p-8 text-center text-slate-500 text-sm">No reports yet. Start reporting to earn points!</div>
+                  )}
                 </div>
-              ))}
-              {recentIssues.length === 0 && (
-                <div className="p-4 text-center text-slate-500 text-sm">No reports yet. Start reporting to earn points!</div>
+              )}
+
+              {activeTab === 'community' && (
+                <div className="space-y-4">
+                  {communityIssues.map((issue) => {
+                    const hasUpvoted = issue.upvoted_by?.includes(user?.id);
+                    const isClosed = issue.status === 'completed' || issue.status === 'closed';
+                    return (
+                      <div key={issue.id} className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group">
+                        <div className="flex gap-4">
+                          {issue.photo_urls?.[0] && (
+                            <img src={issue.photo_urls[0]} alt="Issue" className="w-20 h-20 rounded-xl object-cover border border-slate-100 shrink-0" />
+                          )}
+                          <div className="flex-1">
+                            <h4 className="font-bold text-slate-800 font-mukta text-sm leading-tight mb-1">{issue.title}</h4>
+                            <p className="text-[10px] text-slate-400 mb-2 truncate max-w-xs"><MapPin size={10} className="inline mr-1" />{issue.location_address}</p>
+                            
+                            <div className="flex items-center gap-3">
+                              <button 
+                                onClick={() => handleUpvote(issue)}
+                                disabled={hasUpvoted || isSuspended || isClosed || isProcessing}
+                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
+                                  hasUpvoted ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' :
+                                  isSuspended || isClosed ? 'bg-slate-50 text-slate-400 cursor-not-allowed' :
+                                  'bg-blue-50 text-blue-600 border border-blue-100 hover:bg-blue-100'
+                                }`}
+                              >
+                                <ThumbsUp size={14} /> {hasUpvoted ? 'Upvoted' : 'Verify'} ({issue.upvotes || 0})
+                              </button>
+                              
+                              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{issue.status}</span>
+                            </div>
+                            
+                            {/* DEMO / JUDGE TOOLS */}
+                            {!isClosed && (
+                              <div className="mt-3 pt-3 border-t border-slate-100 flex gap-2">
+                                <button onClick={() => handleDevAdd25Upvotes(issue)} disabled={isProcessing} className="text-[9px] px-2 py-1 bg-purple-50 text-purple-600 rounded border border-purple-100 hover:bg-purple-100 font-bold uppercase tracking-wider">
+                                  [DEMO] Inject 25 Upvotes
+                                </button>
+                                <button onClick={() => handleDevMarkInvalid(issue)} disabled={isProcessing} className="text-[9px] px-2 py-1 bg-red-50 text-red-600 rounded border border-red-100 hover:bg-red-100 font-bold uppercase tracking-wider">
+                                  [DEMO] Mark Invalid
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {communityIssues.length === 0 && (
+                    <div className="p-8 text-center text-slate-500 text-sm">No local community issues right now.</div>
+                  )}
+                </div>
               )}
             </div>
           </div>
@@ -181,9 +346,9 @@ export default function CitizenDashboard() {
                 <AlertCircle size={20} />
               </div>
               <div>
-                <h4 className="text-sm font-black text-slate-800 mb-1">How Escallation Works</h4>
+                <h4 className="text-sm font-black text-slate-800 mb-1">How Escalation Works</h4>
                 <p className="text-xs text-slate-600 leading-relaxed max-w-md">
-                  Because you are a new user, your reports require community verification. Once a report reaches 25 upvotes from other citizens, it is automatically escalated to MCD contractors. Build your Trust Score to bypass this!
+                  Because you are a new user, your reports require community verification. Once a report reaches <strong className="text-blue-600">25 upvotes</strong> from other citizens, it is automatically escalated and dispatched to MCD contractors. Build your Trust Score to bypass this limit!
                 </p>
               </div>
             </div>
@@ -206,8 +371,12 @@ export default function CitizenDashboard() {
                 <span className="font-black text-emerald-600">{stats.resolved}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <span className="text-xs font-bold text-slate-500">Community Points</span>
-                <span className="font-black text-blue-600">{stats.trustScore} XP</span>
+                <span className="text-xs font-bold text-slate-500">False Reports</span>
+                <span className={`font-black ${isSuspended ? 'text-red-600' : 'text-slate-800'}`}>{stats.falseReports}/5</span>
+              </div>
+              <div className="flex justify-between items-center p-3 bg-blue-50 rounded-xl border border-blue-100">
+                <span className="text-xs font-bold text-blue-600">Trust Points</span>
+                <span className="font-black text-blue-600">{stats.trustPoints} XP</span>
               </div>
             </div>
           </div>
@@ -222,7 +391,6 @@ export default function CitizenDashboard() {
             <div className="space-y-3">
               {topCitizens.map((usr, i) => {
                 const rank = i + 1;
-                const badge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉';
                 const isYou = usr.id === user?.id;
                 
                 return (
@@ -237,7 +405,7 @@ export default function CitizenDashboard() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-xs font-black text-slate-800">{usr.trust_score || 0} <span className="text-[8px] text-slate-400">Score</span></div>
+                      <div className="text-xs font-black text-slate-800">{usr.trust_points || 0} <span className="text-[8px] text-slate-400">PTS</span></div>
                     </div>
                   </div>
                 );
@@ -259,7 +427,7 @@ export default function CitizenDashboard() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-xs font-black text-slate-800">{stats.trustScore} <span className="text-[8px] text-slate-400">Score</span></div>
+                    <div className="text-xs font-black text-slate-800">{stats.trustPoints} <span className="text-[8px] text-slate-400">PTS</span></div>
                   </div>
                 </div>
               )}

@@ -25,6 +25,8 @@ const DEMO_USERS: Record<string, Profile> = {
     role: 'citizen',
     preferred_lang: 'en',
     is_active: true,
+    trust_points: 50,
+    false_reports_count: 0,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   },
