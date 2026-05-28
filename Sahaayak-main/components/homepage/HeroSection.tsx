@@ -8,9 +8,17 @@ import dynamic from 'next/dynamic';
 import { Suspense, useState, useEffect } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PlatformStats } from '@/types';
-
-
-
+// Dynamic import with SSR disabled for Three.js
+const GlobeScene = dynamic(() => import('../three/GlobeScene'), {
+  ssr: false,
+  loading: () => (
+    <div className="absolute inset-0 flex items-center justify-center bg-[#0A0A0F]">
+      <div className="w-64 h-64 rounded-full border border-white/10 animate-pulse flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full border-t-2 border-[var(--saffron)] animate-spin" />
+      </div>
+    </div>
+  ),
+});
 // 🛡️ SUB-COMPONENT FOR CLIENT-SIDE STATS
 function HeroStatsDisplay() {
   const { data: stats } = useQuery({
@@ -80,12 +88,13 @@ export function HeroSection() {
 
   return (
     <section className="relative h-screen overflow-hidden flex flex-col lg:flex-row bg-[#0A0A0F]">
-      {/* Visual Background / Right Half */}
-      <div className="absolute inset-0 lg:left-1/2 lg:w-1/2 bg-[#0a0a0f] border-l border-white/5">
+      {/* 3D Globe Background / Right Half */}
+      <div className="absolute inset-0 lg:left-1/2 lg:w-1/2">
+        <Suspense fallback={<div className="bg-[#0A0A0F] w-full h-full" />}>
+          <GlobeScene />
+        </Suspense>
         <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0F] to-transparent lg:hidden" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0F] via-[#0A0A0F]/80 to-transparent hidden lg:block" />
-        {/* Placeholder subtle background since map is removed */}
-        <div className="w-full h-full opacity-20 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[var(--saffron)] via-[#0a0a0f] to-[#0a0a0f]"></div>
       </div>
 
       {/* Left Content */}
