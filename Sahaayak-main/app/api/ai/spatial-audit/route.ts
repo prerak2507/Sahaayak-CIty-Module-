@@ -49,7 +49,7 @@ export async function POST(req: Request) {
         Analyze the satellite coordinate grid for immediate waterlogging hazard pathways, tree canopy index, thermal heat indices, and infrastructure buffers. Respond strictly in valid JSON matching system instructions.`;
 
       try {
-        const model = getModel("gemini-2.5-flash");
+        const model = getModel("gemini-1.5-flash");
         const result = await model.generateContent(prompt);
         text = result.response.text();
       } catch (err) {
@@ -81,7 +81,7 @@ export async function POST(req: Request) {
       const prompt = "Conduct an extensive, multi-spectral environmental and risk audit of the provided Google Earth Engine satellite visualization. Analyze vegetative buffer density, thermal hotspots, structural boundaries, and water bodies. Respond STRICTLY in valid JSON matching the system instruction specifications.";
 
       try {
-        const model = getModel("gemini-2.5-flash");
+        const model = getModel("gemini-1.5-flash");
         const result = await model.generateContent([
           { inlineData: { data: base64Data, mimeType } },
           prompt

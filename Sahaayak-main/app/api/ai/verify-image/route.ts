@@ -17,7 +17,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ valid: true, description: "Image accepted (AI verification unavailable)", confidence: 0.5 });
     }
 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
     // Extract base64 data and mime type - more flexible regex
     const match = imageBase64.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);

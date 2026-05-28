@@ -15,7 +15,6 @@ export function Navbar() {
   const router = useRouter();
 
   const navLinks = [
-    { href: '/map', label: 'Map', icon: MapPin },
     { href: '/ngos', label: 'NGOs', icon: Building2 },
     { href: '/report', label: 'Report a Need', icon: AlertCircle },
     { href: '/about', label: 'About', icon: Info }
