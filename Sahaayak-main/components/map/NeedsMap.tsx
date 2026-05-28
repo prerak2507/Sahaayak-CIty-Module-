@@ -52,6 +52,13 @@ export default function NeedsMap() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedNeed, setSelectedNeed] = useState<Need | null>(null);
   const [isResolving, setIsResolving] = useState(false);
+  
+  // KYC Modal State
+  const [showKycModal, setShowKycModal] = useState(false);
+  const [kycStep, setKycStep] = useState(1);
+  const [mockPhone, setMockPhone] = useState('');
+  const [mockOtp, setMockOtp] = useState('');
+  const [isKycLoading, setIsKycLoading] = useState(false);
 
   useEffect(() => {
     const cityParam = searchParams.get('city');
@@ -342,7 +349,10 @@ export default function NeedsMap() {
                   <button 
                     onClick={() => {
                       if (!isAuthenticated || user?.role !== 'citizen') {
-                        window.location.href = '/login';
+                        setMockPhone('+91 ');
+                        setMockOtp('');
+                        setKycStep(1);
+                        setShowKycModal(true);
                         return;
                       }
                       if ((user?.false_reports_count ?? 0) >= 5) {
@@ -359,7 +369,10 @@ export default function NeedsMap() {
                   <button 
                     onClick={() => {
                       if (!isAuthenticated || user?.role !== 'citizen') {
-                        window.location.href = '/login';
+                        setMockPhone('+91 ');
+                        setMockOtp('');
+                        setKycStep(1);
+                        setShowKycModal(true);
                         return;
                       }
                       if ((user?.false_reports_count ?? 0) >= 5) {
@@ -522,6 +535,81 @@ export default function NeedsMap() {
                  </button>
               </div>
            </div>
+        </div>
+      )}
+
+      {/* KYC MOCK MODAL */}
+      {showKycModal && (
+        <div className="fixed inset-0 z-[3000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl relative animate-in zoom-in-95 duration-200">
+            <h3 className="text-xl font-bold font-mukta mb-1 text-slate-800">Citizen Verification</h3>
+            <p className="text-xs text-gray-500 mb-6 leading-relaxed">As per new MCD guidelines, KYC is required to prevent false reports.</p>
+            
+            {kycStep === 1 && (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Enter Mobile Number</label>
+                  <input type="tel" value={mockPhone} onChange={e => setMockPhone(e.target.value)} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 font-medium text-slate-800" placeholder="+91 XXXXX XXXXX" />
+                </div>
+                <button onClick={() => {
+                  const digits = mockPhone.replace(/\D/g, '');
+                  if(digits.length < 10) { toast.error('Enter a valid 10 digit phone number'); return; }
+                  setIsKycLoading(true);
+                  setTimeout(() => { 
+                    setIsKycLoading(false); 
+                    setKycStep(2); 
+                    toast.success('OTP sent via SMS!'); 
+                  }, 800);
+                }} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-600/20 transition-all">{isKycLoading ? 'Sending...' : 'Send OTP'}</button>
+              </div>
+            )}
+            
+            {kycStep === 2 && (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Enter 6-digit OTP</label>
+                  <input type="text" value={mockOtp} onChange={e => setMockOtp(e.target.value)} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-center tracking-[0.5em] text-lg font-black text-slate-800" placeholder="------" maxLength={6} />
+                </div>
+                <button onClick={() => {
+                  if(mockOtp.length < 4) { toast.error('Enter the OTP'); return; }
+                  setIsKycLoading(true);
+                  setTimeout(() => {
+                    setIsKycLoading(false);
+                    const cleanPhone = mockPhone.replace(/\D/g, '');
+                    if (cleanPhone.includes('7575063381')) {
+                      toast.success('KYC verified account login successfully! Trust Score: 50');
+                      setShowKycModal(false);
+                      loginAsDemo('citizen');
+                    } else {
+                      setKycStep(4);
+                    }
+                  }, 800);
+                }} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-600/20 transition-all">{isKycLoading ? 'Verifying...' : 'Verify OTP'}</button>
+              </div>
+            )}
+            
+            {kycStep === 4 && (
+              <div className="space-y-4 text-center">
+                <div className="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-2 shadow-inner">
+                  <Shield size={32} />
+                </div>
+                <h4 className="font-bold text-red-600 text-lg">KYC Not Verified</h4>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  This phone number is not linked with an Aadhar KYC profile. To prevent false reports, you must verify your identity first.
+                </p>
+                <a 
+                  href="https://myaadhaar.uidai.gov.in/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="block w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl hover:bg-slate-800 transition-colors mt-2"
+                >
+                  Verify at UIDAI Official Website
+                </a>
+              </div>
+            )}
+            
+            <button onClick={() => setShowKycModal(false)} className="w-full mt-4 py-2 text-xs text-gray-400 hover:text-gray-600 font-bold uppercase tracking-wider transition-colors">Cancel</button>
+          </div>
         </div>
       )}
     </div>
