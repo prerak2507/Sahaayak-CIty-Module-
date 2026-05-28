@@ -17,7 +17,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ valid: true, description: "Image accepted (AI verification unavailable)", confidence: 0.5 });
     }
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
     // Extract base64 data and mime type - more flexible regex
     const match = imageBase64.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
@@ -99,7 +99,7 @@ export async function POST(req: Request) {
     });
   } catch (error: any) {
     console.error("Image verification error:", error);
-    // On ANY error, auto-approve so submissions aren't blocked
-    return NextResponse.json({ valid: true, description: "Image accepted (verification unavailable)", confidence: 0, reason: "", category: "roads_potholes" });
+    // On ANY error, auto-approve so submissions aren't blocked, but show the error
+    return NextResponse.json({ valid: true, description: `Image accepted (Error: ${error.message || String(error)})`, confidence: 0, reason: "", category: "roads_potholes" });
   }
 }

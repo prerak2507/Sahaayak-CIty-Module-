@@ -72,7 +72,7 @@ Respond strictly in the JSON format from system instructions.`;
     }
 
     try {
-      const model = getModel("gemini-1.5-flash");
+      const model = getModel("gemini-2.5-flash");
       const result = await model.generateContent(prompt);
       text = result.response.text();
     } catch (err) {
@@ -167,7 +167,7 @@ Include 3 key executive directives. Respond strictly in JSON.`;
   }
 
   try {
-    const model = getModel("gemini-1.5-flash");
+    const model = getModel("gemini-2.5-flash");
     const result = await model.generateContent(prompt);
     const text = result.response.text();
     const cleaned = text.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
