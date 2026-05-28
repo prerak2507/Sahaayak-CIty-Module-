@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   ShieldCheck, MapPin, Award, AlertCircle, Camera, 
-  CheckCircle2, Clock, History, Activity, ThumbsUp, ThumbsDown, ArrowUpRight, Flame, Skull
+  CheckCircle2, Clock, History, Activity, ThumbsUp, ThumbsDown, ArrowUpRight, Flame, Skull, TrendingUp
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import Link from 'next/link';
