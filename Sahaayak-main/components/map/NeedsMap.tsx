@@ -271,7 +271,7 @@ export default function NeedsMap() {
                     </div>
                   ) : (
                     <div className="text-[9px] font-black text-amber-600 uppercase tracking-wider mb-3 px-2 py-1 bg-amber-50 border border-amber-100 rounded-lg flex items-center gap-1.5 w-fit">
-                       <ArrowBigUp size={11} className="text-amber-500 shrink-0" /> Pending Verification ({need.upvotes || 0}/25)
+                       <ArrowBigUp size={11} className="text-amber-500 shrink-0" /> In Progress ({need.upvotes || 0}/25)
                     </div>
                   )}
                   
@@ -342,20 +342,28 @@ export default function NeedsMap() {
                   <button 
                     onClick={() => {
                       if (!isAuthenticated || user?.role !== 'citizen') {
-                        toast.error('You must be logged into a public account to upvote.');
+                        window.location.href = '/login';
+                        return;
+                      }
+                      if ((user?.false_reports_count ?? 0) >= 5) {
+                        toast.error('KYC Verification Failed: Account suspended due to false reports.');
                         return;
                       }
                       upvoteReport(selectedNeed.id);
                       toast.success('Upvote cast! You earned +5 Trust XP.');
                     }}
-                    className={`flex-1 py-3 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${!isAuthenticated || user?.role !== 'citizen' ? 'bg-gray-400 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-600'}`}
+                    className={`flex-1 py-3 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-colors bg-amber-500 hover:bg-amber-600`}
                   >
                     <ArrowBigUp size={16} /> Upvote Issue
                   </button>
                   <button 
                     onClick={() => {
                       if (!isAuthenticated || user?.role !== 'citizen') {
-                        toast.error('You must be logged into a public account to downvote.');
+                        window.location.href = '/login';
+                        return;
+                      }
+                      if ((user?.false_reports_count ?? 0) >= 5) {
+                        toast.error('KYC Verification Failed: Account suspended due to false reports.');
                         return;
                       }
                       downvoteReport(selectedNeed.id);
