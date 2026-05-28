@@ -687,7 +687,8 @@ Return ONLY the final translated/transcribed English text. Do not include any ot
             assigned_worker_title: matchedWorker.title,
             assigned_worker_avatar: matchedWorker.avatar || "https://i.pravatar.cc/150",
             city: "New Delhi",
-            phone_number: phone
+            phone_number: phone,
+            user_id: "demo-citizen"
           });
 
           await client.sendMessage(message.from, `✅ Report Confirmed & Dispatched!\n\nAI Analysis complete. Urgency score: **${session.urgency_score || 7.0}**.\n\nTask has been assigned to:\n👷 **${matchedWorker.name}** (${matchedWorker.title})\n\nThey have been sent the coordinates via SMS. Thank you for your help, Sahaayak AI session closed!`);
