@@ -606,9 +606,9 @@ export default function Page() {
                   </div>
                   <div className="space-y-4 relative z-10">
                     <div className="flex justify-between items-start">
-                      <div className="w-[140px]">
-                        <h3 className="font-extrabold text-slate-800 text-base truncate" title={ward.name}>{ward.name}</h3>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Ward ID: {ward.id}</p>
+                      <div className="flex-1 min-w-0 pr-4">
+                        <h3 className="font-extrabold text-slate-800 text-base leading-tight" title={ward.name}>{ward.name}</h3>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Ward ID: {ward.id}</p>
                       </div>
                       <div className="text-right">
                         <span className="text-2xl font-black text-slate-800">{ward.open}</span>
@@ -647,7 +647,7 @@ export default function Page() {
 
                     <div className="pt-2 border-t border-slate-100">
                       <p className="text-[9px] font-bold text-blue-500 uppercase tracking-widest mb-1">AI Detected Critical Thread</p>
-                      <p className="text-xs text-slate-700 font-semibold truncate" title={topIncident}>{topIncident}</p>
+                      <p className="text-xs text-slate-700 font-semibold line-clamp-2" title={topIncident}>{topIncident}</p>
                     </div>
                   </div>
                   
