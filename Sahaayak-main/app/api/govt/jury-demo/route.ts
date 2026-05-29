@@ -183,10 +183,16 @@ export async function POST(request: Request) {
       const q = query(collection(db, 'needs'), where('status', 'in', ['reported', 'verified']));
       const snapshot = await getDocs(q);
       
+      const batch = writeBatch(db);
       let assignedCount = 0;
       for (const docSnap of snapshot.docs) {
-        await updateDoc(doc(db, 'needs', docSnap.id), { status: 'assigned' });
+        batch.update(docSnap.ref, { status: 'assigned' });
         assignedCount++;
+        if (assignedCount >= 495) break; // Firestore limit protection
+      }
+      
+      if (assignedCount > 0) {
+        await batch.commit();
       }
       
       await addDoc(collection(db, 'telemetry_logs'), { message: `[DISPATCH WAVE] Swept and autonomously assigned ${assignedCount} field engineers.`, type: "success", timestamp: new Date().toISOString() });
@@ -200,10 +206,16 @@ export async function POST(request: Request) {
       const q = query(collection(db, 'needs'), where('is_simulated', '==', true), where('status', '==', 'assigned'));
       const snapshot = await getDocs(q);
       
+      const batch = writeBatch(db);
       let revertedCount = 0;
       for (const docSnap of snapshot.docs) {
-        await updateDoc(doc(db, 'needs', docSnap.id), { status: 'reported' });
+        batch.update(docSnap.ref, { status: 'reported' });
         revertedCount++;
+        if (revertedCount >= 495) break; // Firestore limit protection
+      }
+      
+      if (revertedCount > 0) {
+        await batch.commit();
       }
       
       await addDoc(collection(db, 'telemetry_logs'), { message: `[REVERT] Successfully recalled ${revertedCount} engineers and reset task statuses.`, type: "success", timestamp: new Date().toISOString() });
