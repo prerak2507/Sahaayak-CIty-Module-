@@ -29,6 +29,7 @@ const ROLE_NAV: Record<string, NavItem[]> = {
   citizen: [
     { href: '/citizen/dashboard', label: 'My Dashboard', icon: LayoutDashboard },
     { href: '/citizen/reports', label: 'My Reports', icon: FileText },
+    { href: '/citizen/community-reports', label: 'Community Reports', icon: Users },
     { href: '/citizen/notifications', label: 'Alerts', icon: Bell },
     { href: '/citizen/profile', label: 'Profile (KYC)', icon: User },
   ],

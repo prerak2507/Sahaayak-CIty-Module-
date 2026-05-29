@@ -17,9 +17,7 @@ export default function CitizenDashboard() {
   const [activeTab, setActiveTab] = useState<'my_reports' | 'community'>('my_reports');
   const [stats, setStats] = useState({ issuesReported: 0, resolved: 0, trustPoints: user?.trust_points || 50, falseReports: user?.false_reports_count || 0, rank: 'Bronze Contributor (New)' });
   const [myIssues, setMyIssues] = useState<any[]>([]);
-  const [communityIssues, setCommunityIssues] = useState<any[]>([]);
   const [topCitizens, setTopCitizens] = useState<any[]>([]);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -51,114 +49,15 @@ export default function CitizenDashboard() {
       setStats(prev => ({ ...prev, issuesReported: issues.length, resolved }));
     });
 
-    // 3. Fetch Community Reports (Issues NOT reported by user, restricted to nearby/New Delhi)
-    const qComm = query(
-      collection(db, 'needs'), 
-      where('city', '==', 'New Delhi'),
-      orderBy('created_at', 'desc'), 
-      limit(3)
-    );
-    const unsubComm = onSnapshot(qComm, (snapshot) => {
-      const issues = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as any));
-      setCommunityIssues(issues.filter(i => i.reported_by !== user.id));
-    });
-
-    // 4. Fetch Top Citizens Leaderboard
+    // 3. Fetch Top Citizens Leaderboard
     const qLeaders = query(collection(db, 'users'), orderBy('trust_points', 'desc'), limit(3));
     const unsubLeaders = onSnapshot(qLeaders, (snapshot) => {
       const leaders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       setTopCitizens(leaders);
     });
 
-    return () => { unsubUser(); unsubMy(); unsubComm(); unsubLeaders(); };
+    return () => { unsubUser(); unsubMy(); unsubLeaders(); };
   }, [user?.id]);
-
-  const handleUpvote = async (issue: any) => {
-    if (!user?.id) return;
-    if (issue.upvoted_by?.includes(user.id) || issue.downvoted_by?.includes(user.id)) {
-      toast.error("You have already voted on this report.");
-      return;
-    }
-    if (stats.falseReports >= 5) {
-      toast.error("Your account is suspended from voting due to false reports.");
-      return;
-    }
-
-    setIsProcessing(true);
-    try {
-      const issueRef = doc(db, 'needs', issue.id);
-      const newUpvotes = (issue.upvotes || 0) + 1;
-      
-      await updateDoc(issueRef, {
-        upvotes: increment(1),
-        upvoted_by: arrayUnion(user.id)
-      });
-
-      toast.success("Upvote recorded!");
-
-      // AUTO DISPATCH LOGIC (25 Upvotes)
-      if (newUpvotes === 25 && issue.status === 'reported') {
-        toast('Community Consensus Reached! AI routing task to City...', { icon: '🤖', duration: 4000 });
-        try {
-          await fetch('/api/ai/autonomous-dispatch', {
-            method: 'POST',
-            body: JSON.stringify({ needId: issue.id }),
-            headers: { 'Content-Type': 'application/json' }
-          });
-          toast.success(`Task ${issue.id} autonomously dispatched to Field Worker!`);
-        } catch (e) {
-          console.error("Auto dispatch failed", e);
-        }
-      }
-
-      // Reward voter
-      await updateDoc(doc(db, 'users', user.id), { trust_points: increment(5) });
-
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to upvote.");
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
-  const handleDevAdd25Upvotes = async (issue: any) => {
-    setIsProcessing(true);
-    try {
-      const issueRef = doc(db, 'needs', issue.id);
-      await updateDoc(issueRef, { upvotes: 25 });
-      toast.success("Simulated 25 upvotes!");
-      toast('Community Consensus Reached! AI routing task to City...', { icon: '🤖', duration: 4000 });
-      await fetch('/api/ai/autonomous-dispatch', {
-        method: 'POST',
-        body: JSON.stringify({ needId: issue.id }),
-        headers: { 'Content-Type': 'application/json' }
-      });
-      toast.success(`Task ${issue.id} autonomously dispatched!`);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
-  const handleDevMarkInvalid = async (issue: any) => {
-    setIsProcessing(true);
-    try {
-      if (issue.reported_by) {
-        await updateDoc(doc(db, 'users', issue.reported_by), {
-          trust_points: increment(-20),
-          false_reports_count: increment(1)
-        });
-        toast.error(`Reporter penalized for invalid issue!`);
-      }
-      await updateDoc(doc(db, 'needs', issue.id), { status: 'closed', resolution_note: 'Marked invalid by community' });
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsProcessing(false);
-    }
-  };
 
   const isSuspended = stats.falseReports >= 5;
 
@@ -375,71 +274,6 @@ export default function CitizenDashboard() {
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-            <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
-              <Flame size={16} className="text-orange-500" /> Nearby Community Reports
-            </h3>
-            <div className="space-y-4">
-              {communityIssues.map((issue) => (
-                <div key={issue.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:shadow-sm transition-shadow relative overflow-hidden group">
-                  <div className="flex justify-between items-start mb-2">
-                    <div>
-                      <h4 className="font-bold text-slate-800 text-sm line-clamp-1">{issue.title}</h4>
-                      <p className="text-[10px] font-medium text-slate-500 flex items-center gap-1 mt-1">
-                        <MapPin size={10} /> {issue.landmark || issue.city || 'Nearby'}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-3 mt-3 pt-3 border-t border-slate-200/60">
-                    <button 
-                      onClick={() => handleUpvote(issue)}
-                      disabled={isSuspended || issue.upvoted_by?.includes(user?.id) || isProcessing}
-                      className={`flex items-center gap-1 px-2.5 py-1 rounded text-[10px] font-bold transition-all ${
-                        issue.upvoted_by?.includes(user?.id) 
-                          ? 'bg-blue-100 text-blue-700' 
-                          : isSuspended
-                            ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                            : 'bg-white border border-blue-200 text-blue-600 hover:bg-blue-50'
-                      }`}
-                    >
-                      <ThumbsUp size={12} /> 
-                      {issue.upvoted_by?.includes(user?.id) ? 'Upvoted' : 'Verify'} ({issue.upvotes || 0})
-                    </button>
-                    
-                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
-                      {issue.status}
-                    </span>
-                  </div>
-
-                  {/* Developer Simulation Controls */}
-                  {issue.status === 'reported' && (
-                    <div className="mt-3 pt-3 border-t border-slate-200/60 flex flex-wrap gap-1.5">
-                      <button 
-                        onClick={() => handleDevAdd25Upvotes(issue)}
-                        disabled={isProcessing}
-                        className="text-[8px] font-black tracking-wider uppercase px-1.5 py-0.5 bg-purple-50 text-purple-600 rounded border border-purple-200 hover:bg-purple-100 transition-colors"
-                      >
-                        [DEMO] Inject 25 Upvotes
-                      </button>
-                      <button 
-                        onClick={() => handleDevMarkInvalid(issue)}
-                        disabled={isProcessing}
-                        className="text-[8px] font-black tracking-wider uppercase px-1.5 py-0.5 bg-red-50 text-red-600 rounded border border-red-200 hover:bg-red-100 transition-colors"
-                      >
-                        [DEMO] Mark Invalid
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
-              {communityIssues.length === 0 && (
-                <div className="text-center py-6 text-slate-500">
-                  <Flame size={20} className="mx-auto mb-2 text-slate-300" />
-                  <p className="text-xs font-bold">No nearby issues found</p>
-                </div>
-              )}
-            </div>
           </div>
         </div>
 
