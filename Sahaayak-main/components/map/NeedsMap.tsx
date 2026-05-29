@@ -102,6 +102,9 @@ export default function NeedsMap() {
       const hasCoords = typeof n.location_lat === 'number' && typeof n.location_lng === 'number';
       if (!hasCoords) return false;
       
+      // Only show tasks that sync with the Commissioner dashboard
+      if (n.category !== 'government') return false;
+
       if (!searchQuery) return true;
       
       return n.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
