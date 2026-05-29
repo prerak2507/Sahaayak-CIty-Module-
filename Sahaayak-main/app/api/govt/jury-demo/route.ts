@@ -249,7 +249,7 @@ export async function POST(request: Request) {
         batch.set(docRef, {
           title: `[CRITICAL] ${disasterType} Infrastructure Failure (Simulated ${i+1})`,
           description: `Mass simulation ticket ${i+1}. Generated autonomously by Chaos Engine for stress testing routing logic.`,
-          category: "disaster_response",
+          category: "government",
           assignment_type: "government",
           assigned_department: "emergency_rapid_response",
           urgency_score: 10,
