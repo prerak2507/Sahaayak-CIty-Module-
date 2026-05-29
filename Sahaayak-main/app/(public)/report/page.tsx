@@ -208,15 +208,27 @@ export default function ReportPage() {
         }
       }
       const reportId = `REP-${Date.now()}`;
+      let dept = 'pwd';
+      if (category === 'garbage_sanitation') dept = 'health_sanitation';
+      else if (category === 'drainage_sewerage') dept = 'drainage';
+      else if (category === 'water_supply') dept = 'water_works';
+      else if (category === 'electricity_streetlights') dept = 'electricity';
+      else if (category === 'encroachment') dept = 'encroachment';
+      else if (category === 'fire_safety') dept = 'fire_safety';
+
       await setDoc(doc(db, "needs", reportId), {
         id: reportId,
         title: description.substring(0, 50) + "...",
         description,
         description_lang: 'auto',
-        category,
+        category: 'government',
+        issue_type: category,
+        assigned_department: dept,
         status: 'reported',
         location_lat: location.lat,
         location_lng: location.lng,
+        latitude: location.lat,
+        longitude: location.lng,
         location_address: location.address,
         upvotes: 0,
         urgency_score: 5,
