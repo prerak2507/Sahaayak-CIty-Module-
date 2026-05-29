@@ -486,7 +486,8 @@ export default function GovtInteractiveMap({
               };
             }
 
-            if (!pos) return null;
+            // Only render workers if they are actively assigned to an incident (hides randomly spawned unassigned workers)
+            if (!assignedTask) return null;
 
             return (
               <Marker
