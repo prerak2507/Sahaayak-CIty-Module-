@@ -273,10 +273,7 @@ export default function CitizenDashboard() {
               )}
             </div>
           </div>
-
-          </div>
         </div>
-
       </div>
     </div>
   );
