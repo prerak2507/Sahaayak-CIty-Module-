@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useAuthStore } from '@/stores/authStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -258,14 +258,14 @@ export default function NeedsMap() {
           )}
 
           {filteredNeeds.map(need => (
-            <Marker 
-              key={need.id} 
-              position={[need.location_lat, need.location_lng]}
-              icon={createCustomPin(need.urgency_score, need.category, need.assignment_type)}
-              eventHandlers={{
-                click: () => setSelectedNeed(need),
-              }}
-            >
+            <React.Fragment key={need.id}>
+              <Marker 
+                position={[need.location_lat, need.location_lng]}
+                icon={createCustomPin(need.urgency_score, need.category, need.assignment_type)}
+                eventHandlers={{
+                  click: () => setSelectedNeed(need),
+                }}
+              >
               <Popup>
                 <div className="min-w-[220px] p-1.5 flex flex-col">
                   <p className="font-bold text-[var(--ink)] mb-1 leading-snug">{need.title}</p>
@@ -297,7 +297,31 @@ export default function NeedsMap() {
                   </button>
                 </div>
               </Popup>
-            </Marker>
+              </Marker>
+
+              {/* Simulated Live Worker GPS Pin */}
+              {need.assigned_worker_name && (
+                <Marker 
+                  position={[need.location_lat - 0.0015, need.location_lng + 0.0015]} // Slight offset to simulate driving nearby
+                  icon={new L.DivIcon({
+                    html: `
+                      <div class="flex flex-col items-center justify-center -translate-y-4">
+                        <div class="relative w-8 h-8 rounded-full border-2 border-indigo-500 shadow-xl overflow-hidden bg-white z-[1000]">
+                          <img src="${need.assigned_worker_avatar || 'https://i.pravatar.cc/150'}" class="w-full h-full object-cover" />
+                          <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></div>
+                        </div>
+                        <div class="mt-1 bg-white px-1.5 py-0.5 rounded shadow-lg text-[9px] font-black uppercase tracking-wider text-indigo-900 border border-indigo-100 whitespace-nowrap z-[1000]">
+                          ${need.assigned_worker_name}
+                        </div>
+                      </div>
+                    `,
+                    className: 'worker-live-pin',
+                    iconSize: [32, 32],
+                    iconAnchor: [16, 16],
+                  })}
+                />
+              )}
+            </React.Fragment>
           ))}
         </MapContainer>
 
