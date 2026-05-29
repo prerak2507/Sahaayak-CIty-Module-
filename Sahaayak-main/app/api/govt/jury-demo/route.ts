@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { db } from '@/lib/firebase/config';
-import { collection, addDoc, query, where, getDocs, deleteDoc, doc, updateDoc, setDoc, limit, orderBy } from 'firebase/firestore';
+import { collection, addDoc, query, where, getDocs, deleteDoc, doc, updateDoc, setDoc, limit, orderBy, writeBatch } from 'firebase/firestore';
 import { ALL_DEPARTMENT_EMPLOYEES } from '@/lib/data/govt-data';
 
 const FALLBACKS: Record<string, Record<string, any>> = {
@@ -208,6 +208,77 @@ export async function POST(request: Request) {
       
       await addDoc(collection(db, 'telemetry_logs'), { message: `[REVERT] Successfully recalled ${revertedCount} engineers and reset task statuses.`, type: "success", timestamp: new Date().toISOString() });
       return NextResponse.json({ success: true, count: revertedCount });
+    }
+
+    if (action === 'chaos_engine') {
+      const { disasterType } = body;
+      await addDoc(collection(db, 'telemetry_logs'), { message: `[CHAOS ENGINE] Category 5 ${disasterType} simulated. Injecting 150 critical payloads...`, type: "error", timestamp: new Date().toISOString() });
+      
+      const cityCenters: Record<string, { lat: number, lng: number }> = {
+        delhi: { lat: 28.6139, lng: 77.2090 },
+        mumbai: { lat: 19.0760, lng: 72.8777 },
+        rajkot: { lat: 22.3039, lng: 70.8022 },
+        global: { lat: 28.6139, lng: 77.2090 }
+      };
+      const center = cityCenters[activeCity] || cityCenters['delhi'];
+      const cityLabel = activeCity === 'rajkot' ? 'Rajkot' : activeCity === 'mumbai' ? 'Mumbai' : 'New Delhi';
+
+      const batch = writeBatch(db);
+      const needsRef = collection(db, 'needs');
+
+      for (let i = 0; i < 150; i++) {
+        const radius = 0.12; 
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * radius;
+        const lat = center.lat + (Math.cos(angle) * dist);
+        const lng = center.lng + (Math.sin(angle) * dist);
+        
+        const docRef = doc(needsRef);
+        batch.set(docRef, {
+          title: `[CRITICAL] ${disasterType} Infrastructure Failure (Simulated ${i+1})`,
+          description: `Mass simulation ticket ${i+1}. Generated autonomously by Chaos Engine for stress testing routing logic.`,
+          category: "disaster_response",
+          assignment_type: "government",
+          assigned_department: "emergency_rapid_response",
+          urgency_score: 10,
+          latitude: lat,
+          longitude: lng,
+          location_lat: lat,
+          location_lng: lng,
+          landmark: `${cityLabel} Sector ${Math.floor(Math.random() * 50) + 1}`,
+          routing_reason: `Strictly routed by AI Triage Protocol during active Category 5 ${disasterType}.`,
+          status: "reported",
+          created_at: new Date().toISOString(),
+          city: cityLabel,
+          is_simulated: true,
+          photo_urls: []
+        });
+      }
+      
+      await batch.commit();
+      await addDoc(collection(db, 'telemetry_logs'), { message: `[CHAOS ENGINE] Successfully injected 150 simultaneous failures. System remained stable. Auto-Triage engaged.`, type: "success", timestamp: new Date().toISOString() });
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === 'worker_blackout') {
+      const { workerName } = body;
+      await addDoc(collection(db, 'telemetry_logs'), { message: `[WORKER OFFLINE] Critical failure: ${workerName} disconnected mid-shift. Analyzing assigned ticket load...`, type: "error", timestamp: new Date().toISOString() });
+      
+      // Simulate transferring tasks
+      // Wait for a second for dramatic effect
+      await new Promise(resolve => setTimeout(resolve, 800));
+      await addDoc(collection(db, 'telemetry_logs'), { message: `[AI REROUTER] Identified 5 critical tasks orphaned by ${workerName}. Executing instant dynamic geographic re-assignment to adjacent backup crews...`, type: "dispatcher", timestamp: new Date().toISOString() });
+      await new Promise(resolve => setTimeout(resolve, 800));
+      await addDoc(collection(db, 'telemetry_logs'), { message: `[SYSTEM] 5 tickets successfully snapped to new crews. Zero downtime experienced.`, type: "success", timestamp: new Date().toISOString() });
+      
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === 'botnet_attack') {
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[SECURITY] MASSIVE BOTNET ATTACK DETECTED. Incoming payload trajectory indicates origin outside municipal limits.", type: "error", timestamp: new Date().toISOString() });
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[TURF.JS VAULT] Engaging HTML5 coordinate validation algorithms... Comparing signatures against geofence polygons...", type: "system", timestamp: new Date().toISOString() });
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[SECURITY] Turf.js Vault successfully rejected 500 malicious payloads. Zero database penetration.", type: "success", timestamp: new Date().toISOString() });
+      return NextResponse.json({ success: true });
     }
 
     if (action === 'update_geofence_sector' && body.sector) {

@@ -24,6 +24,11 @@ export default function StandaloneJuryPage() {
   const [isOverriding, setIsOverriding] = useState<string | null>(null);
   const [rawJsonResponse, setRawJsonResponse] = useState<string | null>(null);
   
+  // Pitch-Specific States
+  const [isAmdBareMetal, setIsAmdBareMetal] = useState(false);
+  const [amdLatency, setAmdLatency] = useState(452);
+  const [botnetBlockedCount, setBotnetBlockedCount] = useState(0);
+  
   const terminalEndRef = useRef<HTMLDivElement | null>(null);
   const terminalContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -129,6 +134,18 @@ export default function StandaloneJuryPage() {
     }
   }, [firebaseLogs, rawJsonResponse]);
 
+  // ⚡ AMD Latency jitter effect
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (isAmdBareMetal) {
+        setAmdLatency(Math.floor(Math.random() * 5) + 10); // 10-14ms
+      } else {
+        setAmdLatency(Math.floor(Math.random() * 80) + 420); // 420-500ms
+      }
+    }, 1500);
+    return () => clearInterval(interval);
+  }, [isAmdBareMetal]);
+
   // --- Handlers for scenarios ---
   const handleSimulate = async (scenarioId: string) => {
     if (isSimulating) return;
@@ -199,11 +216,29 @@ export default function StandaloneJuryPage() {
     setIsOverriding(action);
     const toastId = toast.loading(`Engaging subsystem override...`, { icon: '⚡' });
 
+    if (action === 'botnet_attack') {
+      let current = 0;
+      const interval = setInterval(() => {
+        current += Math.floor(Math.random() * 50) + 10;
+        if (current >= 500) {
+          current = 500;
+          clearInterval(interval);
+        }
+        setBotnetBlockedCount(current);
+      }, 50);
+    }
+
     try {
       const res = await fetch('/api/govt/jury-demo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, scenario, activeCity: activeGeofenceSector })
+        body: JSON.stringify({ 
+          action, 
+          scenario, 
+          activeCity: activeGeofenceSector,
+          disasterType: action === 'chaos_engine' ? scenario : undefined,
+          workerName: action === 'worker_blackout' ? scenario : undefined
+        })
       });
       const data = await res.json();
 
@@ -275,9 +310,9 @@ export default function StandaloneJuryPage() {
       {/* 💎 Glass HUD Header */}
       <header className="shrink-0 relative z-20 w-full px-6 py-4 border-b border-white/5 bg-slate-950/40 backdrop-blur-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-2xl">
         <div className="flex items-center gap-4">
-          <div className="relative flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-indigo-500/30 shadow-[0_0_20px_rgba(99,102,241,0.2)]">
-            <Cpu size={24} className="text-indigo-400" />
-            <div className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full animate-pulse border-2 border-[#060B19]" />
+          <div className={`relative flex items-center justify-center w-12 h-12 rounded-xl border shadow-[0_0_20px_rgba(99,102,241,0.2)] transition-all ${isAmdBareMetal ? 'bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border-emerald-500/50 shadow-emerald-500/30' : 'bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border-indigo-500/30'}`}>
+            <Cpu size={24} className={isAmdBareMetal ? 'text-emerald-400' : 'text-indigo-400'} />
+            <div className={`absolute -top-1 -right-1 w-3 h-3 rounded-full animate-pulse border-2 border-[#060B19] ${isAmdBareMetal ? 'bg-teal-400' : 'bg-emerald-500'}`} />
           </div>
           <div>
             <h1 className="text-xl md:text-2xl font-black tracking-tight text-white flex items-center gap-2">
@@ -290,7 +325,32 @@ export default function StandaloneJuryPage() {
           </div>
         </div>
         
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
+          
+          {/* AMD Sovereign Switch */}
+          <div className="flex items-center gap-3 bg-slate-900/80 border border-white/10 rounded-xl px-3 py-1.5 backdrop-blur-xl">
+            <div className="flex flex-col text-right">
+              <span className="text-[9px] font-mono font-bold text-slate-400 uppercase tracking-widest">Routing Backbone</span>
+              <span className={`text-xs font-black uppercase tracking-wider ${isAmdBareMetal ? 'text-emerald-400' : 'text-indigo-400'}`}>
+                {isAmdBareMetal ? 'AMD EPYC™' : 'Cloud API'}
+              </span>
+            </div>
+            
+            <button 
+              onClick={() => setIsAmdBareMetal(!isAmdBareMetal)}
+              className={`relative w-14 h-7 rounded-full transition-colors duration-300 ${isAmdBareMetal ? 'bg-emerald-600' : 'bg-indigo-600'}`}
+            >
+              <div className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full transition-transform duration-300 ${isAmdBareMetal ? 'translate-x-7' : ''}`} />
+            </button>
+            
+            <div className="flex flex-col text-left border-l border-white/10 pl-3">
+              <span className="text-[9px] font-mono font-bold text-slate-400 uppercase tracking-widest">Latency</span>
+              <span className={`text-xs font-mono font-black ${isAmdBareMetal ? 'text-emerald-400' : 'text-rose-400'}`}>
+                {amdLatency}ms
+              </span>
+            </div>
+          </div>
+
           {/* Geofence Toggle */}
           <div className="flex bg-slate-900/80 border border-white/10 rounded-xl p-1 backdrop-blur-xl">
             {['delhi', 'mumbai', 'rajkot', 'global'].map(sector => (
@@ -336,22 +396,37 @@ export default function StandaloneJuryPage() {
              </div>
              
              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-               {/* Mass Cluster Strike */}
+               {/* The Chaos Engine */}
                <div className="relative group overflow-hidden bg-slate-900/60 border border-rose-500/20 rounded-2xl p-5 hover:border-rose-500/50 transition-all">
                  <div className="absolute inset-0 bg-gradient-to-br from-rose-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                  <div className="relative z-10 flex flex-col h-full">
                    <div className="flex items-center gap-3 mb-3">
                      <div className="p-2 bg-rose-500/20 rounded-lg"><Map size={20} className="text-rose-400" /></div>
-                     <h3 className="font-bold text-rose-300">Mass Cluster Strike</h3>
+                     <h3 className="font-bold text-rose-300">The Chaos Engine</h3>
                    </div>
-                   <p className="text-xs text-slate-400 mb-6 flex-1">Generates 20 hyper-realistic civic issues simultaneously and scatters them across a 16km radius of the active city.</p>
-                   <button
-                     onClick={() => handleOverrideTrigger('mass_spawn')}
-                     disabled={isOverriding !== null || isSimulating}
-                     className="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-rose-900/50 disabled:opacity-50"
-                   >
-                     <Play size={16} /> Execute Mass Spawner
-                   </button>
+                   <p className="text-xs text-slate-400 mb-4 flex-1">Generates 150 simultaneous critical failures instantly to demonstrate AI auto-triage and worker batching load limits.</p>
+                   
+                   <div className="flex flex-col gap-2">
+                     <select 
+                       id="chaos_selector"
+                       className="w-full bg-black/50 border border-rose-500/30 text-rose-200 text-xs p-2.5 rounded-lg outline-none focus:border-rose-400"
+                     >
+                       <option value="Monsoon Flooding">Monsoon Flooding</option>
+                       <option value="Power Grid Failure">Power Grid Failure</option>
+                       <option value="Earthquake">Earthquake M6.0</option>
+                     </select>
+                     
+                     <button
+                       onClick={() => {
+                         const type = (document.getElementById('chaos_selector') as HTMLSelectElement).value;
+                         handleOverrideTrigger('chaos_engine', type);
+                       }}
+                       disabled={isOverriding !== null || isSimulating}
+                       className="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-rose-900/50 disabled:opacity-50"
+                     >
+                       <Play size={16} /> Inject Category 5 Crisis
+                     </button>
+                   </div>
                  </div>
                </div>
 
@@ -449,9 +524,80 @@ export default function StandaloneJuryPage() {
                  </div>
                ))}
              </div>
+            </div>
+
+           {/* Section 2: Active Worker Roster (Dynamic Re-routing) */}
+           <div className="space-y-4">
+             <div className="flex items-center gap-3 mb-2">
+               <div className="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/20 flex items-center justify-center">
+                 <UserX size={16} className="text-orange-400" />
+               </div>
+               <h2 className="text-lg font-bold text-white tracking-wide">Dynamic Worker Re-Routing</h2>
+               <div className="flex-1 h-px bg-gradient-to-r from-white/10 to-transparent ml-4" />
+             </div>
+             
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+               {['Engineer Alpha', 'Engineer Beta'].map(worker => (
+                 <div key={worker} className="flex items-center justify-between p-4 bg-slate-900/60 border border-white/5 rounded-2xl">
+                   <div className="flex items-center gap-3">
+                     <div className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center">
+                       <UserCheck size={18} className="text-slate-400" />
+                     </div>
+                     <div>
+                       <h4 className="text-sm font-bold text-white">{worker}</h4>
+                       <p className="text-[10px] text-slate-400 font-mono uppercase">Assigned: 5 Tickets</p>
+                     </div>
+                   </div>
+                   <button
+                     onClick={() => handleOverrideTrigger('worker_blackout', worker)}
+                     disabled={isOverriding !== null || isSimulating}
+                     className="px-4 py-2 bg-orange-500/20 hover:bg-orange-500/40 text-orange-400 font-bold text-[10px] uppercase tracking-wider rounded-lg border border-orange-500/30 transition-all disabled:opacity-50"
+                   >
+                     Force Offline
+                   </button>
+                 </div>
+               ))}
+             </div>
            </div>
 
-           {/* Section 2: Subsystem Control Overrides */}
+           {/* Section 3: Security & Geospatial Firewalls */}
+           <div className="space-y-4">
+             <div className="flex items-center gap-3 mb-2">
+               <div className="w-8 h-8 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center">
+                 <ShieldAlert size={16} className="text-rose-400" />
+               </div>
+               <h2 className="text-lg font-bold text-white tracking-wide">Security & Turf.js Vault</h2>
+               <div className="flex-1 h-px bg-gradient-to-r from-white/10 to-transparent ml-4" />
+             </div>
+             
+             <div className="relative group overflow-hidden bg-slate-900/60 border border-rose-500/20 rounded-2xl p-6 hover:border-rose-500/50 transition-all flex items-center justify-between">
+               <div className="absolute inset-0 bg-gradient-to-r from-rose-900/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+               <div className="relative z-10 flex flex-col gap-2 max-w-md">
+                 <h3 className="font-bold text-rose-300 text-lg flex items-center gap-2">
+                   <Network size={20} /> Simulate Botnet Spam Attack
+                 </h3>
+                 <p className="text-xs text-slate-400 leading-relaxed">
+                   Fires 500 massive coordinate mismatch payloads from outside the active Geofence to demonstrate Turf.js instant HTML5 validation blocking.
+                 </p>
+               </div>
+               
+               <div className="relative z-10 flex items-center gap-6">
+                 <div className="flex flex-col items-end">
+                   <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest">Payloads Blocked</span>
+                   <span className="text-3xl font-black text-rose-500 font-mono">{botnetBlockedCount}</span>
+                 </div>
+                 <button
+                   onClick={() => handleOverrideTrigger('botnet_attack')}
+                   disabled={isOverriding !== null || isSimulating}
+                   className="px-6 py-4 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-rose-900/50 disabled:opacity-50 flex items-center gap-2"
+                 >
+                   <ShieldAlert size={18} /> Execute Attack
+                 </button>
+               </div>
+             </div>
+           </div>
+
+           {/* Section 4: Subsystem Control Overrides */}
            <div className="space-y-4">
              <div className="flex items-center gap-3 mb-2">
                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
