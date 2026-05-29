@@ -112,11 +112,13 @@ export const getDeptIcon = (deptId: string, size = 16) => {
 export const ALL_DEPARTMENT_EMPLOYEES: Record<string, Record<string, any[]>> = {
   delhi: {
     pwd: [
+      { id: 'emp-pwd-1', name: 'Jayesh Rathod', title: 'Asphalt Maintenance Lead', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1', defaultStatus: 'DISPATCHED', completionRate: '99%', phone: '+91 94281 99999', expertise: ['General'] },
       { id: 'emp-delhi-pwd-1', name: 'Karsanbhai Patel', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-1', defaultStatus: 'DISPATCHED', completionRate: '85%', phone: '+91 6268606373', expertise: ['General'] },
       { id: 'emp-delhi-pwd-2', name: 'Adi Godrej', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-2', defaultStatus: 'DISPATCHED', completionRate: '86%', phone: '+91 7849956094', expertise: ['General'] },
       { id: 'emp-delhi-pwd-3', name: 'Mahesh Reddy', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-3', defaultStatus: 'DISPATCHED', completionRate: '94%', phone: '+91 7932379207', expertise: ['General'] },
     ],
     health_sanitation: [
+      { id: 'emp-san-2', name: 'Hasmukh Vora', title: 'Solid Waste Supervisor', avatar: 'https://i.pravatar.cc/150?u=emp-san-2', defaultStatus: 'DISPATCHED', completionRate: '100%', phone: '+91 94281 67890', expertise: ['General'] },
       { id: 'emp-delhi-health_sanitation-1', name: 'Lalit Kumar', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-4', defaultStatus: 'DISPATCHED', completionRate: '82%', phone: '+91 4531282146', expertise: ['General'] },
       { id: 'emp-delhi-health_sanitation-2', name: 'Amit Shah', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-5', defaultStatus: 'DISPATCHED', completionRate: '90%', phone: '+91 9317657839', expertise: ['General'] },
       { id: 'emp-delhi-health_sanitation-3', name: 'Deepak Joshi', title: 'Field Volunteer', avatar: 'https://i.pravatar.cc/150?u=emp-6', defaultStatus: 'DISPATCHED', completionRate: '98%', phone: '+91 9288585833', expertise: ['General'] },
