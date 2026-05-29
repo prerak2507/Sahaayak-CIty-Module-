@@ -262,7 +262,7 @@ export default function StandaloneJuryPage() {
   };
 
   return (
-    <div className="h-[100dvh] bg-[#060B19] text-slate-100 overflow-hidden flex flex-col relative font-sans selection:bg-indigo-500/30">
+    <div className="min-h-screen bg-[#060B19] text-slate-100 flex flex-col relative font-sans selection:bg-indigo-500/30 overflow-x-hidden pb-10">
       
       {/* 🌌 Atmospheric Glassmorphism Background Gradients */}
       <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-indigo-900/20 blur-[140px] rounded-full pointer-events-none" />
@@ -320,10 +320,10 @@ export default function StandaloneJuryPage() {
       </header>
       
       {/* 🚀 Main Control Deck */}
-      <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-6 p-4 lg:p-6 z-10 overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row gap-6 p-4 lg:p-8 z-10 max-w-[1600px] mx-auto w-full">
          
-         {/* Left Control Panel (Scrollable) */}
-         <div className="flex-1 flex flex-col gap-8 overflow-y-auto pr-2 custom-scrollbar pb-10">
+         {/* Left Control Panel */}
+         <div className="flex-1 flex flex-col gap-8">
            
            {/* Section 1: Autonomous Dispatch Scenarios */}
            <div className="space-y-4">
@@ -429,7 +429,8 @@ export default function StandaloneJuryPage() {
          </div>
 
          {/* Right Panel: Hacker Terminal */}
-         <div className="w-full lg:w-[450px] xl:w-[500px] h-[500px] lg:h-full bg-[#030610]/90 backdrop-blur-3xl border border-indigo-500/20 rounded-[28px] flex flex-col overflow-hidden shadow-2xl relative shrink-0">
+         <div className="w-full lg:w-[450px] xl:w-[500px] shrink-0">
+           <div className="sticky top-6 h-[600px] lg:h-[calc(100vh-120px)] bg-[#030610]/90 backdrop-blur-3xl border border-indigo-500/20 rounded-[28px] flex flex-col overflow-hidden shadow-2xl relative">
            
            {/* Terminal Header */}
            <div className="flex justify-between items-center px-5 py-4 border-b border-white/5 bg-black/40">
@@ -495,10 +496,9 @@ export default function StandaloneJuryPage() {
            </div>
            
            {/* Terminal Bottom Fade */}
-           <div className="absolute bottom-0 left-0 w-full h-12 bg-gradient-to-t from-[#030610] to-transparent pointer-events-none" />
+           <div className="absolute bottom-0 left-0 w-full h-12 bg-gradient-to-t from-[#030610] to-transparent pointer-events-none rounded-b-[28px]" />
          </div>
-
-      </div>
+       </div>
 
       {/* 🚨 SOS Emergency Modal */}
       {isSosModalOpen && activeSos && (
