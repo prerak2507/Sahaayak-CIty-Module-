@@ -110,7 +110,7 @@ export async function POST(request: Request) {
 
     if (action === 'purge_all') {
       await addDoc(collection(db, 'telemetry_logs'), { message: "[SYSTEM] Wiping Firestore /active_issues... Resetting worker states... Complete.", type: "system", timestamp: new Date().toISOString() });
-      const q = query(collection(db, 'needs'));
+      const q = query(collection(db, 'needs'), where('is_simulated', '==', true));
       const snapshot = await getDocs(q);
       await Promise.all(snapshot.docs.map(docSnap => deleteDoc(doc(db, 'needs', docSnap.id))));
       const logSnapshot = await getDocs(collection(db, 'telemetry_logs'));
@@ -304,7 +304,8 @@ Specific rules for the JSON:
       // Secondary Dispatch Employee details
       secondary_worker_name: matchedSecondaryEmp ? matchedSecondaryEmp.name : null,
       secondary_worker_title: matchedSecondaryEmp ? matchedSecondaryEmp.title : null,
-      secondary_worker_avatar: matchedSecondaryEmp ? matchedSecondaryEmp.avatar : null
+      secondary_worker_avatar: matchedSecondaryEmp ? matchedSecondaryEmp.avatar : null,
+      is_simulated: true
     };
 
     // 💾 4. Save to Firestore Needs Collection
@@ -334,7 +335,7 @@ export async function DELETE(request: Request) {
   let executionLogs = [];
   executionLogs.push(`[${new Date().toISOString()}] [PURGE-INIT] Initiating sector-wide simulation cleanup...`);
   try {
-    const q = query(collection(db, 'needs'), where('category', '==', 'government'));
+    const q = query(collection(db, 'needs'), where('is_simulated', '==', true));
     const snapshot = await getDocs(q);
     
     executionLogs.push(`[${new Date().toISOString()}] [PURGE-SCAN] Found ${snapshot.size} active simulation nodes to delete.`);

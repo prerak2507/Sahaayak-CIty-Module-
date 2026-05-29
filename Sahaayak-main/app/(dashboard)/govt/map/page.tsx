@@ -110,7 +110,7 @@ export default function Page() {
     const toastId = toast.loading("Connecting to AI Command Engine to generate 19 autonomous tasks...");
     try {
       // First clear any existing simulation nodes to prevent duplicates
-      const q = query(collection(db, 'needs'), where('category', '==', 'government'));
+      const q = query(collection(db, 'needs'), where('is_simulated', '==', true));
       const snapshot = await getDocs(q);
       for (const docSnap of snapshot.docs) {
         await deleteDoc(doc(db, 'needs', docSnap.id));
@@ -182,7 +182,8 @@ export default function Page() {
           assigned_worker_name: matchedEmp.name,
           assigned_worker_title: matchedEmp.title,
           assigned_worker_avatar: matchedEmp.avatar,
-          routing_reason: `Strictly assigned by Command AI to ${matchedEmp.name} to enforce a 1:1 volunteer-to-task load distribution.`
+          routing_reason: `Strictly assigned by Command AI to ${matchedEmp.name} to enforce a 1:1 volunteer-to-task load distribution.`,
+          is_simulated: true
         };
         
         await addDoc(collection(db, 'needs'), finalDoc);
@@ -200,7 +201,7 @@ export default function Page() {
   const handleClearSimulation = async () => {
     const toastId = toast.loading("Clearing simulation stream...");
     try {
-      const q = query(collection(db, 'needs'), where('category', '==', 'government'));
+      const q = query(collection(db, 'needs'), where('is_simulated', '==', true));
       const snapshot = await getDocs(q);
       for (const docSnap of snapshot.docs) {
         await deleteDoc(doc(db, 'needs', docSnap.id));
