@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useAuthStore } from '@/stores/authStore';
 import { useUIStore } from '@/stores/uiStore';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap, LayerGroup } from 'react-leaflet';
 import L from 'leaflet';
 import { useQuery } from '@tanstack/react-query';
 import { db } from '@/lib/firebase/config';
@@ -258,7 +258,7 @@ export default function NeedsMap() {
           )}
 
           {filteredNeeds.map(need => (
-            <React.Fragment key={need.id}>
+            <LayerGroup key={need.id}>
               <Marker 
                 position={[need.location_lat, need.location_lng]}
                 icon={createCustomPin(need.urgency_score, need.category, need.assignment_type)}
@@ -321,7 +321,7 @@ export default function NeedsMap() {
                   })}
                 />
               )}
-            </React.Fragment>
+            </LayerGroup>
           ))}
         </MapContainer>
 
