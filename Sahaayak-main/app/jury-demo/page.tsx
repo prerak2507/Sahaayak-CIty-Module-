@@ -314,7 +314,7 @@ export default function StandaloneJuryPage() {
             disabled={isClearing || isSimulating}
             className="px-4 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 hover:border-rose-500/50 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all duration-300 disabled:opacity-50"
           >
-            <Trash2 size={16} /> Purge Grid
+            <Trash2 size={16} /> Purge All Spawns (Undo)
           </button>
         </div>
       </header>
@@ -364,13 +364,23 @@ export default function StandaloneJuryPage() {
                      <h3 className="font-bold text-cyan-300">Autonomous Dispatch Wave</h3>
                    </div>
                    <p className="text-xs text-slate-400 mb-6 flex-1">Instantly sweeps the entire database and automatically assigns all unresolved tasks to relevant local workers.</p>
-                   <button
-                     onClick={() => handleOverrideTrigger('mass_dispatch')}
-                     disabled={isOverriding !== null || isSimulating}
-                     className="w-full py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-cyan-900/50 disabled:opacity-50"
-                   >
-                     <ShieldCheck size={16} /> Trigger Mass Dispatch
-                   </button>
+                   <div className="flex gap-2">
+                     <button
+                       onClick={() => handleOverrideTrigger('mass_dispatch')}
+                       disabled={isOverriding !== null || isSimulating}
+                       className="flex-1 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-cyan-900/50 disabled:opacity-50"
+                     >
+                       <ShieldCheck size={16} /> Mass Dispatch
+                     </button>
+                     <button
+                       onClick={() => handleOverrideTrigger('undo_dispatch')}
+                       disabled={isOverriding !== null || isSimulating}
+                       className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center border border-white/10 hover:border-white/20 disabled:opacity-50"
+                       title="Undo Dispatch (Revert to Reported)"
+                     >
+                       Undo
+                     </button>
+                   </div>
                  </div>
                </div>
              </div>

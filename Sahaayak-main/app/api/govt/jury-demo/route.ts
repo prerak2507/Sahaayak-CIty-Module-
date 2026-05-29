@@ -193,6 +193,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, count: assignedCount });
     }
 
+    if (action === 'undo_dispatch') {
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[REVERT] Rolling back AI worker assignments...", type: "system", timestamp: new Date().toISOString() });
+      
+      // Only revert simulated tasks to protect real user data
+      const q = query(collection(db, 'needs'), where('is_simulated', '==', true), where('status', '==', 'assigned'));
+      const snapshot = await getDocs(q);
+      
+      let revertedCount = 0;
+      for (const docSnap of snapshot.docs) {
+        await updateDoc(doc(db, 'needs', docSnap.id), { status: 'reported' });
+        revertedCount++;
+      }
+      
+      await addDoc(collection(db, 'telemetry_logs'), { message: `[REVERT] Successfully recalled ${revertedCount} engineers and reset task statuses.`, type: "success", timestamp: new Date().toISOString() });
+      return NextResponse.json({ success: true, count: revertedCount });
+    }
+
     if (action === 'update_geofence_sector' && body.sector) {
       await setDoc(doc(db, 'system_config', 'geofence_settings'), { active_city: body.sector }, { merge: true });
       await addDoc(collection(db, 'telemetry_logs'), { message: `[SYSTEM] Geofence strict boundaries dynamically updated to: ${body.sector.toUpperCase()}`, type: "system", timestamp: new Date().toISOString() });
