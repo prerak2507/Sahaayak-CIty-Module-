@@ -500,6 +500,8 @@ export default function StandaloneJuryPage() {
          </div>
        </div>
 
+      </div>
+
       {/* 🚨 SOS Emergency Modal */}
       {isSosModalOpen && activeSos && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
