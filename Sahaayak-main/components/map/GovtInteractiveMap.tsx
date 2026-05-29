@@ -439,8 +439,8 @@ export default function GovtInteractiveMap({
 
         {/* 📍 Active Incident Pins */}
         {filteredNeeds.map((incident) => {
-          const lat = incident.latitude || (28.60 + (incident.id.charCodeAt(0) % 5) * 0.01);
-          const lng = incident.longitude || (77.20 + (incident.id.charCodeAt(1) % 5) * 0.01);
+          const lat = incident.latitude || incident.location_lat || (28.60 + (incident.id.charCodeAt(0) % 5) * 0.01);
+          const lng = incident.longitude || incident.location_lng || (77.20 + (incident.id.charCodeAt(1) % 5) * 0.01);
           const isSelected = selectedIncident?.id === incident.id;
           const isHighUrgency = incident.urgency_score >= 8;
 
@@ -477,10 +477,10 @@ export default function GovtInteractiveMap({
               task => task.assigned_worker_name === emp.name || task.secondary_worker_name === emp.name
             );
 
-            if (assignedTask && assignedTask.latitude && assignedTask.longitude) {
+            if (assignedTask && (assignedTask.latitude || assignedTask.location_lat) && (assignedTask.longitude || assignedTask.location_lng)) {
               pos = {
-                lat: assignedTask.latitude + 0.0005, // Micro-offset so they don't perfectly hide the task pin
-                lng: assignedTask.longitude + 0.0005,
+                lat: (assignedTask.latitude || assignedTask.location_lat) + 0.0005, // Micro-offset so they don't perfectly hide the task pin
+                lng: (assignedTask.longitude || assignedTask.location_lng) + 0.0005,
                 landmark: `Active: ${assignedTask.title}`,
                 status: 'ON-SITE DEPLOYED'
               };
