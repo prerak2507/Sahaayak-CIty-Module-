@@ -410,13 +410,13 @@ Specific rules for the JSON:
       } catch (aiErr: any) {
         executionLogs.push(`[${new Date().toISOString()}] [WARNING] Gemini API invocation/parsing failed: ${aiErr.message}`);
         executionLogs.push(`[${new Date().toISOString()}] [FIRESHELD-RESOLVER] Activating high-fidelity geodetic offline fallback...`);
-        generatedData = FALLBACKS[activeCity][scenario];
+        generatedData = (FALLBACKS[activeCity] || FALLBACKS['delhi'])[scenario];
         methodUsed = "OFFLINE_FALLBACK";
       }
     } else {
       executionLogs.push(`[${new Date().toISOString()}] [WARNING] process.env.GEMINI_API_KEY is not defined in system environment.`);
       executionLogs.push(`[${new Date().toISOString()}] [FIRESHELD-RESOLVER] Activating high-fidelity geodetic offline fallback...`);
-      generatedData = FALLBACKS[activeCity][scenario];
+      generatedData = (FALLBACKS[activeCity] || FALLBACKS['delhi'])[scenario];
       methodUsed = "OFFLINE_FALLBACK";
     }
 
