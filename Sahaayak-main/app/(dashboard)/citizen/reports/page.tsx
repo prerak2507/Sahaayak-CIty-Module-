@@ -115,7 +115,7 @@ export default function MyReportsPage() {
                       <div className="bg-blue-500 text-white p-1.5 rounded-full"><ShieldCheck size={16} /></div>
                       <div>
                         <p className="font-bold text-sm">Under Review</p>
-                        <p className="text-[10px] uppercase tracking-wider">Awaiting MCD Action</p>
+                        <p className="text-[10px] uppercase tracking-wider">Awaiting City Action</p>
                       </div>
                     </div>
                   )}

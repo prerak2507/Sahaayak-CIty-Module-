@@ -24,7 +24,7 @@ function SuperAdminContent() {
       onSnapshot(collection(db, 'users'), s => setStats(p => ({ ...p, users: s.size }))),
       onSnapshot(collection(db, 'ngos'), s => {
         setStats(p => ({ ...p, ngos: s.size }));
-        setEntities(s.docs.map(d => ({ id: d.id, type: 'NGO', ...d.data() })));
+        setEntities(s.docs.map(d => ({ id: d.id, type: 'Responsible Stakeholder', ...d.data() })));
       }),
       onSnapshot(collection(db, 'needs'), s => setStats(p => ({ ...p, needs: s.size }))),
       onSnapshot(collection(db, 'volunteers'), s => setStats(p => ({ ...p, volunteers: s.size })))

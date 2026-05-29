@@ -31,7 +31,7 @@ export function Footer() {
             <h4 className="font-bold font-mukta text-lg mb-4 text-white">Platform</h4>
             <ul className="space-y-3">
               <li><Link href="/map" className="text-gray-300 hover:text-[var(--saffron)] transition-colors text-sm">Needs Map</Link></li>
-              <li><Link href="/ngos" className="text-gray-300 hover:text-[var(--saffron)] transition-colors text-sm">NGO Directory</Link></li>
+              <li><Link href="/ngos" className="text-gray-300 hover:text-[var(--saffron)] transition-colors text-sm">Responsible Stakeholder Directory</Link></li>
               <li><Link href="/report" className="text-gray-300 hover:text-[var(--saffron)] transition-colors text-sm">Report a Need</Link></li>
               <li><Link href="/about" className="text-gray-300 hover:text-[var(--saffron)] transition-colors text-sm">About Us</Link></li>
               <li><Link href="/blog" className="text-gray-300 hover:text-[var(--saffron)] transition-colors text-sm">Blog & Stories</Link></li>
@@ -42,7 +42,7 @@ export function Footer() {
           <div>
             <h4 className="font-bold font-mukta text-lg mb-4 text-white">For Organizations</h4>
             <ul className="space-y-3">
-              <li><Link href="/join" className="text-gray-300 hover:text-[var(--saffron)] transition-colors text-sm">Register NGO</Link></li>
+              <li><Link href="/join" className="text-gray-300 hover:text-[var(--saffron)] transition-colors text-sm">Register Responsible Stakeholder</Link></li>
               <li><Link href="/login" className="text-gray-300 hover:text-[var(--saffron)] transition-colors text-sm">Coordinator Login</Link></li>
               <li><Link href="/impact" className="text-gray-300 hover:text-[var(--saffron)] transition-colors text-sm">Impact Reports</Link></li>
               <li><Link href="/data-intake" className="text-gray-300 hover:text-[var(--saffron)] transition-colors text-sm">Data Intake API</Link></li>

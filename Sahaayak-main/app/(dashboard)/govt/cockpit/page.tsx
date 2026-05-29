@@ -36,7 +36,7 @@ export default function Page() {
     const pad = (n: number) => n.toString().padStart(2, '0');
     const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     return [
-      { time: timeStr, text: "System Boot: MCD Command Node Active.", category: "system" },
+      { time: timeStr, text: "System Boot: City Command Node Active.", category: "system" },
       { time: timeStr, text: "AI Router synchronized with Firestore needs stream.", category: "ai" },
       { time: timeStr, text: "All 7 departmental telemetry bridges established.", category: "network" }
     ];
@@ -100,7 +100,7 @@ export default function Page() {
       await updateDoc(needRef, {
         assigned_worker_name: workerName,
         assigned_worker_title: workerTitle,
-        routing_reason: `Officially assigned to Senior Technician ${workerName} (${workerTitle}) by MCD Command Switchboard.`
+        routing_reason: `Officially assigned to Senior Technician ${workerName} (${workerTitle}) by City Command Switchboard.`
       });
       
       const taskObj = allGovtNeeds.find(n => n.id === needId);
@@ -133,7 +133,7 @@ export default function Page() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/80 border border-slate-200/80 shadow-lg shadow-slate-100/50 backdrop-blur-md p-6 rounded-[2rem] relative z-10">
         <div>
           <span className="text-[9px] font-mono text-blue-600 font-extrabold uppercase tracking-widest flex items-center gap-1">
-            <Sliders size={12} className="text-blue-600 animate-spin" /> MCD OFFICIAL CONTROL SWITCHBOARD
+            <Sliders size={12} className="text-blue-600 animate-spin" /> City OFFICIAL CONTROL SWITCHBOARD
           </span>
           <h1 className="text-2xl font-black font-mukta text-slate-800 tracking-tight mt-1 flex items-center gap-2">
             🏢 Smart City Command Switchboard
@@ -149,7 +149,7 @@ export default function Page() {
         </div>
       </div>
 
-      {/* MCD Control Deck Cockpit Grid */}
+      {/* City Control Deck Cockpit Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
         {/* LEFT COLUMN: CONTROL DECK CHANNELS ROSTER (lg:col-span-4) */}
@@ -157,7 +157,7 @@ export default function Page() {
           <div className="space-y-4">
             <div className="flex justify-between items-center border-b border-slate-150 pb-3">
               <h4 className="font-extrabold font-mukta text-slate-800 text-sm uppercase tracking-wider flex items-center gap-1.5">
-                <Wifi size={16} className="text-emerald-500 animate-pulse" /> MCD CONTROL DECK
+                <Wifi size={16} className="text-emerald-500 animate-pulse" /> City CONTROL DECK
               </h4>
               <span className="px-2 py-0.5 rounded bg-emerald-50 text-[8px] font-black text-emerald-600 uppercase border border-emerald-100">
                 GRID OK
@@ -281,7 +281,7 @@ export default function Page() {
                 {[
                   { label: 'Platform Operations', status: 'NOMINAL', color: 'text-emerald-600 bg-emerald-50 border-emerald-100' },
                   { label: 'GIS Live Tracking', status: 'ACTIVE', color: 'text-blue-600 bg-blue-55/60 border-blue-200' },
-                  { label: 'NGO Bridge Sync', status: 'STABLE', color: 'text-teal-600 bg-teal-50 border-teal-100' },
+                  { label: 'Responsible Stakeholder Bridge Sync', status: 'STABLE', color: 'text-teal-600 bg-teal-50 border-teal-100' },
                   { label: 'Dispatches Hub', status: 'NOMINAL', color: 'text-emerald-600 bg-emerald-50 border-emerald-100' }
                 ].map((sys, idx) => (
                   <div key={idx} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between gap-1.5 shadow-sm">

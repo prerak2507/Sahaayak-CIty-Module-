@@ -599,7 +599,7 @@ export default function NotificationsPage() {
                 <Radio size={14} className="animate-pulse" /> Dispatch Terminal
               </span>
               <h3 className="text-xl font-bold font-mukta text-white">Emergency District Broadcast Console</h3>
-              <p className="text-[11px] text-slate-200/90 font-medium leading-relaxed uppercase tracking-wider">Deploys priority alert banners across all active volunteer grids, NGO modules, and MCD telemetry node dashboards instantly.</p>
+              <p className="text-[11px] text-slate-200/90 font-medium leading-relaxed uppercase tracking-wider">Deploys priority alert banners across all active volunteer grids, Responsible Stakeholder modules, and City telemetry node dashboards instantly.</p>
             </div>
 
             <form onSubmit={handleDeployBroadcast} className="relative z-10 space-y-4">
@@ -709,7 +709,7 @@ export default function NotificationsPage() {
                 </p>
               </div>
               <div className="bg-slate-950/50 p-4 border border-slate-800/60 rounded-2xl space-y-1">
-                <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">MCD Department Node</span>
+                <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">City Department Node</span>
                 <p className="font-extrabold text-slate-250 uppercase">
                   🏢 {selectedNotification.details?.department?.replace('_', ' ') || user?.department || 'PWD Roads'}
                 </p>

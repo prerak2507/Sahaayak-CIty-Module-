@@ -181,13 +181,13 @@ export default function Page() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white border border-slate-200 shadow-lg shadow-slate-100/50 backdrop-blur-md p-6 rounded-[2rem] relative z-10">
         <div>
           <span className="text-[9px] font-mono text-blue-650 font-extrabold uppercase tracking-widest flex items-center gap-1">
-            <Sliders size={12} className="text-blue-600 animate-spin" /> MCD OFFICIAL CONTROL DECK
+            <Sliders size={12} className="text-blue-600 animate-spin" /> City OFFICIAL CONTROL DECK
           </span>
           <h1 className="text-3xl font-black font-mukta text-slate-850 tracking-tight mt-1 flex items-center gap-2">
             🛡️ Voluntary Taskforce Control Center
           </h1>
           <p className="text-[10px] font-bold text-slate-450 uppercase tracking-widest mt-0.5">
-            Sovereign district-wide oversight, AI talent deployment, and NGO volunteer dispatch orchestration.
+            Sovereign district-wide oversight, AI talent deployment, and Responsible Stakeholder volunteer dispatch orchestration.
           </p>
         </div>
         
@@ -196,7 +196,7 @@ export default function Page() {
              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
              <input 
                type="text" 
-               placeholder="Search by name, skill, NGO..." 
+               placeholder="Search by name, skill, Responsible Stakeholder..." 
                value={searchQuery}
                onChange={e => setSearchQuery(e.target.value)}
                className="w-full md:w-64 pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500 transition-all text-xs font-bold shadow-sm" 

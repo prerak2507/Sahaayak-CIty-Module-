@@ -25,8 +25,8 @@ export default function LoginPage() {
 
   const getCorpName = () => {
     if (activeCity === 'rajkot') return 'RMC';
-    if (activeCity === 'delhi') return 'MCD';
-    return 'Global Mode (MCD)';
+    if (activeCity === 'delhi') return 'City';
+    return 'Global Mode (City)';
   };
   const corpName = getCorpName();
 
@@ -86,13 +86,13 @@ export default function LoginPage() {
           </div>
           <h2 className="text-2xl font-bold font-mukta mb-4">Connecting community needs to volunteers in minutes.</h2>
           <p className="text-gray-600 text-sm mb-8">
-            Join thousands of volunteers and NGOs working together to create measurable impact across India.
+            Join thousands of volunteers and Responsible Stakeholders working together to create measurable impact across India.
           </p>
           
           <div className="space-y-4">
             <div className="bg-white/5 p-4 rounded-xl border border-white/10">
               <p className="text-sm italic text-gray-300">"Sahaayak completely transformed how we respond during floods. We found volunteers in 10 minutes instead of hours."</p>
-              <p className="text-xs text-[var(--saffron)] mt-2 font-bold">— Sanjeevani Relief NGO</p>
+              <p className="text-xs text-[var(--saffron)] mt-2 font-bold">— Sanjeevani Relief Responsible Stakeholder</p>
             </div>
             <div className="bg-white/5 p-4 rounded-xl border border-white/10">
               <p className="text-sm italic text-gray-300">"I love being able to help out in my own neighborhood and track the real impact I'm making."</p>
@@ -128,7 +128,7 @@ export default function LoginPage() {
             >
               <Building2 size={24} />
               <div>
-                <p className="font-bold font-mukta">NGO Coordinator</p>
+                <p className="font-bold font-mukta">Responsible Stakeholder Coordinator</p>
                 <p className="text-xs opacity-80">Disha Foundation</p>
               </div>
             </button>
@@ -153,7 +153,7 @@ export default function LoginPage() {
                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">🏢 {corpName} Municipal Roles (Choose a specific tier):</p>
             </div>
 
-            {/* MCD Executive Commissioner */}
+            {/* City Engineer (God eye view) */}
             <button 
               onClick={() => handleDemoLogin('govt_officer')}
               className="flex items-center gap-3.5 p-4 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50/80 text-blue-900 hover:from-blue-600 hover:to-indigo-600 hover:text-white transition-all text-left shadow-md col-span-1 sm:col-span-2 group"
@@ -168,7 +168,7 @@ export default function LoginPage() {
               </div>
             </button>
 
-            {/* MCD Department HOD */}
+            {/* City Department HOD */}
             <button 
               onClick={() => handleDemoLogin('govt_worker_pwd')}
               className="flex items-center gap-3 p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/50 text-indigo-950 hover:bg-indigo-650 hover:text-white transition-all text-left group"
@@ -180,7 +180,7 @@ export default function LoginPage() {
               </div>
             </button>
 
-            {/* MCD Field Technician */}
+            {/* City Field Technician */}
             <button 
               onClick={() => handleDemoLogin('govt_employee_pwd')}
               className="flex items-center gap-3 p-3.5 rounded-xl border border-emerald-250 bg-emerald-50/50 text-emerald-950 hover:bg-emerald-650 hover:text-white transition-all text-left group"
@@ -237,7 +237,7 @@ export default function LoginPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl">
             <h3 className="text-xl font-bold font-mukta mb-1">Citizen Verification</h3>
-            <p className="text-xs text-gray-500 mb-6">As per new MCD guidelines, KYC is required to prevent false reports.</p>
+            <p className="text-xs text-gray-500 mb-6">As per new City guidelines, KYC is required to prevent false reports.</p>
             
             {kycStep === 1 && (
               <div className="space-y-4">

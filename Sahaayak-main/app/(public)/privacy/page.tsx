@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           <div className="prose prose-lg prose-slate max-w-none text-[var(--ink-muted)]">
             
             <p className="lead text-xl text-[var(--ink)] font-medium mb-8">
-              At Sahaayak, we bridge the gap between citizens, NGOs, and the government. To orchestrate this safely, we collect specific data points. We believe in absolute transparency regarding what we collect and why.
+              At Sahaayak, we bridge the gap between citizens, Responsible Stakeholders, and the government. To orchestrate this safely, we collect specific data points. We believe in absolute transparency regarding what we collect and why.
             </p>
 
             <div className="space-y-12">
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
                 <ul className="list-disc pl-6 space-y-2 mt-4">
                   <li><strong>Account Information:</strong> Name, phone number, and email address for secure authentication and communication.</li>
                   <li><strong>Geolocation Data:</strong> Real-time or approximate location data (with your explicit permission) to route you to nearby incidents or verify on-ground task completion.</li>
-                  <li><strong>Verification Documents:</strong> For NGOs and Government officials, we temporarily process official IDs and certificates during the onboarding verification process.</li>
+                  <li><strong>Verification Documents:</strong> For Responsible Stakeholders and Government officials, we temporarily process official IDs and certificates during the onboarding verification process.</li>
                 </ul>
               </section>
 
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
                 <ul className="list-disc pl-6 space-y-2 mt-4">
                   <li>Match citizen volunteers with the nearest verified needs.</li>
                   <li>Prevent fraud and duplicate incident reporting through spatial analysis.</li>
-                  <li>Generate anonymized civic impact reports for government bodies and participating NGOs.</li>
+                  <li>Generate anonymized civic impact reports for government bodies and participating Responsible Stakeholders.</li>
                 </ul>
                 <div className="mt-4 p-4 bg-blue-50 rounded-xl border border-blue-100 text-blue-800 text-sm">
                   <strong>Zero-Sell Guarantee:</strong> Sahaayak operates as a public utility platform. We will <strong>never</strong> sell, rent, or lease your personal data to advertisers or third-party data brokers.

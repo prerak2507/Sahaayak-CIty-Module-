@@ -271,7 +271,7 @@ export default function GovtInteractiveMap({
               }}
             >
               <Tooltip permanent direction="top" className="bg-transparent border-none shadow-none text-[8px] font-bold text-emerald-400 font-mono tracking-wider opacity-60">
-                MCD RACE COURSE GREEN
+                City RACE COURSE GREEN
               </Tooltip>
             </Circle>
 

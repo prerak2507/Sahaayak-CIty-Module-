@@ -58,7 +58,7 @@ export default function GovernmentDataIntakePage() {
 
         batch.set(newNeedRef, {
           title: row.title || 'Official Ingested Grievance',
-          description: row.description || 'Uploaded via MCD sovereign data switchboard.',
+          description: row.description || 'Uploaded via City sovereign data switchboard.',
           category: cat,
           status: 'verified', // Pre-verified by Government
           city: row.city || 'Delhi',
@@ -95,7 +95,7 @@ export default function GovernmentDataIntakePage() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white border border-slate-200 shadow-lg shadow-slate-100/50 backdrop-blur-md p-6 rounded-[2rem] relative z-10">
         <div>
           <span className="text-[9px] font-mono text-blue-650 font-extrabold uppercase tracking-widest flex items-center gap-1">
-            <Sliders size={12} className="text-blue-600 animate-spin" /> MCD OFFICIAL CONTROL DECK
+            <Sliders size={12} className="text-blue-600 animate-spin" /> City OFFICIAL CONTROL DECK
           </span>
           <h1 className="text-3xl font-black font-mukta text-slate-850 tracking-tight mt-1 flex items-center gap-2">
             🗄️ Sovereign Bulk Data Intake Switchboard

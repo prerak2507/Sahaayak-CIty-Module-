@@ -68,7 +68,7 @@ const ROLE_NAV: Record<string, NavItem[]> = {
   ],
   platform_admin: [
     { href: '/admin/overview', label: 'Overview', icon: LayoutDashboard },
-    { href: '/admin/ngo-verify', label: 'NGO Verification', icon: Shield },
+    { href: '/admin/ngo-verify', label: 'Responsible Stakeholder Verification', icon: Shield },
     { href: '/admin/users', label: 'Users', icon: Users },
     { href: '/admin/ai-monitor', label: 'AI Monitor', icon: Eye },
     { href: '/admin/cities', label: 'Cities', icon: Globe },
@@ -81,7 +81,7 @@ const ROLE_NAV: Record<string, NavItem[]> = {
     { href: '/govt/analytics', label: 'Strategic Intelligence', icon: BarChart3 },
     { href: '/govt/tasks', label: 'Task Board', icon: ListTodo },
     { href: '/govt/map', label: 'District Map', icon: MapPin },
-    { href: '/govt/ngos', label: 'NGOs', icon: Building2 },
+    { href: '/govt/ngos', label: 'Responsible Stakeholders', icon: Building2 },
     { href: '/govt/scheme-gaps', label: 'Scheme Gaps', icon: Activity },
 
     { href: '/govt/settings', label: 'Settings', icon: Settings },
@@ -114,9 +114,9 @@ const ROLE_NAV: Record<string, NavItem[]> = {
 const ROLE_LABELS: Record<string, string> = {
   citizen: 'VERIFIED CITIZEN',
   volunteer: 'VOLUNTEER',
-  ngo_admin: 'NGO ADMIN',
-  ngo_coordinator: 'NGO COORDINATOR',
-  ngo_reporter: 'NGO REPORTER',
+  ngo_admin: 'Responsible Stakeholder ADMIN',
+  ngo_coordinator: 'Responsible Stakeholder COORDINATOR',
+  ngo_reporter: 'Responsible Stakeholder REPORTER',
   platform_admin: 'PLATFORM ADMIN',
   govt_officer: 'GOVT OFFICER',
   govt_worker: 'DEPT INSPECTOR',

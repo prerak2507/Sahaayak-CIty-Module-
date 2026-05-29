@@ -144,7 +144,7 @@ export default function TaskDetailPage() {
             </div>
             <div>
               <h4 className="font-bold text-amber-900 mb-1">Safety First</h4>
-              <p className="text-xs text-amber-700 leading-relaxed">Always coordinate with the NGO supervisor before approaching a site. Ensure you have the necessary safety gear for this category of intervention.</p>
+              <p className="text-xs text-amber-700 leading-relaxed">Always coordinate with the Responsible Stakeholder supervisor before approaching a site. Ensure you have the necessary safety gear for this category of intervention.</p>
             </div>
           </div>
         </div>
@@ -165,7 +165,7 @@ export default function TaskDetailPage() {
               </button>
               
               <button className="btn-ghost w-full justify-center border border-[var(--border)]">
-                <Phone size={18} className="mr-2" /> Call NGO Support
+                <Phone size={18} className="mr-2" /> Call Responsible Stakeholder Support
               </button>
               <button className="btn-ghost w-full justify-center border border-[var(--border)]">
                 <MessageSquare size={18} className="mr-2" /> Message Reporter

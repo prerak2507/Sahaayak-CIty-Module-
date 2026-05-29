@@ -149,7 +149,7 @@ export default function Page() {
       </div>
 
       {/* ========================================================================= */}
-      {/* 🌐 INTERACTIVE MCD NETWORK MATRIX */}
+      {/* 🌐 INTERACTIVE City NETWORK MATRIX */}
       {/* ========================================================================= */}
       <section className="mt-8 mb-8 animate-in slide-in-from-top-4 duration-700">
         <div className="bg-white border border-slate-100 rounded-[2.5rem] p-8 shadow-sm flex flex-col justify-between space-y-6 relative overflow-hidden">
@@ -161,7 +161,7 @@ export default function Page() {
             <div className="flex justify-between items-center">
               <div>
                 <span className="text-[10px] font-black tracking-[0.2em] uppercase flex items-center gap-1.5 text-indigo-600">
-                  <Globe size={14} className="text-indigo-600 animate-pulse" /> MCD NETWORK MATRIX
+                  <Globe size={14} className="text-indigo-600 animate-pulse" /> City NETWORK MATRIX
                 </span>
                 <h3 className="text-xl font-black font-mukta text-slate-800 mt-1">Departmental Status Beacons</h3>
                 <p className="text-xs text-slate-500 mt-1">Select any department to view active deployments and personnel status.</p>

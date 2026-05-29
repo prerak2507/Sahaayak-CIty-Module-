@@ -7,7 +7,7 @@ const POSTS = [
   {
     title: 'How Sahaayak is Scaling Disaster Relief in Gujarat',
     excerpt: 'A deep dive into our AI orchestration during the recent monsoon season.',
-    content: "During the recent monsoon season, Gujarat faced unprecedented rainfall. Traditional disaster management systems were overwhelmed. This is where Sahaayak stepped in. By deploying our AI orchestration layer across 14 districts, we successfully predicted flood vectors and pre-deployed NDRF teams 48 hours before critical dam overflows.\n\nOur system integrated real-time telemetry from GEE GIS Satellite data with ground-level citizen reports, effectively routing over 5,000 verified volunteers to high-impact zones. The result? A 40% reduction in response time and seamless coordination between government agencies and local NGOs.",
+    content: "During the recent monsoon season, Gujarat faced unprecedented rainfall. Traditional disaster management systems were overwhelmed. This is where Sahaayak stepped in. By deploying our AI orchestration layer across 14 districts, we successfully predicted flood vectors and pre-deployed NDRF teams 48 hours before critical dam overflows.\n\nOur system integrated real-time telemetry from GEE GIS Satellite data with ground-level citizen reports, effectively routing over 5,000 verified volunteers to high-impact zones. The result? A 40% reduction in response time and seamless coordination between government agencies and local Responsible Stakeholders.",
     author: 'Sahaayak Team',
     date: 'Apr 15, 2026',
     readTime: '6 min read',
@@ -25,7 +25,7 @@ const POSTS = [
   {
     title: 'Transparency in Philanthropy: The Blockchain Ledger',
     excerpt: 'Understanding how Sahaayak ensures every rupee reaches the intended cause.',
-    content: "Trust is the cornerstone of philanthropy. In the past, donors often wondered where their contributions ended up. At Sahaayak, we utilize an immutable Blockchain ledger for all material and financial donations.\n\nWhen you donate 100 blankets, the transaction is tokenized. As the blankets move from the warehouse to the NGO coordinator, and finally to the verified recipient, each step is recorded. You can track your exact donation on our public dashboard. This level of transparency not only ensures zero leakage but also builds a stronger, more trusting relationship between citizens and relief organizations.",
+    content: "Trust is the cornerstone of philanthropy. In the past, donors often wondered where their contributions ended up. At Sahaayak, we utilize an immutable Blockchain ledger for all material and financial donations.\n\nWhen you donate 100 blankets, the transaction is tokenized. As the blankets move from the warehouse to the Responsible Stakeholder coordinator, and finally to the verified recipient, each step is recorded. You can track your exact donation on our public dashboard. This level of transparency not only ensures zero leakage but also builds a stronger, more trusting relationship between citizens and relief organizations.",
     author: 'Tech Architect',
     date: 'Mar 28, 2026',
     readTime: '8 min read',

@@ -180,7 +180,7 @@ export default function Page() {
           <p className="text-[10px] font-bold text-emerald-600 mt-2 flex items-center gap-1"><Plus size={10} /> Active Nodes</p>
         </div>
         <div className="bg-white p-8 rounded-[2.5rem] border border-[var(--border)] shadow-sm group hover:border-blue-500 transition-all">
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 group-hover:text-blue-500 transition-colors">NGO Partners</p>
+          <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 group-hover:text-blue-500 transition-colors">Responsible Stakeholder Partners</p>
           <p className="text-4xl font-black font-mukta text-[var(--ink)]">{cities.reduce((acc, c) => acc + (c.ngoCount || 0), 0)}</p>
           <p className="text-[10px] font-bold text-blue-600 mt-2 uppercase tracking-widest">Global Verified</p>
         </div>
@@ -223,7 +223,7 @@ export default function Page() {
               <div className="grid grid-cols-2 gap-4 relative z-10 mt-auto">
                 <div className="bg-white/80 backdrop-blur-sm p-4 rounded-3xl border border-white/50">
                   <div className="flex items-center gap-2 text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">
-                    <Building2 size={12} className="text-[var(--saffron)]" /> NGOs
+                    <Building2 size={12} className="text-[var(--saffron)]" /> Responsible Stakeholders
                   </div>
                   <p className="text-xl font-black font-mukta">{city.ngoCount}</p>
                 </div>
@@ -284,7 +284,7 @@ export default function Page() {
               
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Initial NGOs</label>
+                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Initial Responsible Stakeholders</label>
                   <input 
                     type="number" 
                     value={newCity.ngoCount}

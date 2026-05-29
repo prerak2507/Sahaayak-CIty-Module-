@@ -85,7 +85,7 @@ export default function GlobalEntitiesPage() {
                     </td>
                     <td className="px-8 py-6 text-right">
                        <button 
-                        onClick={() => toggleStatus(e.id, e.status || 'active', e.name || 'NGO')}
+                        onClick={() => toggleStatus(e.id, e.status || 'active', e.name || 'Responsible Stakeholder')}
                         className="text-[10px] font-black uppercase tracking-widest text-slate-900 hover:text-red-600 border border-slate-200 px-4 py-2 rounded-xl transition-all hover:bg-white hover:shadow-lg"
                        >
                          {e.status === 'active' ? 'SUSPEND NODE' : 'RESTORE NODE'}

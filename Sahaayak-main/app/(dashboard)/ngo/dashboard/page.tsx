@@ -30,7 +30,7 @@ export default function NgoDashboard() {
     // Stats Listener
     const unsubStats = onSnapshot(needsRef, async (snapshot) => {
       const allNeeds = snapshot.docs.map(doc => doc.data());
-      // Filter out government needs to show only NGO-assigned needs
+      // Filter out government needs to show only Responsible Stakeholder-assigned needs
       const needs = allNeeds.filter(n => n.assignment_type !== 'government');
       
       setStats({
@@ -104,7 +104,7 @@ export default function NgoDashboard() {
       {/* Command Center Header */}
       <div className="flex justify-between items-center bg-white p-6 rounded-2xl border border-[var(--border)] shadow-sm">
         <div>
-          <h1 className="text-3xl font-bold font-mukta mb-1 text-[var(--ink)]">NGO Command Center</h1>
+          <h1 className="text-3xl font-bold font-mukta mb-1 text-[var(--ink)]">Responsible Stakeholder Command Center</h1>
           <p className="text-[var(--ink-muted)] font-medium">Disha Foundation • Central Delhi Node</p>
         </div>
         <Link href="/ngo/needs/new" className="btn-primary shadow-lg shadow-[var(--saffron-glow)] hidden sm:flex">

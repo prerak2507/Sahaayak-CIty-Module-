@@ -223,7 +223,7 @@ Your response MUST be a single valid JSON object matching the following structur
 }
 
 Specific rules for the JSON:
-1. "assigned_department" and "secondary_department" MUST be selected from this set of MCD departments: 'pwd', 'health_sanitation', 'water_works', 'drainage', 'electricity', 'encroachment', 'fire_safety'.
+1. "assigned_department" and "secondary_department" MUST be selected from this set of City departments: 'pwd', 'health_sanitation', 'water_works', 'drainage', 'electricity', 'encroachment', 'fire_safety'.
 2. For scenario 'waterlogging': set assigned_department to 'drainage' and secondary_department to 'pwd'. Landmark coordinates must be around Minto Bridge underpass (approx Lat 28.6329, Lng 77.2238) or ITO.
 3. For scenario 'aqi': set assigned_department to 'health_sanitation' and secondary_department to 'pwd' (or 'fire_safety'). Landmark coordinates must be around Anand Vihar ISBT (approx Lat 28.6468, Lng 77.3160) or Bawana.
 4. For scenario 'frothing': set assigned_department to 'water_works' and secondary_department to 'drainage'. Landmark coordinates must be around Kalindi Kunj Yamuna Barrage (approx Lat 28.5462, Lng 77.3160) or ITO Barrage.

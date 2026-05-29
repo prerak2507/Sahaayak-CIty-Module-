@@ -65,7 +65,7 @@ export default function Page() {
                    <div><p className="font-bold text-sm">Force Critical-Only Dispatch</p><p className="text-[10px] text-gray-500">Auto-assign volunteers only when Urgency Score &gt; 8.5</p></div>
                    <div className="w-12 h-6 bg-[var(--saffron)] rounded-full relative"><div className="absolute right-1 top-1 w-4 h-4 bg-white rounded-full" /></div>
                 </div>
-                <div><label className="label">Monthly NGO Report Quota</label><input type="range" className="w-full accent-[var(--saffron)]" defaultValue="80" /><div className="flex justify-between text-[10px] text-gray-600 font-bold mt-2"><span>10 reports</span><span>UPPER LIMIT: 500 reports</span></div></div>
+                <div><label className="label">Monthly Responsible Stakeholder Report Quota</label><input type="range" className="w-full accent-[var(--saffron)]" defaultValue="80" /><div className="flex justify-between text-[10px] text-gray-600 font-bold mt-2"><span>10 reports</span><span>UPPER LIMIT: 500 reports</span></div></div>
             </div>
          </section>
 

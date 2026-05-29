@@ -46,7 +46,7 @@ export default function NgoTasks() {
         ] as any[]);
       } else {
         const allNeeds = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as any[];
-        // Filter out government needs to show only NGO-assigned needs and filter out unverified bulk-imported needs
+        // Filter out government needs to show only Responsible Stakeholder-assigned needs and filter out unverified bulk-imported needs
         setLocalNeeds(allNeeds.filter(n => 
           n.assignment_type !== 'government' && 
           !n.pending_verification && 
@@ -96,18 +96,18 @@ export default function NgoTasks() {
             const notifRef = doc(collection(db, 'notifications'));
             const userNgoName = user?.email?.includes('asha') ? 'Asha Relief Foundation' :
                                 user?.email?.includes('redcross') ? 'Red Cross Delhi' :
-                                user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner NGO';
+                                user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner Responsible Stakeholder';
 
             await setDoc(notifRef, {
               id: notifRef.id,
               user_id: 'demo-govt-001', // Government Commissioner kavita.patel@gujarat.gov.in
-              text: `🤝 NGO Task Update: "${userNgoName}" transitioned "${draggedNeed.title}" to ${targetStatus}.`,
+              text: `🤝 Responsible Stakeholder Task Update: "${userNgoName}" transitioned "${draggedNeed.title}" to ${targetStatus}.`,
               type: 'CRITICAL',
               is_read: false,
               created_at: new Date().toISOString(),
               details: {
-                title: `NGO Task Transition`,
-                desc: `Task "${draggedNeed.title}" (ID: ${draggedNeed.id}) was moved to "${targetStatus}" by NGO Coordinator (${user?.email || 'N/A'}).`,
+                title: `Responsible Stakeholder Task Transition`,
+                desc: `Task "${draggedNeed.title}" (ID: ${draggedNeed.id}) was moved to "${targetStatus}" by Responsible Stakeholder Coordinator (${user?.email || 'N/A'}).`,
                 department: 'all',
                 urgencyScore: draggedNeed.urgency_score || 5.0
               }
@@ -143,7 +143,7 @@ export default function NgoTasks() {
           await updateDoc(needRef, { 
             status: 'completed',
             archive_requested: true,
-            routing_reason: 'NGO requested completion audit.'
+            routing_reason: 'Responsible Stakeholder requested completion audit.'
           });
         }
 
@@ -151,18 +151,18 @@ export default function NgoTasks() {
         const notifRef = doc(collection(db, 'notifications'));
         const userNgoName = user?.email?.includes('asha') ? 'Asha Relief Foundation' :
                             user?.email?.includes('redcross') ? 'Red Cross Delhi' :
-                            user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner NGO';
+                            user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner Responsible Stakeholder';
 
         await setDoc(notifRef, {
           id: notifRef.id,
           user_id: 'demo-govt-001', // Government Commissioner
-          text: `🤝 NGO Task Archive Request: "${userNgoName}" requested closure audit for "${title}".`,
+          text: `🤝 Responsible Stakeholder Task Archive Request: "${userNgoName}" requested closure audit for "${title}".`,
           type: 'CRITICAL',
           is_read: false,
           created_at: new Date().toISOString(),
           details: {
-            title: `NGO Archive Request`,
-            desc: `NGO Coordinator requested a final verification audit and closure for "${title}" (ID: ${id}).`,
+            title: `Responsible Stakeholder Archive Request`,
+            desc: `Responsible Stakeholder Coordinator requested a final verification audit and closure for "${title}" (ID: ${id}).`,
             department: 'all',
             urgencyScore: 7.5
           }
@@ -198,7 +198,7 @@ export default function NgoTasks() {
       });
       
       await updateDoc(doc(db, 'needs', selectedNeedForAssign.id), {
-        status: 'in_progress', // NGO volunteer assignments shift status to in_progress dynamically
+        status: 'in_progress', // Responsible Stakeholder volunteer assignments shift status to in_progress dynamically
         assigned_volunteer_id: volunteerId
       });
 
@@ -206,19 +206,19 @@ export default function NgoTasks() {
       const notifRef = doc(collection(db, 'notifications'));
       const userNgoName = user?.email?.includes('asha') ? 'Asha Relief Foundation' :
                           user?.email?.includes('redcross') ? 'Red Cross Delhi' :
-                          user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner NGO';
+                          user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner Responsible Stakeholder';
       
       const vName = volunteers.find(v => v.id === volunteerId)?.name || 'a volunteer';
 
       await setDoc(notifRef, {
         id: notifRef.id,
         user_id: 'demo-govt-001', // Government Commissioner
-        text: `🤝 NGO Assignment: "${userNgoName}" assigned volunteer "${vName}" to task "${selectedNeedForAssign.title}".`,
+        text: `🤝 Responsible Stakeholder Assignment: "${userNgoName}" assigned volunteer "${vName}" to task "${selectedNeedForAssign.title}".`,
         type: 'CRITICAL',
         is_read: false,
         created_at: new Date().toISOString(),
         details: {
-          title: `NGO Volunteer Assigned`,
+          title: `Responsible Stakeholder Volunteer Assigned`,
           desc: `Volunteer "${vName}" was assigned to task "${selectedNeedForAssign.title}" (ID: ${selectedNeedForAssign.id}) by "${userNgoName}".`,
           department: 'all',
           urgencyScore: selectedNeedForAssign.urgency_score || 5.0

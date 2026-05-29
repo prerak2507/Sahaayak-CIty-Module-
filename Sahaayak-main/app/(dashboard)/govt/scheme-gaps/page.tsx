@@ -137,7 +137,7 @@ export default function SchemeGapAnalysisPage() {
           { action: "Deploy AI drainage monitoring across Ward 4-7", impact: "Prevents 62% of monsoon waterlogging", timeline: "30-60 days" },
           { action: "Launch vernacular mental health helpline", impact: "Covers 85% of underserved population", timeline: "60-90 days" }
         ],
-        policy_recommendation: "Establishing a rapid-disbursement fund utilizing the existing NGO network could reduce fulfillment delays by 4.2 days.",
+        policy_recommendation: "Establishing a rapid-disbursement fund utilizing the existing Responsible Stakeholder network could reduce fulfillment delays by 4.2 days.",
         data_summary: `Analysis across ${govtNeeds.length} active needs in ${Object.keys(categoryDistribution).length} categories.`
       });
     } finally {
@@ -169,12 +169,12 @@ export default function SchemeGapAnalysisPage() {
       console.error(err);
       toast.error("Draft generation failed.", { id: "policy-draft" });
       setPolicyDraft({
-        title: "MCD Policy Brief: Scheme Coverage Deficit Mitigation Strategy",
+        title: "City Policy Brief: Scheme Coverage Deficit Mitigation Strategy",
         brief: `The Municipal Corporation of Delhi's AI analysis has identified significant coverage deficits. With an overall score of ${analysisResult?.overall_coverage_score || 58}%, critical intervention is required.\n\nPrimary deficit areas include post-disaster financial assistance, urban drainage maintenance, and vernacular mental health support.\n\nThis office recommends the immediate establishment of a Municipal Rapid Response Fund with an initial corpus of ₹15 Crore.`,
         key_directives: [
           "Establish Municipal Rapid Response Fund (₹15 Cr) within 30 days",
           "Deploy AI predictive maintenance across key departments",
-          "Launch vernacular community health program with partner NGOs"
+          "Launch vernacular community health program with partner Responsible Stakeholders"
         ]
       });
     } finally {

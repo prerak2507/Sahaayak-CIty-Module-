@@ -24,7 +24,7 @@ export default function Page() {
     const q = query(collection(db, 'volunteers'), orderBy('updated_at', 'desc'));
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      // Determine this NGO coordinator's affiliated organization
+      // Determine this Responsible Stakeholder coordinator's affiliated organization
       const userEmail = user?.email || '';
       const userNgo = userEmail.includes('asha') ? 'Asha Relief Foundation' :
                       userEmail.includes('redcross') ? 'Red Cross Delhi' :
@@ -76,7 +76,7 @@ export default function Page() {
         };
       });
 
-      // Filter volunteers so NGO only sees their own team
+      // Filter volunteers so Responsible Stakeholder only sees their own team
       const filteredDemo = demoVolunteers.filter(v => v.ngo_name === userNgo);
       const filteredDb = dbVolunteers.filter(v => v.ngo_name === userNgo);
       const allVolunteers = [...filteredDb, ...filteredDemo];

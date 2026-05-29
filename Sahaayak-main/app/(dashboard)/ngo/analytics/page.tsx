@@ -15,7 +15,7 @@ export default function Page() {
       {/* HEADER */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <h1 className="text-3xl font-bold font-mukta text-[var(--ink)]">NGO Intelligence Center</h1>
+          <h1 className="text-3xl font-bold font-mukta text-[var(--ink)]">Responsible Stakeholder Intelligence Center</h1>
           <p className="text-[var(--ink-muted)] mt-1 font-medium">Real-time performance telemetry and resource utilization metrics.</p>
         </div>
         <div className="flex gap-3">

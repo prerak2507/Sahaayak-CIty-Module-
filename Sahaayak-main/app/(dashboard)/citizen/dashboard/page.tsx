@@ -98,7 +98,7 @@ export default function CitizenDashboard() {
 
       // AUTO DISPATCH LOGIC (25 Upvotes)
       if (newUpvotes === 25 && issue.status === 'reported') {
-        toast('Community Consensus Reached! AI routing task to MCD...', { icon: '🤖', duration: 4000 });
+        toast('Community Consensus Reached! AI routing task to City...', { icon: '🤖', duration: 4000 });
         try {
           await fetch('/api/ai/autonomous-dispatch', {
             method: 'POST',
@@ -128,7 +128,7 @@ export default function CitizenDashboard() {
       const issueRef = doc(db, 'needs', issue.id);
       await updateDoc(issueRef, { upvotes: 25 });
       toast.success("Simulated 25 upvotes!");
-      toast('Community Consensus Reached! AI routing task to MCD...', { icon: '🤖', duration: 4000 });
+      toast('Community Consensus Reached! AI routing task to City...', { icon: '🤖', duration: 4000 });
       await fetch('/api/ai/autonomous-dispatch', {
         method: 'POST',
         body: JSON.stringify({ needId: issue.id }),
@@ -289,7 +289,7 @@ export default function CitizenDashboard() {
               <div>
                 <h4 className="text-sm font-black text-slate-800 mb-1">How Escalation Works</h4>
                 <p className="text-xs text-slate-600 leading-relaxed max-w-md">
-                  Because you are a new user, your reports require community verification. Once a report reaches <strong className="text-blue-600">25 upvotes</strong> from other citizens, it is automatically escalated and dispatched to MCD contractors. Build your Trust Score to bypass this limit!
+                  Because you are a new user, your reports require community verification. Once a report reaches <strong className="text-blue-600">25 upvotes</strong> from other citizens, it is automatically escalated and dispatched to City contractors. Build your Trust Score to bypass this limit!
                 </p>
               </div>
             </div>
@@ -308,7 +308,7 @@ export default function CitizenDashboard() {
                 <span className="font-black text-slate-800">{stats.issuesReported}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <span className="text-xs font-bold text-slate-500">Resolved by MCD</span>
+                <span className="text-xs font-bold text-slate-500">Resolved by City</span>
                 <span className="font-black text-emerald-600">{stats.resolved}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">

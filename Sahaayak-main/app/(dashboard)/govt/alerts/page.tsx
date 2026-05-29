@@ -32,7 +32,7 @@ const SEED_ALERTS = [
     lng: 77.2090,
     volunteersRequired: 200,
     fundingRequired: 0,
-    actionLabel: 'Acknowledge & Notify NGOs',
+    actionLabel: 'Acknowledge & Notify Responsible Stakeholders',
     notifiedNgosCount: 0,
     fundingAuthorized: 0
   },
@@ -214,7 +214,7 @@ export default function CriticalAlertsPage() {
   // 2. Action: Acknowledge & Dispatch Broadcasts
   const handleAcknowledgeAlert = async (alertId: string) => {
     setIsTransmitting(prev => ({ ...prev, [alertId]: true }));
-    toast.loading("Encrypting telemetry & transmitting warning vectors to active NGO registers...", { id: "mobilize-toast" });
+    toast.loading("Encrypting telemetry & transmitting warning vectors to active Responsible Stakeholder registers...", { id: "mobilize-toast" });
     
     setTimeout(async () => {
       try {
@@ -237,7 +237,7 @@ export default function CriticalAlertsPage() {
           created_at: new Date().toISOString()
         });
 
-        toast.success("Acknowledge Success! Directives broadcasted to 14 NGOs.", { id: "mobilize-toast", icon: "📡" });
+        toast.success("Acknowledge Success! Directives broadcasted to 14 Responsible Stakeholders.", { id: "mobilize-toast", icon: "📡" });
       } catch (err) {
         console.error(err);
         toast.error("Transmission bridge handshake failed.", { id: "mobilize-toast" });
@@ -254,7 +254,7 @@ export default function CriticalAlertsPage() {
       return;
     }
 
-    toast.loading("Validating MCD Treasury limits & applying Digital Signature...", { id: "treasury-toast" });
+    toast.loading("Validating City Treasury limits & applying Digital Signature...", { id: "treasury-toast" });
     
     setTimeout(async () => {
       try {
@@ -334,12 +334,12 @@ export default function CriticalAlertsPage() {
       lng,
       volunteersRequired: newVols,
       fundingRequired: newFunds,
-      actionLabel: newSeverity === 'critical' ? 'Acknowledge & Notify NGOs' : 'Authorize Emergency Funds',
+      actionLabel: newSeverity === 'critical' ? 'Acknowledge & Notify Responsible Stakeholders' : 'Authorize Emergency Funds',
       notifiedNgosCount: 0,
       fundingAuthorized: 0
     };
 
-    toast.loading("Broadcasting secure Central Directive across MCD infrastructure...", { id: "deploy-toast" });
+    toast.loading("Broadcasting secure Central Directive across City infrastructure...", { id: "deploy-toast" });
     
     setTimeout(async () => {
       try {
@@ -419,7 +419,7 @@ export default function CriticalAlertsPage() {
             </h3>
           </div>
           <div className="bg-slate-900/60 backdrop-blur border border-slate-850 px-5 py-3 rounded-2xl text-left">
-            <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-0.5">NGOs Mobilized</p>
+            <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-0.5">Responsible Stakeholders Mobilized</p>
             <h3 className="text-2xl font-black text-emerald-400 font-mukta flex items-center gap-1">
               <Users size={18} className="text-emerald-400 animate-bounce" />
               {totalNgosAlerted}
@@ -675,7 +675,7 @@ export default function CriticalAlertsPage() {
                           <div className="grid grid-cols-2 gap-3 text-[10px] pt-1">
                             {alert.notifiedNgosCount > 0 && (
                               <div className="bg-slate-950 px-3 py-2 rounded-xl border border-slate-900">
-                                <span className="text-slate-500 block text-[8px] uppercase tracking-wider font-bold">NGOs Alerted</span>
+                                <span className="text-slate-500 block text-[8px] uppercase tracking-wider font-bold">Responsible Stakeholders Alerted</span>
                                 <span className="text-emerald-400 font-bold font-mono">{alert.notifiedNgosCount} Channels Active</span>
                               </div>
                             )}
@@ -711,7 +711,7 @@ export default function CriticalAlertsPage() {
                               </>
                             ) : (
                               <>
-                                <Globe size={13} /> Acknowledge & Notify NGOs
+                                <Globe size={13} /> Acknowledge & Notify Responsible Stakeholders
                               </>
                             )}
                           </button>
@@ -762,7 +762,7 @@ export default function CriticalAlertsPage() {
                         </div>
                         
                         <p className="text-[8px] text-slate-500 italic text-left leading-relaxed">
-                          By confirming, you apply digital warrant signature "Dr. Kavita Patel" as active MCD Municipal Command representative.
+                          By confirming, you apply digital warrant signature "Dr. Kavita Patel" as active City Municipal Command representative.
                         </p>
                       </div>
                     )}
@@ -933,7 +933,7 @@ export default function CriticalAlertsPage() {
                     <p>{`> `}PING {selectedAlert.zone.toUpperCase()}_NODE... OK</p>
                     <p>{`> `}SEVERITY_MAPPING: {selectedAlert.severity.toUpperCase()}</p>
                     {selectedAlert.status === 'acknowledged' ? (
-                      <p>{`> `}DISPATCH_ACTIVE: Mobilized {selectedAlert.notifiedNgosCount || 14} NGO endpoints.</p>
+                      <p>{`> `}DISPATCH_ACTIVE: Mobilized {selectedAlert.notifiedNgosCount || 14} Responsible Stakeholder endpoints.</p>
                     ) : (
                       <p>{`> `}GRID_TELEMETRY: Waiting administrative warrant authorization.</p>
                     )}

@@ -9,7 +9,7 @@ import { GlobalCitySync } from '@/components/shared/GlobalCitySync';
 export const metadata: Metadata = {
   title: 'Sahaayak — Connecting Community Needs to Volunteers',
   description: 'AI-powered civic platform connecting community needs with the right volunteers in minutes. Multilingual, real-time, built for India.',
-  keywords: ['volunteer', 'community', 'India', 'NGO', 'social impact', 'SDG'],
+  keywords: ['volunteer', 'community', 'India', 'Responsible Stakeholder', 'social impact', 'SDG'],
 };
 
 export default function RootLayout({

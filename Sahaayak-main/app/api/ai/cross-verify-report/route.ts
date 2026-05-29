@@ -27,7 +27,7 @@ export async function POST(req: Request) {
 
     const prompt = `You are a strict municipal AI inspector. You are given an image and a user-provided description of a civic/social issue.
     Your job is to verify that the user's description accurately reflects what is in the image.
-    The issue could be municipal (potholes, garbage, broken streetlights) or NGO-related (injured animals, homeless in need of shelter, illegal tree cutting).
+    The issue could be municipal (potholes, garbage, broken streetlights) or Responsible Stakeholder-related (injured animals, homeless in need of shelter, illegal tree cutting).
     
     User Description: "${userDescription}"
 

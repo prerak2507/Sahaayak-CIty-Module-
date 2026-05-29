@@ -86,7 +86,7 @@ export async function generateImpactSummary(
 ): Promise<string> {
   try {
     const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
-    const prompt = `Write a 2-3 paragraph impact narrative for NGO "${ngoName}".
+    const prompt = `Write a 2-3 paragraph impact narrative for Responsible Stakeholder "${ngoName}".
 Stats: ${stats.tasksCompleted} tasks completed, ${stats.peopleHelped} people helped, ${stats.hours} volunteer hours.
 Top categories: ${stats.topCategories.join(', ')}
 Write in a warm, professional, report-ready tone suitable for an impact report. Keep it under 200 words.`;

@@ -143,7 +143,7 @@ export default function CompliancePage() {
             <div className="p-6 space-y-6">
               {[
                 { title: 'Biometric Multi-Factor Auth', desc: 'Enforce fingerprint/face verification for all admins.', active: true },
-                { title: 'Automatic Node Suspension', desc: 'Auto-disable NGOs with >3 low-quality reports.', active: true },
+                { title: 'Automatic Node Suspension', desc: 'Auto-disable Responsible Stakeholders with >3 low-quality reports.', active: true },
                 { title: 'Data Encryption (AES-256)', desc: 'Encrypt all sensitive community data at rest.', active: true },
                 { title: 'L5 Autonomous Oversight', desc: 'Allow AI to intervene in critical life-safety dispatch.', active: false }
               ].map((policy, i) => (

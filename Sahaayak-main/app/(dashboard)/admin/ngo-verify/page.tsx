@@ -18,7 +18,7 @@ export default function Page() {
       if (snap.empty) {
         setNgos([
           { id: 'demo-1', name: 'Helping Hands Foundation', registration_no: '88/RJ/2024', created_at: new Date(Date.now() - 86400000 * 2).toISOString(), verification_status: 'pending' },
-          { id: 'demo-2', name: 'Saurashtra Relief Hub', registration_no: 'NGO-4421-B', created_at: new Date(Date.now() - 86400000 * 5).toISOString(), verification_status: 'under_review' },
+          { id: 'demo-2', name: 'Saurashtra Relief Hub', registration_no: 'Responsible Stakeholder-4421-B', created_at: new Date(Date.now() - 86400000 * 5).toISOString(), verification_status: 'under_review' },
           { id: 'demo-3', name: 'Niti Seva Kendra', registration_no: 'REG-9910-S', created_at: new Date(Date.now() - 86400000 * 1).toISOString(), verification_status: 'pending' }
         ]);
       } else {
@@ -36,7 +36,7 @@ export default function Page() {
         verification_status: status,
         verified_at: status === 'verified' ? new Date().toISOString() : null
       });
-      toast.success(`NGO ${status === 'verified' ? 'verified' : 'rejected'} successfully`);
+      toast.success(`Responsible Stakeholder ${status === 'verified' ? 'verified' : 'rejected'} successfully`);
     } catch (error) {
       toast.error('Failed to update status');
     }
@@ -50,7 +50,7 @@ export default function Page() {
           <h1 className="text-2xl md:text-3xl font-bold font-mukta text-[var(--ink)] tracking-tight">
             Institutional Verification Queue
           </h1>
-          <p className="text-[var(--ink-muted)] mt-1 font-medium">Review legal documentation and authorize NGO access to the Sahaayak network.</p>
+          <p className="text-[var(--ink-muted)] mt-1 font-medium">Review legal documentation and authorize Responsible Stakeholder access to the Sahaayak network.</p>
         </div>
         <div className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-xl text-xs font-bold uppercase tracking-widest">
           <Shield size={14} /> Compliance Mode
@@ -102,7 +102,7 @@ export default function Page() {
         {!loading && ngos.length === 0 && (
           <div className="bg-[var(--surface-2)] rounded-3xl border-2 border-dashed border-[var(--border)] p-20 text-center">
             <Shield className="mx-auto text-gray-300 mb-4" size={48} />
-            <p className="text-xl font-bold font-mukta text-gray-600">All NGOs Verified</p>
+            <p className="text-xl font-bold font-mukta text-gray-600">All Responsible Stakeholders Verified</p>
             <p className="text-sm text-gray-600 mt-2">The verification queue is currently empty.</p>
           </div>
         )}

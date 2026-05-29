@@ -570,7 +570,7 @@ export default function Page() {
                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Simulated Active Dispatcher</span>
              </div>
           </div>
-          <span className="text-[8px] font-mono text-slate-500">MCD SECURED TELEMETRY LOCKS</span>
+          <span className="text-[8px] font-mono text-slate-500">City SECURED TELEMETRY LOCKS</span>
         </div>
       </div>
     </div>

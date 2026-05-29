@@ -286,14 +286,14 @@ export default function VolunteerDashboard() {
                 chats.map(chat => (
                   <button 
                     key={chat.id}
-                    onClick={() => setActiveChat({ id: chat.participants.find((p: string) => p !== user?.id), name: 'NGO Coordinator' })}
+                    onClick={() => setActiveChat({ id: chat.participants.find((p: string) => p !== user?.id), name: 'Responsible Stakeholder Coordinator' })}
                     className="card p-4 bg-white border-[var(--border)] hover:border-[var(--saffron)] transition-all text-left flex items-center gap-4 group"
                   >
                     <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-[var(--saffron-light)] group-hover:text-[var(--saffron)] transition-colors">
                       <User size={24} />
                     </div>
                     <div className="flex-1 overflow-hidden">
-                       <p className="text-sm font-bold text-[var(--ink)]">NGO Coordinator</p>
+                       <p className="text-sm font-bold text-[var(--ink)]">Responsible Stakeholder Coordinator</p>
                        <p className="text-[10px] text-[var(--ink-muted)] truncate">{chat.last_message || 'Start coordination...'}</p>
                     </div>
                     <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -301,7 +301,7 @@ export default function VolunteerDashboard() {
                 ))
               ) : (
                 <div className="md:col-span-2 p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                  <p className="text-sm text-slate-400 font-bold">No active chats yet. Connect with NGOs through task assignments.</p>
+                  <p className="text-sm text-slate-400 font-bold">No active chats yet. Connect with Responsible Stakeholders through task assignments.</p>
                 </div>
               )}
             </div>

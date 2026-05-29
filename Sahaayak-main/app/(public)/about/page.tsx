@@ -13,7 +13,7 @@ const coreValues = [
   {
     icon: ShieldCheck,
     title: "Verification First",
-    desc: "Every civic report and NGO CSV upload is validated through AI spatial-audit checks to guarantee legitimacy and optimize resource allocation.",
+    desc: "Every civic report and Responsible Stakeholder CSV upload is validated through AI spatial-audit checks to guarantee legitimacy and optimize resource allocation.",
     color: "text-emerald-600",
     bg: "bg-emerald-50/50 border border-emerald-100"
   },
@@ -44,7 +44,7 @@ const simulatorScenarios = [
       steps: [
         { title: "Manual Complaint File", desc: "Citizen files a complaint on a static web form. The report is placed in an unsorted database queue." },
         { title: "Administrative Sorting", desc: "A PWD clerk reviews the queue after 4 days. Re-categorizes the location coordinates manually." },
-        { title: "NGO Siloed Search", desc: "A local NGO attempts to clear nearby drains but has zero info on public blockages, duplicating efforts." },
+        { title: "Responsible Stakeholder Siloed Search", desc: "A local Responsible Stakeholder attempts to clear nearby drains but has zero info on public blockages, duplicating efforts." },
         { title: "Sub-Optimal Dispatch", desc: "A standard crew is sent without specialized high-capacity pumping machinery, delaying drainage by another week." },
         { title: "Belated Resolution", desc: "Drainage is eventually cleared after severe local flooding, transit gridlocks, and community economic damage." }
       ]
@@ -54,8 +54,8 @@ const simulatorScenarios = [
       steps: [
         { title: "GIS Remote Sensing", desc: "Satellite anomaly sweep automatically logs liquid pooling signature at Minto Bridge coordinates instantly." },
         { title: "AI Dispatch & Routing", desc: "The engine matches the waterlogging severity, maps it to PWD, and flags it on the Commissioner command deck." },
-        { title: "Skill-Matched Dispatch", desc: "MCD crew lead (Ramesh Kumar - Drainage specialist) is dispatched instantly with designated high-capacity pumps." },
-        { title: "NGO-Civil Sync", desc: "Vetted NGO volunteers are automatically routed on the map dashboard to coordinate traffic detours and assist citizens." },
+        { title: "Skill-Matched Dispatch", desc: "City crew lead (Ramesh Kumar - Drainage specialist) is dispatched instantly with designated high-capacity pumps." },
+        { title: "Responsible Stakeholder-Civil Sync", desc: "Vetted Responsible Stakeholder volunteers are automatically routed on the map dashboard to coordinate traffic detours and assist citizens." },
         { title: "Telemetry Audit Closure", desc: "Spatial coordinates log dry conditions, and a telemetry verification audit instantly closes the ticket." }
       ]
     }
@@ -70,7 +70,7 @@ const simulatorScenarios = [
       steps: [
         { title: "Sensor Capture Ignored", desc: "Air telemetry logs AQI of 480, but data is only consolidated into daily reports on a manual schedule." },
         { title: "Emergency Deliberation", desc: "After 3 days of heavy pollution, the authority sits for physical meetings to declare emergency spray protocols." },
-        { title: "Blind NGO Relief", desc: "NGOs distribute N95 masks on their own using WhatsApp lists, entirely missing the highly toxic street clusters." },
+        { title: "Blind Responsible Stakeholder Relief", desc: "Responsible Stakeholders distribute N95 masks on their own using WhatsApp lists, entirely missing the highly toxic street clusters." },
         { title: "Siloed Water Spraying", desc: "Tankers spray water randomly based on public requests rather than targeting toxic hotspots, yielding minimal impact." },
         { title: "Delayed Air Relief", desc: "Wind patterns eventually disperse the smog layer after causing major public health hospital admissions." }
       ]
@@ -80,7 +80,7 @@ const simulatorScenarios = [
       steps: [
         { title: "Predictive AQI Trigger", desc: "IoT grid telemetry registers AQI spike > 450. Sahaayak immediately initiates environmental emergency mode." },
         { title: "Autonomous Dispatch", desc: "AI maps the closest active water tankers and routes them instantly along the Anand Vihar transit terminals." },
-        { title: "Smart NGO Command Sync", desc: "Local NGO squads receive geodated hot zones in their app to distribute masks directly in high-density toxic points." },
+        { title: "Smart Responsible Stakeholder Command Sync", desc: "Local Responsible Stakeholder squads receive geodated hot zones in their app to distribute masks directly in high-density toxic points." },
         { title: "Continuous Telemetry", desc: "Water spray tankers feed coordinate progress to the GIS deck, validating particulate matter suppression." },
         { title: "Commissioner Overview", desc: "The command dashboard visualizes active particulate reduction graphs in real-time, closing the crisis cycle." }
       ]
@@ -97,7 +97,7 @@ const simulatorScenarios = [
         { title: "Social Media Cry", desc: "Citizen uploads a photo of thick white chemical foam at Kalindi Kunj. No official report is formally created." },
         { title: "Jurisdictional Dispute", desc: "Departments argue over authority (Irrigation vs. Jal Board vs. Environment). File is passed for 8 days." },
         { title: "Manual Lab Sampling", desc: "Inspectors are sent to fetch physically bottled water samples. Chemical lab results take 6 additional days." },
-        { title: "NGO Hazardous Cleanup", desc: "Civic volunteers try to clean the water manually without protective equipment, causing severe health risks." },
+        { title: "Responsible Stakeholder Hazardous Cleanup", desc: "Civic volunteers try to clean the water manually without protective equipment, causing severe health risks." },
         { title: "Chemical Neutralizer", desc: "After public outcry, neutralizers are ordered and applied. The environmental ecosystem has already collapsed." }
       ]
     },
@@ -107,7 +107,7 @@ const simulatorScenarios = [
         { title: "Satellite Signature Match", desc: "Multi-spectral remote sensing scans chemical foam indices, flagging severe phosphate levels at Kalindi Kunj." },
         { title: "Sovereign Audit Override", desc: "System bypasses bureaucratic hoops, issuing an overriding environmental dispatch under Delhi Jal Board." },
         { title: "Bio-Waste Crew Dispatch", desc: "AI dispatches certified Bio-Waste Specialists equipped with protective gear and chemical neutralizers." },
-        { title: "NGO Coordination HUD", desc: "Sahaayak maps a strict danger perimeter. Synced NGOs distribute safety notices to fishers and communities." },
+        { title: "Responsible Stakeholder Coordination HUD", desc: "Sahaayak maps a strict danger perimeter. Synced Responsible Stakeholders distribute safety notices to fishers and communities." },
         { title: "Spatial Proof Audit", desc: "Telemetry verifies successful spraying and foam dissipation, uploading coordinates and chemical index data." }
       ]
     }
@@ -145,7 +145,7 @@ export default function AboutPage() {
               </span>
             </h1>
             <p className="text-lg md:text-xl text-slate-550 max-w-3xl mx-auto font-medium leading-relaxed mt-4">
-              Traditional public systems are built for filing paperwork. Sahaayak is engineered to coordinate action, uniting municipal government power and NGO agility on a single geodetic command deck.
+              Traditional public systems are built for filing paperwork. Sahaayak is engineered to coordinate action, uniting municipal government power and Responsible Stakeholder agility on a single geodetic command deck.
             </p>
           </motion.div>
         </div>
@@ -208,7 +208,7 @@ export default function AboutPage() {
                   </div>
                   <div className="space-y-1">
                     <h4 className="text-sm font-black text-slate-800 uppercase tracking-wide">
-                      2. The NGO & Volunteer Coordination Gap
+                      2. The Responsible Stakeholder & Volunteer Coordination Gap
                     </h4>
                     <p className="text-[12px] text-slate-550 leading-relaxed font-medium">
                       Grassroots groups distribute relief using disparate WhatsApp chats and outdated spreadsheets. This geographic blindness causes volunteer duplications in central, high-profile neighborhoods, leaving marginalized slums and outer wards completely neglected.
@@ -225,7 +225,7 @@ export default function AboutPage() {
                       3. The Sovereign Multi-Tenant Solution
                     </h4>
                     <p className="text-[12px] text-slate-550 leading-relaxed font-medium">
-                      Sahaayak resolves this fragmentation by establishing a secure command hierarchy. Municipal authorities hold supreme oversight, validation audits, and automated department dispatch commands, while registered NGOs operate synchronously to claim tasks, geocode coordinates, and upload reports.
+                      Sahaayak resolves this fragmentation by establishing a secure command hierarchy. Municipal authorities hold supreme oversight, validation audits, and automated department dispatch commands, while registered Responsible Stakeholders operate synchronously to claim tasks, geocode coordinates, and upload reports.
                     </p>
                   </div>
                 </div>
@@ -278,7 +278,7 @@ export default function AboutPage() {
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-emerald-550 flex items-center justify-center font-black text-sm shrink-0 shadow-sm text-white">3</div>
                     <div className="space-y-1">
                       <h4 className="text-sm font-black text-slate-900">Sovereign Audit Ledger</h4>
-                      <p className="text-slate-550 text-[11.5px] leading-relaxed">Every NGO status change, volunteer verification, or bulk CSV upload is processed through AI geodetic validation, preventing fraudulent requests and establishing absolute database integrity.</p>
+                      <p className="text-slate-550 text-[11.5px] leading-relaxed">Every Responsible Stakeholder status change, volunteer verification, or bulk CSV upload is processed through AI geodetic validation, preventing fraudulent requests and establishing absolute database integrity.</p>
                     </div>
                   </div>
                 </div>
@@ -425,7 +425,7 @@ export default function AboutPage() {
                 <div className="bg-emerald-50/50 border border-emerald-100 p-4 rounded-2xl flex items-center gap-3">
                   <Sparkles size={16} className="text-emerald-500 shrink-0 animate-pulse" />
                   <p className="text-[11px] text-emerald-850 leading-relaxed font-semibold">
-                    Result: AI automates verification and routing instantly, matching skill assets to the issue coordinate while NGOs operate in sync, minimizing resolution delays.
+                    Result: AI automates verification and routing instantly, matching skill assets to the issue coordinate while Responsible Stakeholders operate in sync, minimizing resolution delays.
                   </p>
                 </div>
 
@@ -490,7 +490,7 @@ export default function AboutPage() {
                     <XCircle size={15} className="text-red-500 shrink-0 mt-0.5" />
                     <div>
                       <p className="text-[11px] font-extrabold text-slate-700">Zero Grassroots Link</p>
-                      <p className="text-[10px] text-slate-400">NGOs, CSRs, and local relief operations are isolated, causing duplicates and geographic gaps.</p>
+                      <p className="text-[10px] text-slate-400">Responsible Stakeholders, CSRs, and local relief operations are isolated, causing duplicates and geographic gaps.</p>
                     </div>
                   </div>
 
@@ -547,7 +547,7 @@ export default function AboutPage() {
                     <CheckCircle2 size={15} className="text-emerald-500 shrink-0 mt-0.5" />
                     <div>
                       <p className="text-[11px] font-extrabold text-slate-850">Sovereign Collaboration</p>
-                      <p className="text-[10px] text-slate-500">Unites NGOs and Municipal departments in a shared geodetic map dashboard, with government override control.</p>
+                      <p className="text-[10px] text-slate-500">Unites Responsible Stakeholders and Municipal departments in a shared geodetic map dashboard, with government override control.</p>
                     </div>
                   </div>
 
@@ -653,11 +653,11 @@ export default function AboutPage() {
         <div className="max-w-4xl mx-auto px-4 text-center relative z-10 space-y-8">
           <h2 className="text-4xl md:text-5xl font-bold font-mukta leading-tight text-slate-900">Ready to join the network?</h2>
           <p className="text-base text-slate-500 max-w-2xl mx-auto font-semibold leading-relaxed">
-            Be part of a smarter, more resilient, and coordinate-perfect future. Register your NGO or sign up as a certified partner.
+            Be part of a smarter, more resilient, and coordinate-perfect future. Register your Responsible Stakeholder or sign up as a certified partner.
           </p>
           <div className="flex justify-center">
             <Link href="/join?role=ngo" className="btn-primary px-8 py-3.5 text-sm font-mukta font-extrabold shadow-2xl hover:scale-105 transition-all text-white">
-              Register NGO
+              Register Responsible Stakeholder
             </Link>
           </div>
         </div>

@@ -21,7 +21,7 @@ export default function CitizenNotificationsPage() {
       if (list.length === 0) {
         setNotifications([
           { id: '1', title: 'Aadhar Verified', text: 'Your KYC verification was successful. You now have trusted reporting status.', type: 'SUCCESS', created_at: new Date().toISOString(), is_read: true },
-          { id: '2', title: 'Community Alert: Heavy Rain', text: 'MCD has issued a warning for heavy rainfall in your zone over the next 48 hours.', type: 'WARNING', created_at: new Date(Date.now() - 86400000).toISOString(), is_read: false }
+          { id: '2', title: 'Community Alert: Heavy Rain', text: 'City has issued a warning for heavy rainfall in your zone over the next 48 hours.', type: 'WARNING', created_at: new Date(Date.now() - 86400000).toISOString(), is_read: false }
         ]);
       } else {
         setNotifications(list);

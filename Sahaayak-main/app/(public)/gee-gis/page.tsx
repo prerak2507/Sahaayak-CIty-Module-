@@ -243,7 +243,7 @@ export default function GeeGisPage() {
                 AI Analysis Node
               </h3>
               <p className="text-indigo-200 text-sm leading-relaxed mb-4">
-                Our spatial AI model analyzes the incoming GEE feed for automated anomaly detection. 
+                Our spatial AI Engine analyzes the incoming GEE feed for automated anomaly detection. 
               </p>
               <button className="w-full py-3 bg-white/10 hover:bg-white/20 transition-colors rounded-xl font-bold text-sm text-white flex justify-center items-center gap-2 border border-white/10">
                 <Zap size={16} className="text-yellow-400" />

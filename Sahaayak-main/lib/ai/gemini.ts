@@ -111,8 +111,8 @@ export const validateNeedWithAI = async (title: string, description: string) => 
     5. Generate a premium, concise 4-6 word title for this report (e.g., "Pothole Collapse on Yagnik Road", "Sewerage Spill near Bus Station") as "auto_title".
     6. Classify the "assignment_type" as either 'ngo' or 'government' based on these criteria:
        - 'ngo': Social relief, elderly care, blood camps, shelter aid, tutoring, localized volunteer cleanups.
-       - 'government' (Municipal Corporation - MCD): Public infrastructure, road repairs/potholes, municipal pipeline leakage, public sewer overflows, public street light outages, garbage piling on main roads, illegal encroachments, public fire/safety hazards.
-       - IMPORTANT: MCD only resolves public municipal assets. Minor personal/interior house lights or domestic plumbing are not covered by MCD.
+       - 'government' (Municipal Corporation - City): Public infrastructure, road repairs/potholes, municipal pipeline leakage, public sewer overflows, public street light outages, garbage piling on main roads, illegal encroachments, public fire/safety hazards.
+       - IMPORTANT: City only resolves public municipal assets. Minor personal/interior house lights or domestic plumbing are not covered by City.
     7. If the "assignment_type" is 'government', assign the "assigned_department" as one of: 'pwd' (roads/potholes), 'drainage', 'water_works', 'electricity', 'health_sanitation', 'encroachment', 'fire_safety'. If 'ngo', set it to null.
     8. Provide a 1-sentence "routing_reason" explaining why this was routed.
     9. Parse any location details mentioned in the text. Look for Delhi landmarks or streets (e.g., "Kalavad Road", "University Road", "Yagnik Road", "Gondal Road", "Madhapar"). Return:
@@ -227,7 +227,7 @@ export const validateNeedWithAI = async (title: string, description: string) => 
     } else if (lowerDesc.includes('encroachment') || lowerDesc.includes('illegal')) {
       assignment_type = 'government';
       assigned_department = 'encroachment';
-      routing_reason = "Requires MCD enforcement officers to clear illegal encroachments.";
+      routing_reason = "Requires City enforcement officers to clear illegal encroachments.";
       auto_title = "Illegal Public Land Encroachment";
     } else if (lowerDesc.includes('fire') || lowerDesc.includes('blaze')) {
       assignment_type = 'government';
@@ -240,8 +240,8 @@ export const validateNeedWithAI = async (title: string, description: string) => 
       auto_title = "Community Food Relief Support";
     } else if (lowerDesc.includes('medical') || lowerDesc.includes('medicine') || lowerDesc.includes('clinic')) {
       assignment_type = 'ngo';
-      routing_reason = "Routed to NGO medical team for localized social health checkup assistance.";
-      auto_title = "Mobile NGO Health Checkup Camp";
+      routing_reason = "Routed to Responsible Stakeholder medical team for localized social health checkup assistance.";
+      auto_title = "Mobile Responsible Stakeholder Health Checkup Camp";
     }
 
     return { valid, assignment_type, assigned_department, routing_reason, auto_title, detected_location_name, detected_lat, detected_lng };
@@ -432,7 +432,7 @@ export const getRadarInsights = async (needs: any[]) => {
     Tasks:
     1. Identify the primary "Crisis Hotspot" (location with most/highest urgency).
     2. Detect any "Emerging Patterns" (e.g., clusters of medical needs indicating outbreak, or many food needs indicating supply chain failure).
-    3. Provide "Strategic Recommendations" for NGOs and Government.
+    3. Provide "Strategic Recommendations" for Responsible Stakeholders and Government.
     4. Predict "Cascading Risks" (what might happen next if these aren't solved).
     5. Identify a "Positive Signal" (something that looks manageable or well-covered).
 
@@ -609,7 +609,7 @@ export const forecastResourceNeeds = async (pastUsage: any[], currentTrend: stri
 // 🛡️ ADVANCED: AI Compliance Auditor
 export const auditEntityCompliance = async (ngoData: any, docs: string[]) => {
   const prompt = `
-    Audit this NGO for Sahaayak L5 Compliance.
+    Audit this Responsible Stakeholder for Sahaayak L5 Compliance.
     Data: ${JSON.stringify(ngoData)}
     Documents: ${docs.join(", ")}
     

@@ -112,7 +112,7 @@ export default function NotificationsPage() {
                       <p className={`text-sm ${n.is_read ? 'text-slate-600' : 'font-bold text-slate-900'}`}>{n.text}</p>
                       <span className="text-[10px] font-bold text-slate-400 whitespace-nowrap ml-4">{timeAgo(n.created_at?.toDate())}</span>
                    </div>
-                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{n.type || 'NGO ACTIVITY'}</p>
+                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{n.type || 'Responsible Stakeholder ACTIVITY'}</p>
                 </div>
               </div>
             </div>

@@ -24,7 +24,7 @@ export default function Page() {
       setCounts(prev => ({ ...prev, volunteers: snap.size }));
     });
     
-    // NGO Verification Queue (Real-time)
+    // Responsible Stakeholder Verification Queue (Real-time)
     const q = query(collection(db, 'ngos'), where('verification_status', 'in', ['pending', 'under_review']), limit(5));
     const unsubQueue = onSnapshot(q, (snap) => {
       const queue = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -49,7 +49,7 @@ export default function Page() {
       });
       toast.success(`${name} verified successfully!`);
     } catch (error) {
-      toast.error('Failed to verify NGO');
+      toast.error('Failed to verify Responsible Stakeholder');
     }
   };
   return (
@@ -70,7 +70,7 @@ export default function Page() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {[
           { l: 'Total Reports', v: counts.needs.toLocaleString(), t: '+12%', p: true, i: Globe2 },
-          { l: 'Active NGOs', v: counts.ngos.toLocaleString(), t: '+8', p: true, i: Building2 },
+          { l: 'Active Responsible Stakeholders', v: counts.ngos.toLocaleString(), t: '+8', p: true, i: Building2 },
           { l: 'Volunteers', v: counts.volunteers.toLocaleString(), t: '+24', p: true, i: Users },
           { l: 'Pending Verification', v: counts.pending.toLocaleString(), t: 'ACTION', p: true, i: Shield },
         ].map((s, i) => (
@@ -86,7 +86,7 @@ export default function Page() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
          <div className="lg:col-span-2 card p-8 space-y-6">
-            <h3 className="font-bold font-mukta text-xl">NGO Verification Queue</h3>
+            <h3 className="font-bold font-mukta text-xl">Responsible Stakeholder Verification Queue</h3>
              <div className="space-y-4">
                 {pendingNgos.map((n) => (
                   <div key={n.id} className="flex items-center justify-between p-4 bg-[var(--surface-2)] rounded-2xl border border-[var(--border)] group hover:bg-white hover:shadow-lg transition-all">
@@ -105,7 +105,7 @@ export default function Page() {
                 ))}
                 {pendingNgos.length === 0 && (
                   <div className="text-center py-8 text-gray-600 text-xs font-bold uppercase tracking-widest bg-gray-50 rounded-2xl border border-dashed">
-                    No NGOs in Verification Queue
+                    No Responsible Stakeholders in Verification Queue
                   </div>
                 )}
              </div>

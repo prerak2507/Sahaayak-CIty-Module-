@@ -135,7 +135,7 @@ export default function Page() {
     const pad = (n: number) => n.toString().padStart(2, '0');
     const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     return [
-      { time: timeStr, text: "System Boot: MCD Command Node Active.", category: "system" },
+      { time: timeStr, text: "System Boot: City Command Node Active.", category: "system" },
       { time: timeStr, text: "AI Router synchronized with Firestore needs stream.", category: "ai" },
       { time: timeStr, text: "All 7 departmental telemetry bridges established.", category: "network" }
     ];
@@ -191,7 +191,7 @@ export default function Page() {
     // 🚀 OPTIMIZATION: Bounded queries prevent large collections from freezing the main thread
     const ngosQuery = query(collection(db, 'ngos'), where('city', '==', formattedCity), limit(100));
     const unsubNgos = onSnapshot(ngosQuery, (snap) => {
-      // Simulate real-looking NGO numbers if the database is empty for this city
+      // Simulate real-looking Responsible Stakeholder numbers if the database is empty for this city
       const mockNgos = formattedCity === 'Delhi' ? 24 : formattedCity === 'Mumbai' ? 32 : formattedCity === 'Rajkot' ? 14 : 18;
       setStats(prev => ({ ...prev, ngos: snap.size > 0 ? snap.size : mockNgos }));
     });
@@ -330,7 +330,7 @@ export default function Page() {
                 assigned_worker_title: bestMatch.title,
                 assigned_worker_avatar: bestMatch.avatar,
                 status: 'dispatched',
-                routing_reason: `Autonomously matched to Senior Specialist ${bestMatch.name} (${bestMatch.title}) by MCD AI Command Optimizer.`
+                routing_reason: `Autonomously matched to Senior Specialist ${bestMatch.name} (${bestMatch.title}) by City AI Command Optimizer.`
               });
               
               addSystemLog(`AI Route: Dispatched task "${task.title.slice(0, 15)}..." to ${bestMatch.name}`, 'dispatch');
@@ -445,7 +445,7 @@ export default function Page() {
     return <GovtWorkerDashboard />;
   }
 
-  // ━━━ 3. EXECUTIVE COMMISSIONER (MCD HEAD) DASHBOARD ━━━
+  // ━━━ 3. EXECUTIVE COMMISSIONER (City HEAD) DASHBOARD ━━━
   const reportsCount = allGovtNeeds.length;
   const alertsCount = allGovtNeeds.filter(n => (n.urgency_score || 0) >= 8).length;
 
@@ -462,7 +462,7 @@ export default function Page() {
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="space-y-2">
             <span className="text-[9px] font-black text-blue-400 tracking-[0.25em] bg-blue-950/60 border border-blue-900/60 px-3 py-1 rounded-full uppercase flex items-center gap-1.5 w-max">
-              <Radio size={12} className="text-blue-400 animate-pulse" /> MCD Operations Command Suite
+              <Radio size={12} className="text-blue-400 animate-pulse" /> City Operations Command Suite
             </span>
             <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight font-mukta mt-2">
               CivicPulse — Government Operations Dashboard
@@ -482,7 +482,7 @@ export default function Page() {
                   className="bg-slate-900 border border-slate-800 text-blue-400 font-extrabold text-xs px-4 py-2.5 rounded-xl appearance-none pr-8 cursor-pointer opacity-100 hover:border-blue-500/50 transition-colors"
                 >
                   <option value="ahmedabad">Ahmedabad Hub</option>
-                  <option value="delhi">Delhi MCD</option>
+                  <option value="delhi">Delhi City</option>
                   <option value="mumbai">Mumbai BMC</option>
                   <option value="rajkot">Rajkot RMC</option>
                   <option value="surat">Surat Hub</option>
@@ -521,7 +521,7 @@ export default function Page() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-slate-950 border border-slate-900 rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between h-32 shadow-2xl">
           <div className="absolute top-0 right-0 p-4 opacity-15"><Building2 size={64} style={{ color: '#60a5fa' }} /></div>
-          <span className="text-[10px] font-black tracking-[0.2em] uppercase" style={{ color: '#94a3b8' }}>Registered NGOs</span>
+          <span className="text-[10px] font-black tracking-[0.2em] uppercase" style={{ color: '#94a3b8' }}>Registered Responsible Stakeholders</span>
           <h2 className="text-4xl font-black font-mukta" style={{ color: '#60a5fa' }}>{stats.ngos}</h2>
           <span className="text-[8px] font-mono uppercase tracking-widest" style={{ color: '#64748b' }}>Verified Partnerships</span>
         </div>
@@ -742,11 +742,11 @@ export default function Page() {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: MCD SHORTCUTS & STATUS BEACONS */}
+        {/* RIGHT COLUMN: City SHORTCUTS & STATUS BEACONS */}
         <div className="lg:col-span-4 bg-slate-950 border border-slate-900 rounded-[2.5rem] p-8 shadow-2xl flex flex-col justify-between space-y-6">
           <div className="space-y-5">
             <span className="text-[10px] font-black tracking-[0.2em] uppercase flex items-center gap-1.5" style={{ color: '#60a5fa' }}>
-              <Globe size={14} className="text-blue-400 animate-pulse" /> MCD NETWORK MATRIX
+              <Globe size={14} className="text-blue-400 animate-pulse" /> City NETWORK MATRIX
             </span>
             <h3 className="text-lg font-black font-mukta" style={{ color: '#ffffff' }}>Departmental Status Beacons</h3>
             

@@ -9,7 +9,7 @@ import { DonationModal } from '@/components/shared/DonationModal';
 
 const NGOS = [
   {
-    name: 'Sanjeevani Relief NGO',
+    name: 'Sanjeevani Relief Responsible Stakeholder',
     category: 'Disaster Relief',
     location: 'Delhi, Gujarat',
     description: 'Rapid response team for flood and earthquake relief across Saurashtra.',
@@ -117,7 +117,7 @@ export default function NgosPage() {
         {/* Header Section */}
         <div className="mb-12">
           <h1 className="text-4xl md:text-5xl font-bold font-mukta text-[var(--ink)] mb-4">
-            Partner NGOs
+            Partner Responsible Stakeholders
           </h1>
           <p className="text-lg text-[var(--ink-muted)] max-w-2xl">
             Meet the organizations on the ground making a real difference. Verified, transparent, and impact-driven.
@@ -153,7 +153,7 @@ export default function NgosPage() {
           </select>
         </div>
 
-        {/* NGO Grid */}
+        {/* Responsible Stakeholder Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredNgos.map((ngo, i) => (
             <div key={i} className="card group hover:scale-[1.02] transition-all bg-white border border-[var(--border)] rounded-2xl p-6 flex flex-col h-full shadow-sm hover:shadow-xl">
@@ -210,7 +210,7 @@ export default function NgosPage() {
         <div className="mt-20 p-8 md:p-12 rounded-3xl bg-[var(--sidebar-bg)] text-white relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--saffron)] opacity-10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
           <div className="relative z-10 text-center max-w-2xl mx-auto">
-            <h2 className="text-3xl font-bold font-mukta mb-4 text-white">Are you an NGO working for change?</h2>
+            <h2 className="text-3xl font-bold font-mukta mb-4 text-white">Are you an Responsible Stakeholder working for change?</h2>
             <p className="text-gray-300 mb-8 px-4">
               Join the Sahaayak network to find verified volunteers, access disaster mode alerts, and digitize your impact reports.
             </p>

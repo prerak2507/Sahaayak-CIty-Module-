@@ -28,8 +28,8 @@ export function GovernmentSection() {
       badgeClass: 'bg-sky-50 text-sky-700 border-sky-100'
     },
     {
-      title: 'NGO & Community-Led Action',
-      description: 'Registered NGOs coordinate relief, import datasets with AI spatial audit validation, and deploy field volunteers to hot zones without duplicate effort or resource wastage.',
+      title: 'Responsible Stakeholder & Community-Led Action',
+      description: 'Registered Responsible Stakeholders coordinate relief, import datasets with AI spatial audit validation, and deploy field volunteers to hot zones without duplicate effort or resource wastage.',
       icon: <Users size={24} className="text-[#0F766E]" />,
       link: '/ngos',
       badge: 'Field Agility',

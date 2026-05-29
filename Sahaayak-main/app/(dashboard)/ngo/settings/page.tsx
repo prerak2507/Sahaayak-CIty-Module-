@@ -25,10 +25,10 @@ export default function NgoSettingsPage() {
         full_name: profile.full_name,
         // Optional: save other metadata fields
       });
-      toast.success('NGO settings and coordinator identity synced!');
+      toast.success('Responsible Stakeholder settings and coordinator identity synced!');
     } catch (error) {
       console.error(error);
-      toast.error('Failed to update NGO settings.');
+      toast.error('Failed to update Responsible Stakeholder settings.');
     } finally {
       setLoading(false);
     }
@@ -37,11 +37,11 @@ export default function NgoSettingsPage() {
   return (
     <div className="p-4 md:p-8 max-w-4xl mx-auto space-y-8 fade-in min-h-screen pb-20">
       <div>
-        <h1 className="text-3xl font-black font-mukta text-slate-900 uppercase tracking-tighter">NGO Command Settings</h1>
+        <h1 className="text-3xl font-black font-mukta text-slate-900 uppercase tracking-tighter">Responsible Stakeholder Command Settings</h1>
         <p className="text-slate-500 font-medium">Manage institutional credentials and coordinator identity.</p>
       </div>
 
-      {/* 🤝 NGO Coordinator Profile Section */}
+      {/* 🤝 Responsible Stakeholder Coordinator Profile Section */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
            <h3 className="text-lg font-bold font-mukta flex items-center gap-2 text-[var(--saffron)]"><User size={20} /> Coordinator Identity</h3>
@@ -141,7 +141,7 @@ export default function NgoSettingsPage() {
             <h4 className="text-sm font-black text-red-900 uppercase tracking-tight flex items-center gap-2">
               <ShieldAlert size={16} /> Operational Suspension
             </h4>
-            <p className="text-xs text-red-700 font-medium mt-1">Deactivating the NGO account will freeze all active missions and volunteer assignments.</p>
+            <p className="text-xs text-red-700 font-medium mt-1">Deactivating the Responsible Stakeholder account will freeze all active missions and volunteer assignments.</p>
           </div>
           <button className="px-6 py-3 bg-white text-red-600 border border-red-200 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-red-600 hover:text-white transition-all shadow-sm">
             Deactivate Hub

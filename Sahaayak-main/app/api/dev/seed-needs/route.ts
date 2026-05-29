@@ -135,7 +135,7 @@ export async function GET() {
 
     await batch.commit();
 
-    return NextResponse.json({ success: true, message: 'Seeded 20 demo incidents (Delhi/Rajkot) for MCD Matrix.' });
+    return NextResponse.json({ success: true, message: 'Seeded 20 demo incidents (Delhi/Rajkot) for City Matrix.' });
   } catch (error: any) {
     console.error(error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

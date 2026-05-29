@@ -84,7 +84,7 @@ export default function GovernmentDashboard() {
     if (typeof window !== 'undefined') {
       const allowedRoles = ['govt_officer', 'govt_employee', 'super_admin', 'platform_admin'];
       if (!isAuthenticated || !allowedRoles.includes(user?.role || '')) {
-        toast.error("Access Denied: MCD Executive Commissioner clearance required.", { id: 'auth-err' });
+        toast.error("Access Denied: City Engineer (God eye view) clearance required.", { id: 'auth-err' });
         router.push('/');
       }
     }

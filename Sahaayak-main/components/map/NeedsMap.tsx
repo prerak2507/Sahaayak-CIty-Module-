@@ -26,7 +26,7 @@ const createCustomPin = (score: number, category: string, assignmentType?: strin
   const color = score >= 8 ? '#DC2626' : score >= 6 ? '#EA580C' : score >= 4 ? '#D97706' : '#16A34A';
   const pulseClass = score >= 8 ? 'critical-pulse' : '';
   
-  // Custom pin design showing Shield for Government and Heart for NGO
+  // Custom pin design showing Shield for Government and Heart for Responsible Stakeholder
   const iconHtml = assignmentType === 'government' 
     ? `<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="filter: drop-shadow(0px 1px 2px rgba(0,0,0,0.3))"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>`
     : `<svg class="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 24 24" style="filter: drop-shadow(0px 1px 2px rgba(0,0,0,0.3))"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>`;
@@ -85,7 +85,7 @@ export default function NeedsMap() {
           upvotes: data.upvotes || 0,
           downvotes: data.downvotes || 0,
           assignment_type: data.status === 'assigned' || data.status === 'completed' ? 'government' : 'ngo',
-          assigned_department: data.status === 'assigned' ? 'MCD Rapid Response' : undefined,
+          assigned_department: data.status === 'assigned' ? 'City Rapid Response' : undefined,
           photo_urls: data.photo_urls || []
         };
       });
@@ -267,7 +267,7 @@ export default function NeedsMap() {
                   
                   {need.status === 'Verified & Assigned' ? (
                     <div className="text-[9px] font-black text-blue-600 uppercase tracking-wider mb-3 px-2 py-1 bg-blue-50 border border-blue-100 rounded-lg flex items-center gap-1.5 w-fit">
-                       <Shield size={11} className="text-blue-500 shrink-0" /> Govt: {need.assigned_department?.toUpperCase() || 'MCD'}
+                       <Shield size={11} className="text-blue-500 shrink-0" /> Govt: {need.assigned_department?.toUpperCase() || 'City'}
                     </div>
                   ) : (
                     <div className="text-[9px] font-black text-amber-600 uppercase tracking-wider mb-3 px-2 py-1 bg-amber-50 border border-amber-100 rounded-lg flex items-center gap-1.5 w-fit">
@@ -335,7 +335,7 @@ export default function NeedsMap() {
                   <span>Votes: {selectedNeed.upvotes || 0}/25</span>
                </h4>
                <p className="text-sm text-orange-800 leading-relaxed relative z-10">
-                 Reports require <strong>25 upvotes</strong> from verified citizens before being automatically assigned to MCD contractors.
+                 Reports require <strong>25 upvotes</strong> from verified citizens before being automatically assigned to City contractors.
                  Help verify if this issue is legitimate.
                </p>
                <div className="mt-4 pt-4 border-t border-orange-100 flex gap-4 relative z-10">

@@ -63,18 +63,18 @@ export default function DataIntakePage() {
       const notifRef = doc(collection(db, 'notifications'));
       const userNgoName = user?.email?.includes('asha') ? 'Asha Relief Foundation' :
                           user?.email?.includes('redcross') ? 'Red Cross Delhi' :
-                          user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner NGO';
+                          user?.email?.includes('sanjeevani') ? 'Sanjeevani Social Hub' : 'Partner Responsible Stakeholder';
 
       batch.set(notifRef, {
         id: notifRef.id,
         user_id: 'demo-govt-001', // Government Commissioner kavita.patel@gujarat.gov.in
-        text: `🚨 NGO Data Import: "${userNgoName}" uploaded ${data.length} bulk records requiring MCD verification.`,
+        text: `🚨 Responsible Stakeholder Data Import: "${userNgoName}" uploaded ${data.length} bulk records requiring City verification.`,
         type: 'CRITICAL',
         is_read: false,
         created_at: new Date().toISOString(),
         details: {
-          title: `NGO Data Import Feed [${data.length} Records]`,
-          desc: `CSV datasets uploaded by NGO Coordinator (${user?.email || 'N/A'}). Verification and department routing required.`,
+          title: `Responsible Stakeholder Data Import Feed [${data.length} Records]`,
+          desc: `CSV datasets uploaded by Responsible Stakeholder Coordinator (${user?.email || 'N/A'}). Verification and department routing required.`,
           department: 'all',
           urgencyScore: 8.5
         }
@@ -111,7 +111,7 @@ export default function DataIntakePage() {
           <h3 className="font-bold text-lg mb-2">Upload CSV Data</h3>
           <p className="text-sm text-[var(--ink-muted)] mb-4">File must contain headers. Supported columns: title, description, category, city, urgency, population.</p>
           <div className="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-3 py-2 rounded-lg font-medium mb-6 max-w-xs">
-            ⚠️ <strong>Verification Active:</strong> All bulk ingested records require MCD Government verification before appearing on active maps or dashboards.
+            ⚠️ <strong>Verification Active:</strong> All bulk ingested records require City Government verification before appearing on active maps or dashboards.
           </div>
           
           <label className="btn-primary cursor-pointer">

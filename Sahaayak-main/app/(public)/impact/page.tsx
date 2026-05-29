@@ -5,7 +5,7 @@ import RealTimeAuditingWidget from '@/components/impact/RealTimeAuditingWidget';
 export default function ImpactPage() {
   const metrics = [
     { label: 'Lives Impacted', value: '18K+', icon: <Heart className="text-red-500" /> },
-    { label: 'Verified NGOs', value: '300+', icon: <Shield className="text-blue-500" /> },
+    { label: 'Verified Responsible Stakeholders', value: '300+', icon: <Shield className="text-blue-500" /> },
     { label: 'Active Volunteers', value: '2.8K+', icon: <Globe className="text-teal-500" /> },
     { label: 'SDGs Addressed', value: '12', icon: <BarChart3 className="text-[var(--saffron)]" /> },
   ];
@@ -97,7 +97,7 @@ export default function ImpactPage() {
               href="/join" 
               className="px-8 py-4 bg-white border-2 border-indigo-600 text-indigo-600 rounded-2xl font-bold hover:bg-indigo-50 transition-all"
             >
-              Register your NGO
+              Register your Responsible Stakeholder
             </Link>
           </div>
         </div>

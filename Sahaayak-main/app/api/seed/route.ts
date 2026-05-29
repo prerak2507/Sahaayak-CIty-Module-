@@ -27,9 +27,9 @@ export async function GET() {
     // and just insert profiles if RLS allows or we use service role. Since we use service role, 
     // it will bypass RLS but foreign key to auth.users will fail unless users exist.
     // The instructions say "Demo login: 5 role buttons on login page work instantly" and uses
-    // our authStore mock users. The real DB seed is just for public data like needs and NGOs.
+    // our authStore mock users. The real DB seed is just for public data like needs and Responsible Stakeholders.
     
-    // Seed NGOs
+    // Seed Responsible Stakeholders
     const ngos = [
       {
         name: 'Disha Foundation',

@@ -156,12 +156,12 @@ Include 3 key executive directives. Respond strictly in JSON.`;
 
   if (!apiKey) {
     return NextResponse.json({
-      title: "MCD Policy Brief: Scheme Coverage Deficit Mitigation Strategy",
-      brief: `The Municipal Corporation of Delhi's AI-powered Scheme Gap Analysis has identified significant coverage deficits across multiple service delivery domains. With an overall coverage score of ${analysisData?.overall_coverage_score || 62}%, critical intervention is required to align existing government schemes with emerging community needs.\n\nPrimary deficit areas include post-disaster financial assistance mechanisms, urban drainage infrastructure maintenance, and vernacular mental health support services. Current central schemes such as PM SVANidhi, AMRUT 2.0, and Tele MANAS demonstrate structural misalignment with the rapid-response requirements of Delhi's growing urban population.\n\nThis office hereby recommends the immediate establishment of a Municipal Rapid Response Fund with an initial corpus of ₹15 Crore, deployment of AI-driven predictive maintenance systems across all 7 municipal departments, and creation of a vernacular community health outreach program in partnership with registered NGOs.\n\nImplementation shall proceed in three phases: Phase I (0-30 days) — Emergency fund establishment and interdepartmental coordination; Phase II (30-90 days) — Technology deployment and training; Phase III (90-180 days) — Full operational integration with measurable KPIs.`,
+      title: "City Policy Brief: Scheme Coverage Deficit Mitigation Strategy",
+      brief: `The Municipal Corporation of Delhi's AI-powered Scheme Gap Analysis has identified significant coverage deficits across multiple service delivery domains. With an overall coverage score of ${analysisData?.overall_coverage_score || 62}%, critical intervention is required to align existing government schemes with emerging community needs.\n\nPrimary deficit areas include post-disaster financial assistance mechanisms, urban drainage infrastructure maintenance, and vernacular mental health support services. Current central schemes such as PM SVANidhi, AMRUT 2.0, and Tele MANAS demonstrate structural misalignment with the rapid-response requirements of Delhi's growing urban population.\n\nThis office hereby recommends the immediate establishment of a Municipal Rapid Response Fund with an initial corpus of ₹15 Crore, deployment of AI-driven predictive maintenance systems across all 7 municipal departments, and creation of a vernacular community health outreach program in partnership with registered Responsible Stakeholders.\n\nImplementation shall proceed in three phases: Phase I (0-30 days) — Emergency fund establishment and interdepartmental coordination; Phase II (30-90 days) — Technology deployment and training; Phase III (90-180 days) — Full operational integration with measurable KPIs.`,
       key_directives: [
         "Establish Municipal Rapid Response Fund (₹15 Cr corpus) within 30 days",
         "Deploy AI predictive maintenance across PWD, Drainage, and Water Works departments",
-        "Launch vernacular community health program with 14 partner NGOs"
+        "Launch vernacular community health program with 14 partner Responsible Stakeholders"
       ]
     });
   }
@@ -180,7 +180,7 @@ Include 3 key executive directives. Respond strictly in JSON.`;
   } catch (err) {
     console.warn("Policy draft generation failed, using fallback:", err);
     return NextResponse.json({
-      title: "MCD Policy Brief: Scheme Coverage Deficit Mitigation Strategy",
+      title: "City Policy Brief: Scheme Coverage Deficit Mitigation Strategy",
       brief: `Analysis indicates an overall coverage score of ${analysisData?.overall_coverage_score || 62}%. Multiple critical gaps require immediate administrative action across infrastructure, health, and disaster preparedness domains.`,
       key_directives: [
         "Establish Municipal Rapid Response Fund within 30 days",
@@ -223,9 +223,9 @@ function getFallbackAnalysis(needsDistribution: any, totalNeeds: number) {
     priority_actions: [
       { action: "Establish a Municipal Rapid Disbursement Fund (₹15 Cr) for post-disaster micro-lending", impact: "Reduces reconstruction delay by 4.2 days average", timeline: "0-30 days" },
       { action: "Deploy AI-driven preventive drainage monitoring across Ward 4-7 corridors", impact: "Prevents 62% of monsoon waterlogging incidents", timeline: "30-60 days" },
-      { action: "Launch vernacular mental health helpline with 14 partner NGOs", impact: "Covers 85% of underserved population in Gujarati and Hindi", timeline: "60-90 days" }
+      { action: "Launch vernacular mental health helpline with 14 partner Responsible Stakeholders", impact: "Covers 85% of underserved population in Gujarati and Hindi", timeline: "60-90 days" }
     ],
-    policy_recommendation: `Based on ${totalNeeds || 14000} resolved needs over 6 months, establishing a rapid-disbursement fund mechanism utilizing the existing NGO network in Delhi could reduce fulfillment delays by 4.2 days.`,
+    policy_recommendation: `Based on ${totalNeeds || 14000} resolved needs over 6 months, establishing a rapid-disbursement fund mechanism utilizing the existing Responsible Stakeholder network in Delhi could reduce fulfillment delays by 4.2 days.`,
     data_summary: `Analysis conducted on ${totalNeeds || 0} active community needs across ${topCategories.length || 7} categories with cross-referencing against 12 central government schemes.`
   };
 }

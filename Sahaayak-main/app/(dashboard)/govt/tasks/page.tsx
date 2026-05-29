@@ -27,7 +27,7 @@ export default function GovernmentTasks() {
   const DEPARTMENTS = ALL_DEPARTMENTS[activeCity] || ALL_DEPARTMENTS['delhi'];
   const DEPARTMENT_EMPLOYEES = ALL_DEPARTMENT_EMPLOYEES[activeCity] || ALL_DEPARTMENT_EMPLOYEES['delhi'];
   
-  // MCD compliance audit logger
+  // City compliance audit logger
   const [auditLogs, setAuditLogs] = useState<Array<{ time: string; text: string }>>([]);
 
   const addAuditLog = (text: string) => {
@@ -59,7 +59,7 @@ export default function GovernmentTasks() {
         ] as any[]);
       } else {
         const allNeeds = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as any[];
-        // Filter out unverified NGO csv uploads and archived tasks
+        // Filter out unverified Responsible Stakeholder csv uploads and archived tasks
         setLocalNeeds(allNeeds.filter(n => !n.pending_verification && n.assignment_type !== 'pending_verification' && !n.is_archived));
       }
       setLoading(false);
@@ -276,11 +276,11 @@ export default function GovernmentTasks() {
       <div className="absolute inset-0 opacity-[0.05] pointer-events-none" 
            style={{ backgroundImage: 'radial-gradient(#3b82f6 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
 
-      {/* MCD Header Block */}
+      {/* City Header Block */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white border border-slate-200 shadow-lg shadow-slate-100/50 backdrop-blur-md p-6 rounded-[2rem] relative z-10">
         <div>
           <span className="text-[9px] font-mono text-blue-650 font-extrabold uppercase tracking-widest flex items-center gap-1">
-            <Sliders size={12} className="text-blue-600 animate-spin" /> MCD OFFICIAL CONTROL DECK
+            <Sliders size={12} className="text-blue-600 animate-spin" /> City OFFICIAL CONTROL DECK
           </span>
           <h1 className="text-3xl font-black font-mukta text-slate-850 tracking-tight mt-1 flex items-center gap-2">
             📊 Sovereign Gaps & Task Oversight Board
@@ -382,9 +382,9 @@ export default function GovernmentTasks() {
                             </div>
                           </div>
 
-                          {/* Option 2: Route to registered NGO */}
+                          {/* Option 2: Route to registered Responsible Stakeholder */}
                           <div>
-                            <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Assign to Registered NGO:</p>
+                            <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Assign to Registered Responsible Stakeholder:</p>
                             <div className="grid grid-cols-1 gap-1.5">
                               {['Red Cross Delhi', 'Asha Relief Foundation', 'Sanjeevani Social Hub'].map(ngo => (
                                 <button 
@@ -434,7 +434,7 @@ export default function GovernmentTasks() {
                         </div>
                       ) : (
                         <div className="flex items-center gap-1 bg-teal-50 text-teal-700 px-2 py-0.5 rounded text-[8px] font-black uppercase border border-teal-200">
-                          <span>NGO: {need.assigned_ngo_name || 'PENDING ASSIGNMENT'}</span>
+                          <span>Responsible Stakeholder: {need.assigned_ngo_name || 'PENDING ASSIGNMENT'}</span>
                         </div>
                       )}
                       {need.assigned_worker_name && (
@@ -519,7 +519,7 @@ export default function GovernmentTasks() {
           </div>
         </div>
 
-        {/* MCD OPERATIONS AUDIT TERMINAL */}
+        {/* City OPERATIONS AUDIT TERMINAL */}
         <div className="bg-[#0F172A] rounded-[2rem] border border-slate-800 p-6 space-y-4 shadow-2xl relative">
           <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
             🛡️ Sovereign Action Logger & Operations Audit Trail

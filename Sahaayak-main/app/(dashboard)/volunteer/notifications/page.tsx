@@ -107,14 +107,14 @@ export default function NotificationsPage() {
                 {chats.map((chat) => (
                   <button 
                     key={chat.id} 
-                    onClick={() => setActiveChat({ id: chat.participants.find((p: string) => p !== user?.id), name: 'NGO Coordinator' })}
+                    onClick={() => setActiveChat({ id: chat.participants.find((p: string) => p !== user?.id), name: 'Responsible Stakeholder Coordinator' })}
                     className="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm hover:border-[var(--saffron)] transition-all flex items-center gap-4 text-left group"
                   >
                     <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-[var(--saffron-light)] group-hover:text-[var(--saffron)] transition-colors">
                       <User size={24} />
                     </div>
                     <div className="flex-1 overflow-hidden">
-                       <p className="text-sm font-bold text-slate-900">NGO Coordinator</p>
+                       <p className="text-sm font-bold text-slate-900">Responsible Stakeholder Coordinator</p>
                        <p className="text-[10px] text-slate-500 truncate">{chat.last_message || 'New coordination message'}</p>
                     </div>
                     <div className="text-[9px] font-bold text-[var(--saffron)]">

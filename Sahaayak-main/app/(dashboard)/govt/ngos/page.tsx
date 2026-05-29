@@ -52,7 +52,7 @@ export default function Page() {
     },
     { 
         id: 4, name: 'Disha Welfare Org', type: 'Women Empowerment', d: 'District Zone 4', 
-        s: 'Verified', h: '88%', reg: 'NGO-8827-RJK', contact: 'Sneha Kapur',
+        s: 'Verified', h: '88%', reg: 'Responsible Stakeholder-8827-RJK', contact: 'Sneha Kapur',
         email: 'sneha@disha.org', phone: '+91 99001 12233',
         sectors: ['Vocational Training', 'Legal Aid'],
         bio: 'Providing livelihood support and legal counsel to women in underserved urban clusters.',
@@ -65,7 +65,7 @@ export default function Page() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
           <h1 className="text-3xl font-bold font-mukta text-[var(--ink)]">Institutional Registry</h1>
-          <p className="text-[var(--ink-muted)] mt-1 font-medium">Official government records and compliance tracking for NGOs.</p>
+          <p className="text-[var(--ink-muted)] mt-1 font-medium">Official government records and compliance tracking for Responsible Stakeholders.</p>
         </div>
         <div className="flex gap-4">
            <div className="relative w-64">
@@ -103,7 +103,7 @@ export default function Page() {
          ))}
       </div>
 
-      {/* INSTITUTIONAL NGO PROFILE MODAL */}
+      {/* INSTITUTIONAL Responsible Stakeholder PROFILE MODAL */}
       {selectedNgo && (
         <div className="fixed inset-0 z-[2000] flex items-center justify-center p-4 animate-in fade-in duration-300">
            <div className="absolute inset-0 bg-blue-900/60 backdrop-blur-sm" onClick={() => setSelectedNgo(null)} />
@@ -166,7 +166,7 @@ export default function Page() {
                                <div className="w-12 h-12 rounded-full bg-blue-800 flex items-center justify-center font-bold">{selectedNgo.contact[0]}</div>
                                <div>
                                   <p className="font-bold text-sm">{selectedNgo.contact}</p>
-                                  <p className="text-[10px] text-blue-300 opacity-80">NGO Lead Coordinator</p>
+                                  <p className="text-[10px] text-blue-300 opacity-80">Responsible Stakeholder Lead Coordinator</p>
                                </div>
                             </div>
                             <div className="grid grid-cols-2 gap-4 mt-6">

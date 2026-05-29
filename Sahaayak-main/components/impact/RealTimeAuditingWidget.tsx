@@ -52,7 +52,7 @@ export default function RealTimeAuditingWidget() {
         <ShieldCheck size={48} className="mx-auto mb-4 text-[var(--saffron)]" />
         <h3 className="text-2xl font-bold font-mukta mb-1">Real-time Auditing</h3>
         <p className="text-gray-500 text-sm text-center mb-6 leading-relaxed">
-          Immutable impact ledger synchronizing verified interventions from NGOs and citizens.
+          Immutable impact ledger synchronizing verified interventions from Responsible Stakeholders and citizens.
         </p>
         
         <div className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 mb-6 text-center shadow-inner">
