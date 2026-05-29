@@ -293,7 +293,7 @@ export default function StandaloneJuryPage() {
         <div className="flex items-center gap-3">
           {/* Geofence Toggle */}
           <div className="flex bg-slate-900/80 border border-white/10 rounded-xl p-1 backdrop-blur-xl">
-            {['delhi', 'rajkot'].map(sector => (
+            {['delhi', 'mumbai', 'rajkot', 'global'].map(sector => (
               <button
                 key={sector}
                 onClick={() => handleUpdateGeofenceSector(sector as any)}
@@ -325,6 +325,57 @@ export default function StandaloneJuryPage() {
          {/* Left Control Panel */}
          <div className="flex-1 flex flex-col gap-8">
            
+           {/* Section 0: Global Architecture (God Mode) */}
+           <div className="space-y-4">
+             <div className="flex items-center gap-3 mb-2">
+               <div className="w-8 h-8 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center">
+                 <Globe size={16} className="text-rose-400" />
+               </div>
+               <h2 className="text-lg font-bold text-white tracking-wide">Global Architecture Controls</h2>
+               <div className="flex-1 h-px bg-gradient-to-r from-white/10 to-transparent ml-4" />
+             </div>
+             
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+               {/* Mass Cluster Strike */}
+               <div className="relative group overflow-hidden bg-slate-900/60 border border-rose-500/20 rounded-2xl p-5 hover:border-rose-500/50 transition-all">
+                 <div className="absolute inset-0 bg-gradient-to-br from-rose-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                 <div className="relative z-10 flex flex-col h-full">
+                   <div className="flex items-center gap-3 mb-3">
+                     <div className="p-2 bg-rose-500/20 rounded-lg"><Map size={20} className="text-rose-400" /></div>
+                     <h3 className="font-bold text-rose-300">Mass Cluster Strike</h3>
+                   </div>
+                   <p className="text-xs text-slate-400 mb-6 flex-1">Generates 20 hyper-realistic civic issues simultaneously and scatters them across a 16km radius of the active city.</p>
+                   <button
+                     onClick={() => handleOverrideTrigger('mass_spawn')}
+                     disabled={isOverriding !== null || isSimulating}
+                     className="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-rose-900/50 disabled:opacity-50"
+                   >
+                     <Play size={16} /> Execute Mass Spawner
+                   </button>
+                 </div>
+               </div>
+
+               {/* Mass Auto-Dispatch */}
+               <div className="relative group overflow-hidden bg-slate-900/60 border border-cyan-500/20 rounded-2xl p-5 hover:border-cyan-500/50 transition-all">
+                 <div className="absolute inset-0 bg-gradient-to-br from-cyan-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                 <div className="relative z-10 flex flex-col h-full">
+                   <div className="flex items-center gap-3 mb-3">
+                     <div className="p-2 bg-cyan-500/20 rounded-lg"><Users size={20} className="text-cyan-400" /></div>
+                     <h3 className="font-bold text-cyan-300">Autonomous Dispatch Wave</h3>
+                   </div>
+                   <p className="text-xs text-slate-400 mb-6 flex-1">Instantly sweeps the entire database and automatically assigns all unresolved tasks to relevant local workers.</p>
+                   <button
+                     onClick={() => handleOverrideTrigger('mass_dispatch')}
+                     disabled={isOverriding !== null || isSimulating}
+                     className="w-full py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-cyan-900/50 disabled:opacity-50"
+                   >
+                     <ShieldCheck size={16} /> Trigger Mass Dispatch
+                   </button>
+                 </div>
+               </div>
+             </div>
+           </div>
+
            {/* Section 1: Autonomous Dispatch Scenarios */}
            <div className="space-y-4">
              <div className="flex items-center gap-3 mb-2">

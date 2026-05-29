@@ -109,13 +109,88 @@ export async function POST(request: Request) {
     }
 
     if (action === 'purge_all') {
-      await addDoc(collection(db, 'telemetry_logs'), { message: "[SYSTEM] Wiping Firestore /active_issues... Resetting worker states... Complete.", type: "system", timestamp: new Date().toISOString() });
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[SYSTEM] Wiping Firestore /needs... Resetting worker states... Complete.", type: "system", timestamp: new Date().toISOString() });
       const q = query(collection(db, 'needs'), where('is_simulated', '==', true));
       const snapshot = await getDocs(q);
       await Promise.all(snapshot.docs.map(docSnap => deleteDoc(doc(db, 'needs', docSnap.id))));
       const logSnapshot = await getDocs(collection(db, 'telemetry_logs'));
       await Promise.all(logSnapshot.docs.map(docSnap => deleteDoc(doc(db, 'telemetry_logs', docSnap.id))));
       return NextResponse.json({ success: true });
+    }
+
+    if (action === 'mass_spawn') {
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[MASS SPAWNER] Initiating Cluster Strike algorithm...", type: "system", timestamp: new Date().toISOString() });
+      const clusterIssues = [
+        { title: "Severely Damaged Road Surface", category: "infrastructure", dept: "roads" },
+        { title: "Burst Main Water Pipe", category: "water", dept: "water_works" },
+        { title: "Collapsed Pedestrian Walkway", category: "infrastructure", dept: "pwd" },
+        { title: "Dangerous Open Manhole", category: "safety", dept: "drainage" },
+        { title: "Overflowing Sewage", category: "sanitation", dept: "sanitation" },
+        { title: "Fallen Tree Blocking Traffic", category: "infrastructure", dept: "forest" },
+        { title: "Live Power Line Down", category: "electricity", dept: "electricity" },
+        { title: "Illegal Garbage Dumping", category: "sanitation", dept: "sanitation" },
+        { title: "Broken Traffic Signal", category: "infrastructure", dept: "traffic" },
+        { title: "Deep Pothole Cluster", category: "infrastructure", dept: "roads" }
+      ];
+
+      // Base coordinates based on active city
+      const cityCenters: Record<string, { lat: number, lng: number }> = {
+        delhi: { lat: 28.6139, lng: 77.2090 },
+        mumbai: { lat: 19.0760, lng: 72.8777 },
+        rajkot: { lat: 22.3039, lng: 70.8022 },
+        global: { lat: 28.6139, lng: 77.2090 } // Default to Delhi
+      };
+      const center = cityCenters[activeCity] || cityCenters['delhi'];
+      const cityLabel = activeCity === 'rajkot' ? 'Rajkot' : activeCity === 'mumbai' ? 'Mumbai' : 'New Delhi';
+
+      for (let i = 0; i < 20; i++) {
+        const issue = clusterIssues[i % clusterIssues.length];
+        
+        // Scatter within approx 16km radius (1 degree is ~111km, so 16km is ~0.14 degrees)
+        const radius = 0.14; 
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * radius;
+        const lat = center.lat + (Math.cos(angle) * dist);
+        const lng = center.lng + (Math.sin(angle) * dist);
+
+        await addDoc(collection(db, 'needs'), {
+          title: `${issue.title} (Simulated ${i+1})`,
+          description: `Mass simulation cluster point ${i+1}. Generated automatically for load testing and demo routing.`,
+          category: issue.category,
+          assignment_type: "government",
+          assigned_department: issue.dept,
+          urgency_score: Math.floor(Math.random() * 5) + 5,
+          latitude: lat,
+          longitude: lng,
+          location_lat: lat,
+          location_lng: lng,
+          landmark: `${cityLabel} Sector ${Math.floor(Math.random() * 50) + 1}`,
+          routing_reason: `Strictly assigned by Command AI to ${issue.dept} based on coordinate mapping.`,
+          status: "reported",
+          created_at: new Date().toISOString(),
+          city: cityLabel,
+          is_simulated: true,
+          photo_urls: []
+        });
+      }
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[MASS SPAWNER] Successfully seeded 20 hyper-realistic civic issues across a 16km radius.", type: "success", timestamp: new Date().toISOString() });
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === 'mass_dispatch') {
+      await addDoc(collection(db, 'telemetry_logs'), { message: "[DISPATCH WAVE] Initiating autonomous assignment sweep for all unresolved tasks...", type: "dispatcher", timestamp: new Date().toISOString() });
+      
+      const q = query(collection(db, 'needs'), where('status', 'in', ['reported', 'verified']));
+      const snapshot = await getDocs(q);
+      
+      let assignedCount = 0;
+      for (const docSnap of snapshot.docs) {
+        await updateDoc(doc(db, 'needs', docSnap.id), { status: 'assigned' });
+        assignedCount++;
+      }
+      
+      await addDoc(collection(db, 'telemetry_logs'), { message: `[DISPATCH WAVE] Swept and autonomously assigned ${assignedCount} field engineers.`, type: "success", timestamp: new Date().toISOString() });
+      return NextResponse.json({ success: true, count: assignedCount });
     }
 
     if (action === 'update_geofence_sector' && body.sector) {
