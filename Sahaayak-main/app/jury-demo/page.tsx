@@ -262,7 +262,7 @@ export default function StandaloneJuryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#060B19] text-slate-100 overflow-hidden flex flex-col relative font-sans selection:bg-indigo-500/30">
+    <div className="h-[100dvh] bg-[#060B19] text-slate-100 overflow-hidden flex flex-col relative font-sans selection:bg-indigo-500/30">
       
       {/* 🌌 Atmospheric Glassmorphism Background Gradients */}
       <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-indigo-900/20 blur-[140px] rounded-full pointer-events-none" />
@@ -273,7 +273,7 @@ export default function StandaloneJuryPage() {
       <div className="absolute inset-0 bg-[url('https://transparenttextures.com/patterns/cubes.png')] opacity-[0.03] pointer-events-none mix-blend-overlay"></div>
 
       {/* 💎 Glass HUD Header */}
-      <header className="relative z-20 w-full px-6 py-4 border-b border-white/5 bg-slate-950/40 backdrop-blur-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-2xl">
+      <header className="shrink-0 relative z-20 w-full px-6 py-4 border-b border-white/5 bg-slate-950/40 backdrop-blur-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-2xl">
         <div className="flex items-center gap-4">
           <div className="relative flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-indigo-500/30 shadow-[0_0_20px_rgba(99,102,241,0.2)]">
             <Cpu size={24} className="text-indigo-400" />
@@ -320,7 +320,7 @@ export default function StandaloneJuryPage() {
       </header>
       
       {/* 🚀 Main Control Deck */}
-      <div className="flex-1 flex flex-col lg:flex-row gap-6 p-4 lg:p-6 z-10 overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-6 p-4 lg:p-6 z-10 overflow-hidden">
          
          {/* Left Control Panel (Scrollable) */}
          <div className="flex-1 flex flex-col gap-8 overflow-y-auto pr-2 custom-scrollbar pb-10">
