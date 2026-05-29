@@ -116,7 +116,7 @@ export function HeroSection() {
           </h1>
 
           <p className="text-base md:text-lg text-gray-100 font-medium leading-relaxed mb-8 max-w-xl drop-shadow-sm">
-            Sahaayak bypasses clunky apps and government bureaucracies, using advanced AI to automate civic grievance intake from WhatsApp and dispatch professional municipal field crews in milliseconds, not days. We ensure rapid, transparent, and authoritative resolution for all civic infrastructure issues.
+            Sahaayak streamlines civic grievance management using advanced AI to automate issue intake directly from WhatsApp. Our AI Engine analyzes, categorizes, and seamlessly routes validated reports to the appropriate city field crews, ensuring efficient and transparent resolution for all civic infrastructure issues.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4">
