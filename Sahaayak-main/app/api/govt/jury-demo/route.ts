@@ -289,6 +289,8 @@ Specific rules for the JSON:
       urgency_score: Number(generatedData.urgency_score) || 8,
       latitude: Number(generatedData.latitude) || 28.6139,
       longitude: Number(generatedData.longitude) || 77.2090,
+      location_lat: Number(generatedData.latitude) || 28.6139,
+      location_lng: Number(generatedData.longitude) || 77.2090,
       landmark: generatedData.landmark || "New Delhi Hub",
       routing_reason: matchedPrimaryEmp
         ? `Autonomously dispatched to Primary HOD Specialist ${matchedPrimaryEmp.name} (${matchedPrimaryEmp.title})${matchedSecondaryEmp ? ` in dual-field collaboration with ${matchedSecondaryEmp.name} (${matchedSecondaryEmp.title})` : ''} via Delhi Command AI Optimizer.`

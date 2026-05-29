@@ -177,6 +177,8 @@ export default function Page() {
           status: "in_progress",
           latitude: lat,
           longitude: lng,
+          location_lat: lat,
+          location_lng: lng,
           landmark: `${activeCity} Zone ${i+1}`,
           created_at: new Date().toISOString(),
           assigned_worker_name: matchedEmp.name,
