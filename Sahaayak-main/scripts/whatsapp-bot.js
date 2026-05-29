@@ -147,7 +147,8 @@ function getGovernmentWorkerAssignment(department) {
   if (deptWorkers.length === 0) {
     return { name: "Jayesh Rathod", title: "Asphalt Maintenance Lead", avatar: "https://i.pravatar.cc/150?u=emp-pwd-1" };
   }
-  return deptWorkers[0];
+  const randomIndex = Math.floor(Math.random() * deptWorkers.length);
+  return deptWorkers[randomIndex];
 }
 
 // Bounding box / Polygon boundary validation checks

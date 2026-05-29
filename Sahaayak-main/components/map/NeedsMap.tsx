@@ -84,8 +84,11 @@ export default function NeedsMap() {
           status: data.status || 'reported',
           upvotes: data.upvotes || 0,
           downvotes: data.downvotes || 0,
-          assignment_type: data.status === 'assigned' || data.status === 'completed' ? 'government' : 'ngo',
-          assigned_department: data.status === 'assigned' ? 'City Rapid Response' : undefined,
+          assignment_type: data.status === 'assigned' || data.status === 'completed' || data.status === 'dispatched' ? 'government' : 'ngo',
+          assigned_department: data.assigned_department || 'City Rapid Response',
+          assigned_worker_name: data.assigned_worker_name,
+          assigned_worker_title: data.assigned_worker_title,
+          assigned_worker_avatar: data.assigned_worker_avatar,
           photo_urls: data.photo_urls || []
         };
       });
@@ -268,9 +271,17 @@ export default function NeedsMap() {
                   <p className="font-bold text-[var(--ink)] mb-1 leading-snug">{need.title}</p>
                   <p className="text-[10px] text-[var(--ink-muted)] mb-3 flex items-center gap-1"><Navigation size={10} />{need.ward || need.city}</p>
                   
-                  {need.status === 'Verified & Assigned' ? (
-                    <div className="text-[9px] font-black text-blue-600 uppercase tracking-wider mb-3 px-2 py-1 bg-blue-50 border border-blue-100 rounded-lg flex items-center gap-1.5 w-fit">
-                       <Shield size={11} className="text-blue-500 shrink-0" /> Govt: {need.assigned_department?.toUpperCase() || 'City'}
+                  {need.assigned_worker_name ? (
+                    <div className="text-[9px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-lg p-2 mb-3 w-full max-w-[200px] flex items-center gap-2">
+                      {need.assigned_worker_avatar ? (
+                         <img src={need.assigned_worker_avatar} alt={need.assigned_worker_name} className="w-6 h-6 rounded-full border border-indigo-200 shrink-0" />
+                      ) : (
+                         <Shield size={16} className="text-indigo-500 shrink-0" />
+                      )}
+                      <div className="flex flex-col overflow-hidden">
+                         <span className="uppercase tracking-wider truncate">Assigned: {need.assigned_worker_name}</span>
+                         <span className="text-[8px] opacity-80 leading-tight truncate">{need.assigned_worker_title || need.assigned_department}</span>
+                      </div>
                     </div>
                   ) : (
                     <div className="text-[9px] font-black text-amber-600 uppercase tracking-wider mb-3 px-2 py-1 bg-amber-50 border border-amber-100 rounded-lg flex items-center gap-1.5 w-fit">
