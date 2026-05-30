@@ -24,7 +24,7 @@ const CITY_COORDS: Record<string, { lat: number, lng: number }> = {
   pune: { lat: 18.5204, lng: 73.8567 },
 };
 
-export function PredictiveWeatherWidget({ city = 'delhi' }: { city?: string }) {
+export function PredictiveWeatherWidget({ city = 'delhi', demoMode = false }: { city?: string, demoMode?: boolean }) {
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [analysis, setAnalysis] = useState<AIAnalysis | null>(null);
   const [loading, setLoading] = useState(true);
@@ -34,6 +34,32 @@ export function PredictiveWeatherWidget({ city = 'delhi' }: { city?: string }) {
     
     const fetchWeatherAndAnalyze = async () => {
       setLoading(true);
+
+      if (demoMode) {
+        // High-stakes simulated scenario for Jury Pitch
+        setTimeout(() => {
+          if (isMounted) {
+            setWeather({
+              temp: 31,
+              precipProb: 98,
+              windSpeed: 45,
+              condition: "Severe Thunderstorm"
+            });
+            setAnalysis({
+              riskLevel: 'Critical',
+              analysis: "Severe atmospheric instability detected over the central civic grid. Unprecedented rainfall density (98% probability) combined with compromised subterranean drainage networks indicates an imminent 85% chance of localized flash flooding and catastrophic manhole overflows within T-minus 2 hours.",
+              recommendations: [
+                "Immediately deploy PWD high-capacity vacuum trucks to Sectors 4 and 9.",
+                "Issue emergency collaborative routing alerts to verified local NGOs.",
+                "Pre-emptively barricade underpasses in the North Corridor."
+              ]
+            });
+            setLoading(false);
+          }
+        }, 1800); // Fake processing delay for dramatic effect
+        return;
+      }
+
       try {
         const coords = CITY_COORDS[city.toLowerCase()] || CITY_COORDS['delhi'];
         

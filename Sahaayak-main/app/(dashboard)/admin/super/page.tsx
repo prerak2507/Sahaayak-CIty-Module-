@@ -110,7 +110,7 @@ function SuperAdminContent() {
         </div>
       </div>
 
-      <PredictiveWeatherWidget city="delhi" />
+      <PredictiveWeatherWidget city="delhi" demoMode={true} />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-8">
