@@ -117,9 +117,17 @@ export default function GovtEmployeeDashboard() {
             status: 'completed',
             ai_progress: 100,
             completed_at: new Date().toISOString(),
-            routing_reason: 'Resolved and visually verified on-site.'
+            routing_reason: `AI Verified: ${data.feedback}`,
+            resolution_image_url: compressedBase64,
+            resolution_feedback: data.feedback
           });
-          toast.success('Task marked as completed.', { icon: '✅' });
+          toast.success(
+            <div className="flex flex-col gap-1">
+              <span className="font-bold">Task Resolved Successfully!</span>
+              <span className="text-xs">{data.feedback}</span>
+            </div>, 
+            { icon: '✅', duration: 6000 }
+          );
         } else {
           toast.error('Verification failed. Please see feedback.', { icon: '❌' });
           setVerificationFeedback({ taskId: task.id, message: data.feedback });

@@ -162,7 +162,10 @@ export default function NotificationsPage() {
             routingReason: data.routing_reason,
             assignedWorkerName: data.assigned_worker_name,
             assignedWorkerTitle: data.assigned_worker_title,
-            assignedWorkerAvatar: data.assigned_worker_avatar
+            assignedWorkerAvatar: data.assigned_worker_avatar,
+            imageUrl: data.image_url,
+            resolutionImageUrl: data.resolution_image_url,
+            resolutionFeedback: data.resolution_feedback
           }
         };
       });
@@ -775,6 +778,42 @@ export default function NotificationsPage() {
                 </div>
               </div>
             </div>
+
+            {/* AI Verification Comparison for Completed Tasks */}
+            {selectedNotification.is_read && selectedNotification.details?.resolutionImageUrl && (
+              <div className="bg-slate-950/40 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <span className="text-[10px] font-black text-emerald-400 uppercase tracking-widest flex items-center gap-1.5">
+                  <CheckCircle size={14} /> AI Resolution Verified
+                </span>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest block">Original Report</span>
+                    <div className="aspect-video bg-slate-900 rounded-xl border border-slate-800 overflow-hidden relative">
+                      {selectedNotification.details?.imageUrl ? (
+                        <img src={selectedNotification.details.imageUrl} alt="Original" className="w-full h-full object-cover opacity-80" />
+                      ) : (
+                        <div className="absolute inset-0 flex items-center justify-center text-slate-700 text-xs font-mono">NO IMAGE</div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <span className="text-[9px] font-bold text-emerald-500/80 uppercase tracking-widest block">AI Confirmed Resolution</span>
+                    <div className="aspect-video bg-slate-900 rounded-xl border-2 border-emerald-900/50 overflow-hidden relative">
+                      <img src={selectedNotification.details.resolutionImageUrl} alt="Resolution" className="w-full h-full object-cover" />
+                    </div>
+                  </div>
+                </div>
+
+                {selectedNotification.details?.resolutionFeedback && (
+                  <div className="bg-emerald-950/30 p-3 rounded-xl border border-emerald-900/40">
+                    <p className="text-xs font-medium text-emerald-200 leading-relaxed">
+                      "{selectedNotification.details.resolutionFeedback}"
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Action buttons */}
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
