@@ -465,10 +465,10 @@ export default function Page() {
               <Radio size={12} className="text-blue-400 animate-pulse" /> City Operations Command Suite
             </span>
             <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight font-mukta mt-2">
-              CivicPulse — Government Operations Dashboard
+              CivicPulse — City Engineer Operations Dashboard
             </h1>
             <p className="text-slate-400 text-xs font-semibold leading-relaxed">
-              Real-time civic intelligence console for Chief Municipal Executive Commissioner, Dr. Kavita Patel
+              Real-time civic intelligence console for Chief City Engineer, Dr. Kavita Patel
             </p>
           </div>
 
