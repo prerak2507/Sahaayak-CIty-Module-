@@ -11,6 +11,7 @@ import {
 import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
 import { collection, query, orderBy, onSnapshot, where, doc, updateDoc } from 'firebase/firestore';
+import { PredictiveWeatherWidget } from '@/components/dashboard/PredictiveWeatherWidget';
 
 export default function StandaloneJuryPage() {
   // --- Core Simulation State ---
@@ -378,6 +379,11 @@ export default function StandaloneJuryPage() {
           </button>
         </div>
       </header>
+
+      {/* 🚀 Predictive Weather AI Simulator (Demo Mode) */}
+      <div className="max-w-[1600px] mx-auto w-full px-4 lg:px-8 mt-6 z-10 relative">
+        <PredictiveWeatherWidget city={activeGeofenceSector === 'global' ? 'delhi' : activeGeofenceSector} demoMode={true} />
+      </div>
       
       {/* 🚀 Main Control Deck */}
       <div className="flex-1 flex flex-col lg:flex-row gap-6 p-4 lg:p-8 z-10 max-w-[1600px] mx-auto w-full">
