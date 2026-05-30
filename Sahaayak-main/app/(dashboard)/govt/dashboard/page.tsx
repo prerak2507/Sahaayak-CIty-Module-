@@ -527,7 +527,7 @@ export default function Page() {
         </div>
         <div className="bg-slate-950 border border-slate-900 rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between h-32 shadow-2xl">
           <div className="absolute top-0 right-0 p-4 opacity-15"><Users size={64} style={{ color: '#2dd4bf' }} /></div>
-          <span className="text-[10px] font-black tracking-[0.2em] uppercase" style={{ color: '#94a3b8' }}>Active Volunteers</span>
+          <span className="text-[10px] font-black tracking-[0.2em] uppercase" style={{ color: '#94a3b8' }}>Active Field Engineers</span>
           <h2 className="text-4xl font-black font-mukta" style={{ color: '#2dd4bf' }}>{stats.volunteers}</h2>
           <span className="text-[8px] font-mono uppercase tracking-widest" style={{ color: '#64748b' }}>Grids Registered</span>
         </div>

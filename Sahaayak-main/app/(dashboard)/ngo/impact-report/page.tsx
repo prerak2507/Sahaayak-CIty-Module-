@@ -73,7 +73,7 @@ export default function Page() {
                           <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-indigo-600"><Sparkles size={20} /></div>
                           <div>
                              <p className="font-bold text-sm text-indigo-900">Include Blockchain Traceability</p>
-                             <p className="text-[10px] text-indigo-600 font-bold uppercase tracking-widest">Signed NFT Certificates for Volunteers</p>
+                             <p className="text-[10px] text-indigo-600 font-bold uppercase tracking-widest">Signed NFT Certificates for Field Engineers</p>
                           </div>
                        </div>
                        <input type="checkbox" defaultChecked className="w-6 h-6 accent-indigo-600" />
@@ -104,7 +104,7 @@ export default function Page() {
                  <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500 opacity-20 rounded-full blur-3xl translate-x-10 -translate-y-10" />
                  
                  {[
-                    { l: 'Total Volunteers Audited', v: '4,102', i: <Users size={16} /> },
+                    { l: 'Total Field Engineers Audited', v: '4,102', i: <Users size={16} /> },
                     { l: 'SDG Goals Impacted', v: '12', i: <Globe2 size={16} /> },
                     { l: 'Public Trust Score', v: '9.8/10', i: <ShieldCheck size={16} /> },
                  ].map((m, i) => (

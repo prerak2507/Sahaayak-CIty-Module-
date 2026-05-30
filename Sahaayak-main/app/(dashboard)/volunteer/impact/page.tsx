@@ -41,7 +41,7 @@ export default function VolunteerImpact() {
           <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--ink-muted)] mb-4">Certificate of Impact</h3>
           
           <h2 className="text-4xl font-serif font-bold text-[var(--ink)] mb-6 whitespace-nowrap">
-            {user?.full_name || 'Volunteer User'}
+            {user?.full_name || 'Field Engineer User'}
           </h2>
 
           <p className="text-[var(--ink-muted)] px-8 mb-8 leading-relaxed max-w-sm">

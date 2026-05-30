@@ -14,7 +14,7 @@ const POSTS = [
     image: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&q=80&w=800'
   },
   {
-    title: '5 Ways to Maximize Your Impact as a Weekend Volunteer',
+    title: '5 Ways to Maximize Your Impact as a Weekend Field Engineer',
     excerpt: 'Small efforts lead to big changes. Here is how you can help even with a busy schedule.',
     content: "You don't need to quit your day job to make a difference. Many of our most impactful volunteers contribute just 2-4 hours every weekend.\n\nHere is how to maximize that time:\n1. Setup specific notification zones in your Sahaayak profile so you only get alerts for tasks within a 5km radius.\n2. Focus on 'Verification Tasks' - these are critical for preventing fake requests and can often be done remotely or via a quick drive-by.\n3. Keep your skills updated. A certified First Aid skill badge moves you to priority dispatch for medical emergencies.\n\nEvery minute counts when a community is in need.",
     author: 'Community Lead',

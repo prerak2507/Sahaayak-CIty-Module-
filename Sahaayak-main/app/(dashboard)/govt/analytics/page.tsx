@@ -532,7 +532,7 @@ export default function Page() {
                     
                     const personnelList = [
                        { id: 'head', name: selectedDept.worker, title: selectedDept.title, avatar: selectedDept.avatar, role: 'Head of Department' },
-                       ...employees.map(e => ({ ...e, role: 'Field Agent / Volunteer' }))
+                       ...employees.map(e => ({ ...e, role: 'Field Agent / Field Engineer' }))
                     ];
 
                     return personnelList.map(person => (
@@ -602,7 +602,7 @@ export default function Page() {
                     const employees = DEPARTMENT_EMPLOYEES[selectedDept.id] || [];
                     
                     // Default fallback logic using round-robin distribution
-                    const fallbackMatch = employees[idx % employees.length] || { name: 'AI Assigned', title: 'Field Volunteer', avatar: '' };
+                    const fallbackMatch = employees[idx % employees.length] || { name: 'AI Assigned', title: 'Field Engineer', avatar: '' };
                     
                     // If the incident already has a real worker assigned from the database, use it!
                     const workerName = incident.assigned_worker_name || fallbackMatch.name;

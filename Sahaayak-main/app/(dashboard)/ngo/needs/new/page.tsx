@@ -27,7 +27,7 @@ export default function Page() {
           <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 flex gap-3 text-blue-800 text-sm">
             <span>✨</span><p>AI will automatically assign the Urgency Score and notify matching volunteers once broadcasted.</p>
           </div>
-          <button className="w-full py-4 bg-[var(--saffron)] text-white font-bold rounded-xl text-lg hover:opacity-90">Broadcast Alert to Volunteers</button>
+          <button className="w-full py-4 bg-[var(--saffron)] text-white font-bold rounded-xl text-lg hover:opacity-90">Broadcast Alert to Field Engineers</button>
         </div>
       </div>
       

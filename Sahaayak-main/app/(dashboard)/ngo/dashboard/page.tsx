@@ -145,7 +145,7 @@ export default function NgoDashboard() {
             <span className="text-xs font-bold text-blue-600 px-2 py-1 bg-blue-50 rounded">Live</span>
           </div>
           <p className="text-3xl font-bold font-mukta text-[var(--ink)]">{stats?.volunteersDeployed}</p>
-          <p className="text-sm text-[var(--ink-muted)] font-medium">Volunteers</p>
+          <p className="text-sm text-[var(--ink-muted)] font-medium">Field Engineers</p>
         </div>
 
         <div className="card bg-white hover:border-green-500 transition-colors cursor-pointer group">

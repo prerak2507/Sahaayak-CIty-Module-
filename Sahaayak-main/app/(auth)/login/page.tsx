@@ -96,7 +96,7 @@ export default function LoginPage() {
             </div>
             <div className="bg-white/5 p-4 rounded-xl border border-white/10">
               <p className="text-sm italic text-gray-300">"I love being able to help out in my own neighborhood and track the real impact I'm making."</p>
-              <p className="text-xs text-[var(--saffron)] mt-2 font-bold">— Arjun M., Volunteer</p>
+              <p className="text-xs text-[var(--saffron)] mt-2 font-bold">— Arjun M., Field Engineer</p>
             </div>
           </div>
         </div>
@@ -117,7 +117,7 @@ export default function LoginPage() {
             >
               <UserCircle size={24} />
               <div>
-                <p className="font-bold font-mukta">Volunteer</p>
+                <p className="font-bold font-mukta">Field Engineer</p>
                 <p className="text-xs opacity-80">Arjun Mehta, Delhi</p>
               </div>
             </button>

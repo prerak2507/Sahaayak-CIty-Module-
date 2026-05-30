@@ -38,7 +38,7 @@ export default function Page() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: 'Fulfillment Rate', val: '94.2%', trend: '+4.2%', positive: true, icon: TrendingUp, desc: 'vs previous period' },
-          { label: 'Active Volunteers', val: '864', trend: '+12.5%', positive: true, icon: Users, desc: 'currently deployed' },
+          { label: 'Active Field Engineers', val: '864', trend: '+12.5%', positive: true, icon: Users, desc: 'currently deployed' },
           { label: 'Mean Response', val: '8.5m', trend: '-1.2m', positive: true, icon: Clock, desc: 'time to first verification' },
           { label: 'Resource Surplus', val: 'Low', trend: 'CRITICAL', positive: false, icon: Flame, desc: 'medical kits in stock' },
         ].map((s, i) => (
@@ -66,7 +66,7 @@ export default function Page() {
          <div className="lg:col-span-2 card p-8 flex flex-col min-h-[450px]">
             <div className="flex justify-between items-center mb-10">
                 <div>
-                    <h3 className="text-xl font-bold font-mukta">Volunteer Deployment Velocity</h3>
+                    <h3 className="text-xl font-bold font-mukta">Field Engineer Deployment Velocity</h3>
                     <p className="text-xs text-gray-600 font-bold uppercase tracking-widest mt-1">Daily Engagement Matrix • {timeframe}</p>
                 </div>
                 <button onClick={() => toast.success('Downloading high-res report...')} className="p-2 hover:bg-gray-50 rounded-lg border border-[var(--border)] text-gray-600"><Download size={18} /></button>

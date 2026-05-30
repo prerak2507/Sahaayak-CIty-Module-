@@ -187,7 +187,7 @@ export default function Page() {
         <div className="bg-white p-8 rounded-[2.5rem] border border-[var(--border)] shadow-sm group hover:border-red-500 transition-all">
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 group-hover:text-red-500 transition-colors">Force Multiplier</p>
           <p className="text-4xl font-black font-mukta text-[var(--ink)]">{(cities.reduce((acc, c) => acc + (c.volunteerCount || 0), 0) / 1000).toFixed(1)}k</p>
-          <p className="text-[10px] font-bold text-red-500 mt-2 uppercase tracking-widest">Active Volunteers</p>
+          <p className="text-[10px] font-bold text-red-500 mt-2 uppercase tracking-widest">Active Field Engineers</p>
         </div>
         <div className="bg-white p-8 rounded-[2.5rem] border border-[var(--border)] shadow-sm group hover:border-emerald-500 transition-all">
           <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 group-hover:text-emerald-500 transition-colors">Node Health</p>
@@ -293,7 +293,7 @@ export default function Page() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Volunteers</label>
+                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Field Engineers</label>
                   <input 
                     type="number" 
                     value={newCity.volunteerCount}

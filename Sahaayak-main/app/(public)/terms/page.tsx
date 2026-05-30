@@ -40,7 +40,7 @@ export default function TermsPage() {
                   <Users className="text-emerald-500" />
                   <h2 className="text-2xl font-bold font-mukta m-0">2. Community Code of Conduct</h2>
                 </div>
-                <p>Sahaayak is built on mutual respect and civic duty. All users (Citizens, Volunteers, Responsible Stakeholders, and Government Officials) must adhere to the following:</p>
+                <p>Sahaayak is built on mutual respect and civic duty. All users (Citizens, Field Engineers, Responsible Stakeholders, and Government Officials) must adhere to the following:</p>
                 <ul className="list-disc pl-6 space-y-2 mt-4">
                   <li><strong>Integrity:</strong> Do not post false incidents, fake resource requirements, or misleading updates.</li>
                   <li><strong>Respect:</strong> Do not engage in harassment, hate speech, or discrimination of any kind towards other users or the communities we serve.</li>

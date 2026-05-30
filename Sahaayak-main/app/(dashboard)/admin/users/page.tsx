@@ -5,10 +5,10 @@ import toast from 'react-hot-toast';
 
 export default function Page() {
   const users = [
-    { n: 'Arjun Mehta', r: 'Volunteer', s: 'Active', k: '1.2k', d: 'Delhi' },
+    { n: 'Arjun Mehta', r: 'Field Engineer', s: 'Active', k: '1.2k', d: 'Delhi' },
     { n: 'Deepika Rao', r: 'Responsible Stakeholder Admin', s: 'Verified', k: '450', d: 'Surat' },
     { n: 'Vicky Sharma', r: 'Govt Officer', s: 'Critical', k: '8.2k', d: 'Ahmedabad' },
-    { n: 'Sneha Kapur', r: 'Volunteer', s: 'Active', k: '2.1k', d: 'Baroda' },
+    { n: 'Sneha Kapur', r: 'Field Engineer', s: 'Active', k: '2.1k', d: 'Baroda' },
   ];
 
   return (

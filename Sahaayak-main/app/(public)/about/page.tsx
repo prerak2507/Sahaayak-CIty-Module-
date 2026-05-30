@@ -208,7 +208,7 @@ export default function AboutPage() {
                   </div>
                   <div className="space-y-1">
                     <h4 className="text-sm font-black text-slate-800 uppercase tracking-wide">
-                      2. The Responsible Stakeholder & Volunteer Coordination Gap
+                      2. The Responsible Stakeholder & Field Engineer Coordination Gap
                     </h4>
                     <p className="text-[12px] text-slate-550 leading-relaxed font-medium">
                       Grassroots groups distribute relief using disparate WhatsApp chats and outdated spreadsheets. This geographic blindness causes volunteer duplications in central, high-profile neighborhoods, leaving marginalized slums and outer wards completely neglected.

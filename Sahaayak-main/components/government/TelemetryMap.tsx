@@ -219,7 +219,7 @@ export default function TelemetryMap({ employees, tasks = [], cityCenter, focusI
                   <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-2">
                     <Lock size={16} className="text-slate-400" />
                     <p className="text-[10px] text-slate-600 font-bold leading-relaxed">
-                      Location tracking disabled. Volunteer is currently off-shift.
+                      Location tracking disabled. Field Engineer is currently off-shift.
                     </p>
                   </div>
                 ) : (

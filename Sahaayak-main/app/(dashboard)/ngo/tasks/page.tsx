@@ -41,7 +41,7 @@ export default function NgoTasks() {
           { id: 'kn-2', title: 'O+ Blood required at Civil', category: 'medical', urgency_score: 9.5, status: 'verified', city: 'Delhi', district: 'Central', created_at: new Date().toISOString() },
           { id: 'kn-3', title: 'Food distribution drive', category: 'food', urgency_score: 7.1, status: 'in_progress', city: 'Delhi', district: 'Saurashtra', created_at: new Date().toISOString() },
           { id: 'kn-4', title: 'Mental health counseling', category: 'mental_health', urgency_score: 4.5, status: 'completed', city: 'Delhi', district: 'South', created_at: new Date().toISOString() },
-          { id: 'kn-5', title: '10 Volunteers for debris clearing', category: 'disaster_relief', urgency_score: 9.1, status: 'verified', city: 'Ahmedabad', district: 'Riverfront', created_at: new Date().toISOString() },
+          { id: 'kn-5', title: '10 Field Engineers for debris clearing', category: 'disaster_relief', urgency_score: 9.1, status: 'verified', city: 'Ahmedabad', district: 'Riverfront', created_at: new Date().toISOString() },
           { id: 'kn-6', title: 'Elderly checkup rounds', category: 'elderly_care', urgency_score: 6.2, status: 'reported', city: 'Surat', district: 'Adajan', created_at: new Date().toISOString() }
         ] as any[]);
       } else {
@@ -218,14 +218,14 @@ export default function NgoTasks() {
         is_read: false,
         created_at: new Date().toISOString(),
         details: {
-          title: `Responsible Stakeholder Volunteer Assigned`,
-          desc: `Volunteer "${vName}" was assigned to task "${selectedNeedForAssign.title}" (ID: ${selectedNeedForAssign.id}) by "${userNgoName}".`,
+          title: `Responsible Stakeholder Field Engineer Assigned`,
+          desc: `Field Engineer "${vName}" was assigned to task "${selectedNeedForAssign.title}" (ID: ${selectedNeedForAssign.id}) by "${userNgoName}".`,
           department: 'all',
           urgencyScore: selectedNeedForAssign.urgency_score || 5.0
         }
       });
       
-      toast.success('Volunteer assigned successfully!');
+      toast.success('Field Engineer assigned successfully!');
       setSelectedNeedForAssign(null);
     } catch (error: any) {
       toast.error('Assignment failed: ' + error.message);
@@ -307,7 +307,7 @@ export default function NgoTasks() {
                     {selectedNeedForAssign?.id === need.id && (
                       <div className="absolute inset-0 bg-white z-20 p-4 rounded-xl flex flex-col animate-in slide-in-from-bottom duration-200">
                         <div className="flex justify-between items-center mb-3">
-                          <h5 className="text-xs font-bold font-mukta">Select Volunteer</h5>
+                          <h5 className="text-xs font-bold font-mukta">Select Field Engineer</h5>
                           <button onClick={() => setSelectedNeedForAssign(null)} className="text-[var(--ink-faint)]"><X size={14} /></button>
                         </div>
                         <div className="flex-1 overflow-y-auto space-y-2">

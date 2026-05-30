@@ -257,7 +257,7 @@ export default function Page() {
          </div>
       </div>
 
-      {/* Grid of Volunteer Cards */}
+      {/* Grid of Field Engineer Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">
         {filteredVolunteers.map(v => (
           <div key={v.id} className="bg-white/90 border border-slate-200 shadow-md hover:shadow-xl hover:border-blue-400 transition-all p-6 rounded-[2rem] flex flex-col justify-between group relative overflow-hidden">

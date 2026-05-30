@@ -6,7 +6,7 @@ export default function ImpactPage() {
   const metrics = [
     { label: 'Lives Impacted', value: '18K+', icon: <Heart className="text-red-500" /> },
     { label: 'Verified Responsible Stakeholders', value: '300+', icon: <Shield className="text-blue-500" /> },
-    { label: 'Active Volunteers', value: '2.8K+', icon: <Globe className="text-teal-500" /> },
+    { label: 'Active Field Engineers', value: '2.8K+', icon: <Globe className="text-teal-500" /> },
     { label: 'SDGs Addressed', value: '12', icon: <BarChart3 className="text-[var(--saffron)]" /> },
   ];
 

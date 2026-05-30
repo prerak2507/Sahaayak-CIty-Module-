@@ -115,7 +115,7 @@ export default function Page() {
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 fade-in min-h-screen">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <h1 className="text-3xl font-bold font-mukta text-[var(--ink)]">Volunteer Network</h1>
+          <h1 className="text-3xl font-bold font-mukta text-[var(--ink)]">Field Engineer Network</h1>
           <p className="text-[var(--ink-muted)] mt-1 font-medium">Manage verified profiles and optimize deployment logistics.</p>
         </div>
         
@@ -250,7 +250,7 @@ export default function Page() {
                  
                  <div className="space-y-6">
                     <section>
-                        <h4 className="flex items-center gap-2 text-xs font-bold text-gray-600 uppercase tracking-widest mb-3">About Volunteer</h4>
+                        <h4 className="flex items-center gap-2 text-xs font-bold text-gray-600 uppercase tracking-widest mb-3">About Field Engineer</h4>
                         <p className="text-sm text-[var(--ink-muted)] leading-relaxed italic">"{selectedVolunteer.bio}"</p>
                     </section>
 
