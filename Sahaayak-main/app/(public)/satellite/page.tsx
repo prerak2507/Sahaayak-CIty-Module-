@@ -53,7 +53,7 @@ const AI_ROUTING_PROFILES: Record<string, {
   'Road Surface': {
     deptId: 'pwd',
     deptName: 'PWD Road Engineering (Potholes)',
-    workerName: 'Jayesh Rathod',
+    workerName: 'PWD Field Engineers',
     workerTitle: 'Asphalt Maintenance Lead',
     workerAvatar: 'https://i.pravatar.cc/150?u=emp-pwd-1',
     reason: 'Autonomous Geospatial AI identified road surface cracking. Dispatched PWD asphalt maintenance specialist to conduct underpass repairs and seal fissures.'

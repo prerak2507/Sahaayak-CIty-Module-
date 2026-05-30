@@ -117,7 +117,7 @@ async function writeTelemetryLog(message, type = 'info') {
 // 5. Hardcoded Employee Registry for workforce dispatch matching
 const DEPARTMENT_EMPLOYEES = {
   pwd: [
-    { id: 'emp-pwd-1', name: 'Jayesh Rathod', title: 'Asphalt Maintenance Lead', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1', phone: '+91 94280 12345' },
+    { id: 'emp-pwd-1', name: 'PWD Field Engineers', title: 'PWD Field Engineers', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1', phone: '+91 94280 12345' },
     { id: 'emp-pwd-2', name: 'Amrit Parmar', title: 'Road Maintenance Assistant', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-2', phone: '+91 94280 67890' }
   ],
   health_sanitation: [
@@ -145,7 +145,7 @@ function getGovernmentWorkerAssignment(department) {
   const dept = department || 'pwd';
   const deptWorkers = DEPARTMENT_EMPLOYEES[dept] || [];
   if (deptWorkers.length === 0) {
-    return { name: "Jayesh Rathod", title: "Asphalt Maintenance Lead", avatar: "https://i.pravatar.cc/150?u=emp-pwd-1" };
+    return { name: "PWD Field Engineers", title: "PWD Field Engineers", avatar: "https://i.pravatar.cc/150?u=emp-pwd-1" };
   }
   const randomIndex = Math.floor(Math.random() * deptWorkers.length);
   return deptWorkers[randomIndex];

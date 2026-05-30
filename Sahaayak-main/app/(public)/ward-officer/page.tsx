@@ -50,7 +50,7 @@ export default function WardOfficerDashboard() {
   // Dispatch Drawer State
   const [selectedIncident, setSelectedIncident] = useState<Incident | null>(null);
   const [crewSize, setCrewSize] = useState(2);
-  const [selectedWorker, setSelectedWorker] = useState('Jayesh Rathod');
+  const [selectedWorker, setSelectedWorker] = useState('PWD Field Engineers');
 
   // Photo Resolution Modal State
   const [resolvingIncident, setResolvingIncident] = useState<Incident | null>(null);
@@ -409,7 +409,7 @@ export default function WardOfficerDashboard() {
                   onChange={(e) => setSelectedWorker(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-800 text-teal-400 font-bold text-xs rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
                 >
-                  <option value="Jayesh Rathod">Jayesh Rathod (Asphalt Maintenance Lead)</option>
+                  <option value="PWD Field Engineers">PWD Field Engineers (PWD Field Engineers)</option>
                   <option value="Sohan Prasad">Sohan Prasad (Sewer Jetting Operator)</option>
                   <option value="Vijay Parmar">Vijay Parmar (High Voltage Lineman)</option>
                   <option value="Ramesh Koli">Ramesh Koli (Sanitation Inspector)</option>

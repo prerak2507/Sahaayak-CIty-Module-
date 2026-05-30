@@ -90,7 +90,7 @@ export const ALL_DEPARTMENTS: Record<string, any[]> = {
     { id: 'health_sanitation', name: 'Sanitation', worker: 'Pankaj Patel', title: 'Chief Sanitation Commissioner', avatar: 'https://i.pravatar.cc/150?u=pune-hod-san', defaultLatency: '2.5 hours', health: 'HIGH LOAD', statusColor: 'bg-amber-500' },
     { id: 'water_works', name: 'Water Works', worker: 'Revanth Reddy', title: 'Senior Water Works Director', avatar: 'https://i.pravatar.cc/150?u=pune-hod-wat', defaultLatency: '1.2 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
     { id: 'drainage', name: 'Sewerage & Drainage', worker: 'Ratan Tata', title: 'Superintendent', avatar: 'https://i.pravatar.cc/150?u=pune-hod-dra', defaultLatency: '3.1 hours', health: 'CRITICAL', statusColor: 'bg-rose-500' },
-    { id: 'electricity', name: 'Power & Grid', worker: 'Jayesh Rathod', title: 'Grid Chief Commissioner', avatar: 'https://i.pravatar.cc/150?u=pune-hod-ele', defaultLatency: '0.9 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
+    { id: 'electricity', name: 'Power & Grid', worker: 'PWD Field Engineers', title: 'Grid Chief Commissioner', avatar: 'https://i.pravatar.cc/150?u=pune-hod-ele', defaultLatency: '0.9 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
     { id: 'encroachment', name: 'Encroachment', worker: 'Zoramthanga', title: 'Senior Encroachment Director', avatar: 'https://i.pravatar.cc/150?u=pune-hod-enc', defaultLatency: '4.0 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
     { id: 'fire_safety', name: 'Fire Safety', worker: 'Priya Verma', title: 'Chief Fire Officer (CFO)', avatar: 'https://i.pravatar.cc/150?u=pune-hod-fir', defaultLatency: '0.2 hours', health: 'STABLE', statusColor: 'bg-emerald-500' },
   ],
@@ -112,7 +112,7 @@ export const getDeptIcon = (deptId: string, size = 16) => {
 export const ALL_DEPARTMENT_EMPLOYEES: Record<string, Record<string, any[]>> = {
   delhi: {
     pwd: [
-      { id: 'emp-pwd-1', name: 'Jayesh Rathod', title: 'Asphalt Maintenance Lead', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1', defaultStatus: 'DISPATCHED', completionRate: '99%', phone: '+91 94281 99999', expertise: ['General'] },
+      { id: 'emp-pwd-1', name: 'PWD Field Engineers', title: 'PWD Field Engineers', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1', defaultStatus: 'DISPATCHED', completionRate: '99%', phone: '+91 94281 99999', expertise: ['General'] },
       { id: 'emp-delhi-pwd-1', name: 'Karsanbhai Patel', title: 'Field Engineer', avatar: 'https://i.pravatar.cc/150?u=emp-1', defaultStatus: 'DISPATCHED', completionRate: '85%', phone: '+91 6268606373', expertise: ['General'] },
       { id: 'emp-delhi-pwd-2', name: 'Adi Godrej', title: 'Field Engineer', avatar: 'https://i.pravatar.cc/150?u=emp-2', defaultStatus: 'DISPATCHED', completionRate: '86%', phone: '+91 7849956094', expertise: ['General'] },
       { id: 'emp-delhi-pwd-3', name: 'Mahesh Reddy', title: 'Field Engineer', avatar: 'https://i.pravatar.cc/150?u=emp-3', defaultStatus: 'DISPATCHED', completionRate: '94%', phone: '+91 7932379207', expertise: ['General'] },

@@ -15,7 +15,7 @@ import toast from 'react-hot-toast';
 // 👥 Field Technicians per Department for automatic dispatches
 const DEPARTMENT_EMPLOYEES: Record<string, Array<{ id: string; name: string; title: string; avatar: string; defaultStatus: string; phone: string }>> = {
   pwd: [
-    { id: 'emp-pwd-1', name: 'Jayesh Rathod', title: 'Asphalt Maintenance Lead', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1', defaultStatus: 'DISPATCHED', phone: '+91 94280 12345' },
+    { id: 'emp-pwd-1', name: 'PWD Field Engineers', title: 'PWD Field Engineers', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1', defaultStatus: 'DISPATCHED', phone: '+91 94280 12345' },
     { id: 'emp-pwd-2', name: 'Amrit Parmar', title: 'Road Maintenance Assistant', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-2', defaultStatus: 'STANDBY', phone: '+91 94280 67890' }
   ],
   health_sanitation: [
@@ -757,7 +757,7 @@ export default function NotificationsPage() {
                     {selectedNotification.details?.routingReason || 
                      ((selectedNotification.type === 'CRITICAL') 
                         ? "🚨 CRITICAL SEVERITY: Recommended for direct HOD collaborative crew assembly. Joint team effort required."
-                        : "Directly assigned to Field Specialist Jayesh Rathod by automated load balancer due to stable severity index.")
+                        : "Directly assigned to Field Specialist PWD Field Engineers by automated load balancer due to stable severity index.")
                     }
                   </p>
                   {selectedNotification.details?.assignedWorkerName && (

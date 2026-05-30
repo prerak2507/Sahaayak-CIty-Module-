@@ -29,7 +29,7 @@ async function fix() {
   
   for (const docSnap of snapshot.docs) {
     const data = docSnap.data();
-    if (data.assigned_worker_name === 'Jayesh Rathod' || data.assigned_department === 'pwd') {
+    if (data.assigned_worker_name === 'PWD Field Engineers' || data.assigned_department === 'pwd') {
       console.log(`Updating document ID: ${docSnap.id}`);
       await updateDoc(docSnap.ref, {
         assigned_department: 'health_sanitation',
