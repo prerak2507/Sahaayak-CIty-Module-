@@ -184,7 +184,7 @@ const DEMO_USERS: Record<string, Profile> = {
     id: 'demo-employee-pwd-1',
     phone: '+919876543230',
     email: 'jayesh.rathod@rmc.gov.in',
-    full_name: 'PWD Field Engineers',
+    full_name: 'Jayesh Rathod (PWD Field Engineer)',
     avatar_url: null,
     profile_image: 'https://i.pravatar.cc/150?u=emp-pwd-1',
     role: 'govt_employee',

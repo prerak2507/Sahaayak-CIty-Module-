@@ -18,7 +18,7 @@ export interface RmcWorker {
 
 export const MCD_WORKER_REGISTRY: RmcWorker[] = [
   // PWD Department (roads/potholes)
-  { id: 'emp-pwd-1', name: 'PWD Field Engineers', role: 'technician', department: 'pwd', title: 'PWD Field Engineers', skills: ['asphalt', 'pothole', 'road', 'filling', 'paving', 'tar'], efficiency: 0.92 },
+  { id: 'emp-pwd-1', name: 'Jayesh Rathod', role: 'technician', department: 'pwd', title: 'PWD Field Engineer', skills: ['asphalt', 'pothole', 'road', 'filling', 'paving', 'tar'], efficiency: 0.92 },
   { id: 'emp-pwd-2', name: 'Amrit Parmar', role: 'technician', department: 'pwd', title: 'Road Maintenance Assistant', skills: ['road', 'sweeping', 'shoveling', 'gravel', 'cleaning'], efficiency: 0.88 },
   { id: 'emp-pwd-3', name: 'Karsan Bhai', role: 'technician', department: 'pwd', title: 'Senior Pothole Technician', skills: ['pothole', 'structural', 'concrete', 'asphalt', 'bridge'], efficiency: 0.95 },
 

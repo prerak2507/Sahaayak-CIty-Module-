@@ -15,7 +15,7 @@ import toast from 'react-hot-toast';
 // 👥 Field Technicians per Department for automatic dispatches
 const DEPARTMENT_EMPLOYEES: Record<string, Array<{ id: string; name: string; title: string; avatar: string; defaultStatus: string; phone: string }>> = {
   pwd: [
-    { id: 'emp-pwd-1', name: 'PWD Field Engineers', title: 'PWD Field Engineers', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1', defaultStatus: 'DISPATCHED', phone: '+91 94280 12345' },
+    { id: 'emp-pwd-1', name: 'Jayesh Rathod', title: 'PWD Field Engineer', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-1', defaultStatus: 'DISPATCHED', phone: '+91 94280 12345' },
     { id: 'emp-pwd-2', name: 'Amrit Parmar', title: 'Road Maintenance Assistant', avatar: 'https://i.pravatar.cc/150?u=emp-pwd-2', defaultStatus: 'STANDBY', phone: '+91 94280 67890' }
   ],
   health_sanitation: [
