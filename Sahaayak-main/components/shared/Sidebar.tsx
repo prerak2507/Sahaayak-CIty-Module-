@@ -47,7 +47,7 @@ const ROLE_NAV: Record<string, NavItem[]> = {
     { href: '/ngo/needs', label: 'Needs', icon: AlertTriangle },
     { href: '/ngo/needs/new', label: 'New Need', icon: PlusCircle },
     { href: '/ngo/tasks', label: 'Task Board', icon: Columns3 },
-    { href: '/ngo/volunteers', label: 'Volunteers', icon: Users },
+    { href: '/ngo/volunteers', label: 'Field Engineers', icon: Users },
     { href: '/ngo/analytics', label: 'Analytics', icon: BarChart3 },
 
     { href: '/ngo/settings', label: 'Settings', icon: Settings },
@@ -57,7 +57,7 @@ const ROLE_NAV: Record<string, NavItem[]> = {
     { href: '/ngo/needs', label: 'Needs', icon: AlertTriangle },
     { href: '/ngo/needs/new', label: 'New Need', icon: PlusCircle },
     { href: '/ngo/tasks', label: 'Task Board', icon: Columns3 },
-    { href: '/ngo/volunteers', label: 'Volunteers', icon: Users },
+    { href: '/ngo/volunteers', label: 'Field Engineers', icon: Users },
     { href: '/ngo/notifications', label: 'Alerts', icon: Bell },
     { href: '/ngo/analytics', label: 'Analytics', icon: BarChart3 },
 
@@ -114,7 +114,7 @@ const ROLE_NAV: Record<string, NavItem[]> = {
 
 const ROLE_LABELS: Record<string, string> = {
   citizen: 'VERIFIED CITIZEN',
-  volunteer: 'VOLUNTEER',
+  volunteer: 'FIELD ENGINEER',
   ngo_admin: 'Responsible Stakeholder ADMIN',
   ngo_coordinator: 'Responsible Stakeholder COORDINATOR',
   ngo_reporter: 'Responsible Stakeholder REPORTER',

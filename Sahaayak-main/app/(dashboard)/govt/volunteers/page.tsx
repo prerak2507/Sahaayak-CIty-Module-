@@ -153,7 +153,7 @@ export default function Page() {
       toast.promise(promise, {
         loading: `Requisitioning ${volunteerName}...`,
         success: `Successfully assigned ${volunteerName} to "${targetNeed.title}"!`,
-        error: 'Failed to assign volunteer.'
+        error: 'Failed to assign field engineer.'
       });
 
       setIsAssigningNeedId(null);
@@ -184,10 +184,10 @@ export default function Page() {
             <Sliders size={12} className="text-blue-600 animate-spin" /> City OFFICIAL CONTROL DECK
           </span>
           <h1 className="text-3xl font-black font-mukta text-slate-850 tracking-tight mt-1 flex items-center gap-2">
-            🛡️ Voluntary Taskforce Control Center
+            🛡️ Field Engineer Control Center
           </h1>
           <p className="text-[10px] font-bold text-slate-450 uppercase tracking-widest mt-0.5">
-            Sovereign district-wide oversight, AI talent deployment, and Responsible Stakeholder volunteer dispatch orchestration.
+            Sovereign district-wide oversight, AI talent deployment, and Responsible Stakeholder field engineer dispatch orchestration.
           </p>
         </div>
         
@@ -220,10 +220,10 @@ export default function Page() {
             <div className="lg:col-span-8 space-y-4">
                <div className="flex items-center gap-3 text-blue-400 mb-2">
                   <Sparkles size={24} className="animate-pulse" />
-                  <h2 className="text-lg font-black uppercase tracking-widest font-mukta !text-white">AI Voluntary Talent Scout</h2>
+                  <h2 className="text-lg font-black uppercase tracking-widest font-mukta !text-white">AI Field Engineer Talent Scout</h2>
                </div>
                <p className="text-slate-350 font-medium text-base leading-relaxed italic border-l-2 border-blue-500 pl-4">
-                  {isAiLoading ? 'Synthesizing district needs and volunteer competencies...' : aiScout?.strategy || 'Analyzing ward-level voluntary capacity and emergency hotspots...'}
+                  {isAiLoading ? 'Synthesizing district needs and field engineer competencies...' : aiScout?.strategy || 'Analyzing ward-level field engineer capacity and emergency hotspots...'}
                </p>
                
                <div className="flex flex-wrap gap-4 pt-4">
