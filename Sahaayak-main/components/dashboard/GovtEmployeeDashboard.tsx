@@ -229,7 +229,7 @@ export default function GovtEmployeeDashboard() {
                           <AlertTriangle className="shrink-0 mt-0.5" size={18} />
                           <div>
                             <p className="font-bold mb-1">AI Verification Failed</p>
-                            <p>{verificationFeedback.message}</p>
+                            <p>{verificationFeedback?.message}</p>
                           </div>
                         </div>
                       )}
