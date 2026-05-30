@@ -111,17 +111,7 @@ export default function LoginPage() {
             Try Sahaayak instantly (No signup needed)
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button 
-              onClick={() => handleDemoLogin('volunteer')}
-              className="flex items-center gap-3 p-3 rounded-xl border border-[var(--saffron)] bg-[var(--saffron-light)] text-[var(--saffron-dark)] hover:bg-[var(--saffron)] hover:text-white transition-all text-left"
-            >
-              <UserCircle size={24} />
-              <div>
-                <p className="font-bold font-mukta">Field Engineer</p>
-                <p className="text-xs opacity-80">Arjun Mehta, Delhi</p>
-              </div>
-            </button>
-            
+
             <button 
               onClick={() => handleDemoLogin('ngo_coordinator')}
               className="flex items-center gap-3 p-3 rounded-xl border border-[var(--teal)] bg-[var(--teal-light)] text-[var(--teal-dark)] hover:bg-[var(--teal)] hover:text-white transition-all text-left"
@@ -187,7 +177,7 @@ export default function LoginPage() {
             >
               <UserCircle size={24} className="text-emerald-700 group-hover:text-white" />
               <div>
-                <p className="font-extrabold font-mukta text-xs text-emerald-950 group-hover:text-white">👷 PWD Asphalt Lead</p>
+                <p className="font-extrabold font-mukta text-xs text-emerald-950 group-hover:text-white">👷 PWD Field Engineers</p>
                 <p className="text-[9px] opacity-80 font-medium text-slate-655 group-hover:text-emerald-100">PWD Field Engineers — Resolve dispatches, live GPS tracker.</p>
               </div>
             </button>

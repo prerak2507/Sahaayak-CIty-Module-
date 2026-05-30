@@ -13,6 +13,7 @@ export default function GovtEmployeeDashboard() {
   const [loading, setLoading] = useState(true);
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
   const [verificationState, setVerificationState] = useState<'idle' | 'uploading' | 'analyzing'>('idle');
+  const [verificationFeedback, setVerificationFeedback] = useState<{taskId: string, message: string} | null>(null);
 
   useEffect(() => {
     if (!user || !user.department) return;
@@ -49,30 +50,54 @@ export default function GovtEmployeeDashboard() {
     }
   };
 
-  const handleUploadImage = (taskId: string) => {
-    setActiveTaskId(taskId);
-    setVerificationState('uploading');
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, task: any) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    setTimeout(() => {
+    setActiveTaskId(task.id);
+    setVerificationState('uploading');
+    setVerificationFeedback(null);
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const base64 = event.target?.result as string;
       setVerificationState('analyzing');
-      setTimeout(async () => {
-        try {
-          await updateDoc(doc(db, 'needs', taskId), {
+
+      try {
+        const res = await fetch('/api/ai/verify-solution', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            imageBase64: base64,
+            issueTitle: task.title,
+            issueDescription: task.description || '',
+            issueCategory: task.category || ''
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.valid) {
+          await updateDoc(doc(db, 'needs', task.id), {
             status: 'completed',
             ai_progress: 100,
             completed_at: new Date().toISOString(),
             routing_reason: 'Resolved and visually verified on-site.'
           });
           toast.success('Task marked as completed.', { icon: '✅' });
-          setVerificationState('idle');
-          setActiveTaskId(null);
-        } catch (err) {
-          toast.error('Failed to complete task.');
-          setVerificationState('idle');
-          setActiveTaskId(null);
+        } else {
+          toast.error('Verification failed. Please see feedback.', { icon: '❌' });
+          setVerificationFeedback({ taskId: task.id, message: data.feedback });
         }
-      }, 2000);
-    }, 1000);
+      } catch (err) {
+        toast.error('Failed to verify task image.');
+      } finally {
+        setVerificationState('idle');
+        setActiveTaskId(null);
+        e.target.value = ''; // reset input
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const generateReport = () => {
@@ -199,6 +224,16 @@ export default function GovtEmployeeDashboard() {
                         </div>
                       </div>
                       
+                      {verificationFeedback?.taskId === task.id && (
+                        <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl mb-4 text-sm flex items-start gap-3">
+                          <AlertTriangle className="shrink-0 mt-0.5" size={18} />
+                          <div>
+                            <p className="font-bold mb-1">AI Verification Failed</p>
+                            <p>{verificationFeedback.message}</p>
+                          </div>
+                        </div>
+                      )}
+
                       {activeTaskId === task.id ? (
                         <div className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col items-center justify-center gap-3">
                           <Activity className="text-indigo-600 animate-pulse" size={24} />
@@ -207,12 +242,15 @@ export default function GovtEmployeeDashboard() {
                           </span>
                         </div>
                       ) : (
-                        <button 
-                          onClick={() => handleUploadImage(task.id)}
-                          className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-sm font-bold uppercase tracking-widest transition-all shadow-lg shadow-emerald-600/20 active:scale-[0.98] flex items-center justify-center gap-2"
-                        >
+                        <label className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-sm font-bold uppercase tracking-widest transition-all shadow-lg shadow-emerald-600/20 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
                           <Camera size={18} /> Upload Resolution Proof
-                        </button>
+                          <input 
+                            type="file" 
+                            accept="image/*" 
+                            className="hidden" 
+                            onChange={(e) => handleFileUpload(e, task)} 
+                          />
+                        </label>
                       )}
                     </div>
                   ))}
