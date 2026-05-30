@@ -60,20 +60,55 @@ export default function GovtEmployeeDashboard() {
 
     const reader = new FileReader();
     reader.onload = async (event) => {
-      const base64 = event.target?.result as string;
-      setVerificationState('analyzing');
+      const dataUrl = event.target?.result as string;
+      
+      // Compress image to prevent 413 Payload Too Large on Vercel
+      const img = new Image();
+      img.onload = async () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 800;
+        const MAX_HEIGHT = 800;
+        let width = img.width;
+        let height = img.height;
 
-      try {
-        const res = await fetch('/api/ai/verify-solution', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            imageBase64: base64,
-            issueTitle: task.title,
-            issueDescription: task.description || '',
-            issueCategory: task.category || ''
-          })
-        });
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width *= MAX_HEIGHT / height;
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, width, height);
+        
+        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+
+        setVerificationState('analyzing');
+
+        try {
+          const res = await fetch('/api/ai/verify-solution', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              imageBase64: compressedBase64,
+              issueTitle: task.title,
+              issueDescription: task.description || '',
+              issueCategory: task.category || ''
+            })
+          });
+
+        if (!res.ok) {
+          const text = await res.text();
+          console.error('API Error:', res.status, text);
+          throw new Error(`API returned ${res.status}`);
+        }
 
         const data = await res.json();
 
@@ -90,12 +125,15 @@ export default function GovtEmployeeDashboard() {
           setVerificationFeedback({ taskId: task.id, message: data.feedback });
         }
       } catch (err) {
+        console.error('Upload Error:', err);
         toast.error('Failed to verify task image.');
       } finally {
         setVerificationState('idle');
         setActiveTaskId(null);
         e.target.value = ''; // reset input
-      }
+        }
+      };
+      img.src = dataUrl;
     };
     reader.readAsDataURL(file);
   };
