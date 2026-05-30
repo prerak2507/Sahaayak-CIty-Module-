@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { LoadingSkeleton } from '@/components/shared/LoadingSkeleton';
 import { AuditLedger, pushAuditLog } from '@/components/shared/AuditLedger';
+import { PredictiveWeatherWidget } from '@/components/dashboard/PredictiveWeatherWidget';
 import toast from 'react-hot-toast';
 
 function SuperAdminContent() {
@@ -108,6 +109,8 @@ function SuperAdminContent() {
           </div>
         </div>
       </div>
+
+      <PredictiveWeatherWidget city="delhi" />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-8">

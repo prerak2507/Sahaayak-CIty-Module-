@@ -8,6 +8,7 @@ import {
   Activity, Wifi, Bell, Terminal, Sliders, Search, Volume2, Sparkles, Globe, Columns3,
   Milestone, Droplets, Filter, Flame
 } from 'lucide-react';
+import { PredictiveWeatherWidget } from '@/components/dashboard/PredictiveWeatherWidget';
 import toast from 'react-hot-toast';
 import { db } from '@/lib/firebase/config';
 import { collection, onSnapshot, doc, updateDoc, setDoc, addDoc, query, where, limit } from 'firebase/firestore';
@@ -544,6 +545,11 @@ export default function Page() {
           <span className="text-[8px] font-mono uppercase tracking-widest" style={{ color: '#fca5a5' }}>Urgency Score &gt;= 8</span>
         </div>
       </div>
+
+      {/* ========================================================================= */}
+      {/* 🌤 PREDICTIVE WEATHER AI RADAR */}
+      {/* ========================================================================= */}
+      <PredictiveWeatherWidget city={activeCity.toLowerCase()} />
 
       {/* ========================================================================= */}
       {/* 🏢 COMMISSIONER WARD NODES MONITOR GRID */}
