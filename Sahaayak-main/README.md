@@ -16,6 +16,24 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Environment variables
+
+Copy `.env.example` to `.env.local` and fill in your Firebase (client + admin), Gemini, and Sarvam keys. The demo login buttons on `/login` work without any backend, but seeding and the AI routes need these set.
+
+## Seeding demo data
+
+The public dataset (needs, NGOs, volunteers, platform stats) lives in Firestore. To populate an empty project with a functional demo dataset, run the dev server and hit the seed endpoint:
+
+```bash
+# seed only if the DB is empty
+curl http://localhost:3000/api/seed
+
+# wipe the demo collections (needs / ngos / volunteers) and re-seed
+curl "http://localhost:3000/api/seed?force=1"
+```
+
+This requires the Firebase Admin env vars (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`).
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
