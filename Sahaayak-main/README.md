@@ -34,6 +34,24 @@ curl "http://localhost:3000/api/seed?force=1"
 
 This requires the Firebase Admin env vars (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`).
 
+## Firestore security rules (required for data to appear)
+
+The browser reads Firestore directly. If the project's rules deny reads, every
+dashboard and the stats bar render **0 / empty** with a `permission-denied`
+error in the console — even when the database is fully seeded (the Admin SDK
+seed bypasses rules). Deploy the included demo rules so the client can read:
+
+```bash
+# option A: Firebase CLI
+firebase deploy --only firestore:rules
+
+# option B: Firebase Console → Firestore Database → Rules → paste
+#           the contents of firestore.rules → Publish
+```
+
+> `firestore.rules` is intentionally open for the demo. Lock it down before any
+> real deployment (see the comments in the file).
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

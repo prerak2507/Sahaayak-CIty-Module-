@@ -36,19 +36,9 @@ export async function GET(req: Request) {
   try {
     const force = new URL(req.url).searchParams.get('force') === '1';
 
-    const needsSnap = await db.collection('needs').limit(1).get();
-    if (!needsSnap.empty && !force) {
-      return NextResponse.json({
-        seeded: false,
-        message: 'Data already present. Call /api/seed?force=1 to wipe and re-seed the demo dataset.',
-      });
-    }
-
-    if (force) {
-      await Promise.all(['needs', 'ngos', 'volunteers'].map(clearCollection));
-    }
-
-    // 1. Platform stats -------------------------------------------------------
+    // 1. Platform stats — always (re)written. This is a single aggregate doc,
+    // so upserting it is non-destructive and guarantees the marketing site's
+    // stats bar has data even if the collections were seeded earlier.
     await db.collection('platform_stats').doc('global').set({
       total_volunteers: 2847,
       active_today: 143,
@@ -60,6 +50,19 @@ export async function GET(req: Request) {
       volunteer_hours: 45000,
       updated_at: now(),
     });
+
+    const needsSnap = await db.collection('needs').limit(1).get();
+    if (!needsSnap.empty && !force) {
+      return NextResponse.json({
+        seeded: false,
+        statsWritten: true,
+        message: 'platform_stats refreshed. Needs already present — call /api/seed?force=1 to wipe and re-seed needs/ngos/volunteers.',
+      });
+    }
+
+    if (force) {
+      await Promise.all(['needs', 'ngos', 'volunteers'].map(clearCollection));
+    }
 
     // 2. NGOs / stakeholder partners -----------------------------------------
     const ngos = [

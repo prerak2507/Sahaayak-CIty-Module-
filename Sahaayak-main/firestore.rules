@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// =============================================================================
+// ⚠️  DEMO / HACKATHON RULES — OPEN ACCESS
+// =============================================================================
+// This build reads AND writes Firestore directly from the browser with no
+// server-side authentication, so these rules allow public read/write to make
+// the live demo functional. This is intentionally permissive.
+//
+// DO NOT ship this to a real deployment as-is. Before production, lock it down:
+//   - require request.auth != null for writes
+//   - restrict each collection to its expected fields/owners
+//   - keep only aggregate collections (platform_stats, needs) world-readable
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Public, read-only aggregate + catalogue data shown on the marketing site
+    // and dashboards. Writes come from the Admin SDK (seed route), which bypasses
+    // these rules, so client writes are not required here.
+    match /platform_stats/{docId} {
+      allow read: if true;
+      allow write: if true; // demo
+    }
+
+    // Application collections used by the client dashboards.
+    match /needs/{docId}          { allow read, write: if true; } // demo
+    match /ngos/{docId}           { allow read, write: if true; } // demo
+    match /volunteers/{docId}     { allow read, write: if true; } // demo
+    match /tasks/{docId}          { allow read, write: if true; } // demo
+    match /notifications/{docId}  { allow read, write: if true; } // demo
+    match /broadcasts/{docId}     { allow read, write: if true; } // demo
+    match /chats/{docId}          { allow read, write: if true; } // demo
+    match /cities/{docId}         { allow read, write: if true; } // demo
+    match /users/{docId}          { allow read, write: if true; } // demo
+    match /telemetry_logs/{docId} { allow read, write: if true; } // demo
+    match /crew_telemetry/{docId} { allow read, write: if true; } // demo
+    match /critical_alerts/{docId}{ allow read, write: if true; } // demo
+    match /system_audit/{docId}   { allow read, write: if true; } // demo
+
+    // Any nested subcollections of the above (e.g. chat messages).
+    match /{path=**}/{docId} {
+      allow read, write: if true; // demo
+    }
+  }
+}
